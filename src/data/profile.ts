@@ -1,0 +1,49 @@
+/**
+ * ============================================================================
+ * Portfolio Data
+ * ----------------------------------------------------------------------------
+ * PURPOSE
+ * This file acts as the single source of truth for your portfolio.
+ *
+ * Any personal information that appears on the website should come from here.
+ *
+ * BENEFITS
+ * • Easy to update
+ * • No duplicated information
+ * • Components stay clean
+ * ============================================================================
+ */
+
+export const profile = {
+  hero: {
+    greeting: "Hi, I'm",
+    name: "Rajesh Mondal",
+    title: "AI Engineer",
+    subtitle: "Computer Vision • Full Stack Developer",
+
+    description:
+      "I build intelligent AI-powered applications using Computer Vision, Deep Learning, Large Language Models, and modern web technologies.",
+  },
+
+  buttons: {
+    projects: {
+      text: "View Projects",
+      link: "/projects",
+    },
+
+    resume: {
+      text: "Download Resume",
+      link: "/resume.pdf",
+    },
+  },
+
+  contact: {
+    email: "rajeshmondal10102004@gmail.com",
+    location: "Kolkata, India",
+  },
+
+  assets: {
+    profileImage: "/images/profile.png",
+    resume: "/resume.pdf",
+  },
+};
