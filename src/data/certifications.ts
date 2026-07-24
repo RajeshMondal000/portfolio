@@ -1,5 +1,5 @@
 import type { Certification } from "../types";
-import oracleCertificate from "@/assets/images/certifications/cer1.png";
+import oracleCertificate from "../assets/images/certifications/cer1.png";
 export const certifications: Certification[] = [
   {
     id: 1,
@@ -31,7 +31,7 @@ export const certifications: Certification[] = [
 
     year: "2025",
 
-    image: "oracleCertificate",
+    image: oracleCertificate,
 
     credentialUrl: "",
 

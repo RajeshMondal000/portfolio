@@ -18,7 +18,7 @@ export default function ProjectsGrid() {
           {projects.map((project) => (
             <ProjectCard
               key={project.id}
-              project={project as any}
+              project={project}
             />
           ))}
         </div>

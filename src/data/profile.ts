@@ -14,7 +14,7 @@
  * ============================================================================
  */
 import type { Profile } from "../types/profile";
-import profileImage from "./assets/images/profile/profile.png";
+import profileImage from "../assets/images/profile/profile.png";
 export const profile: Profile = {
   hero: {
     greeting: "Hi, I'm",

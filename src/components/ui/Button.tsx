@@ -10,6 +10,8 @@ interface ButtonProps {
 
   href?: string;
 
+  newTab?: boolean;
+
   onClick?: () => void;
 
   type?: "button" | "submit";
@@ -20,6 +22,7 @@ export default function Button({
   variant = "primary",
   to,
   href,
+  newTab = false,
   onClick,
   type = "button",
 }: ButtonProps) {
@@ -41,8 +44,8 @@ export default function Button({
       <a
         href={href}
         className={className}
-        target="_blank"
-        rel="noopener noreferrer"
+        target={newTab ? "_blank" : undefined}
+        rel={newTab ? "noopener noreferrer" : undefined}
       >
         {children}
       </a>

@@ -89,13 +89,14 @@ export default function ProjectCard({
               <Button
                 href={project.github}
                 variant="secondary"
+                newTab
               >
                 GitHub
               </Button>
             )}
 
             {project.demo && (
-              <Button href={project.demo}>
+              <Button href={project.demo} newTab>
                 Live Demo
               </Button>
             )}

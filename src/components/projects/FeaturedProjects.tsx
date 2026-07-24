@@ -21,7 +21,7 @@ export default function FeaturedProjects() {
           {featuredProjects.map((project) => (
             <ProjectCard
               key={project.id}
-              project={project as any}
+              project={project}
             />
           ))}
         </div>

@@ -27,9 +27,11 @@ export default function Achievements() {
                 />
               </div>
 
-              <p className="text-sm text-[var(--secondary)]">
-                {achievement.year}
-              </p>
+              {achievement.year && (
+                <p className="text-sm text-[var(--secondary)]">
+                  {achievement.year}
+                </p>
+              )}
 
               <h3 className="mt-2 text-xl font-bold">
                 {achievement.title}

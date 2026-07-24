@@ -1,7 +1,20 @@
+import {
+  ContactForm,
+  ContactHero,
+  ContactInfo,
+  SocialLinks,
+} from "../components/contact";
+
 export default function Contact() {
   return (
-    <div className="py-20 text-center">
-      <h1 className="text-5xl font-bold">Contact</h1>
+    <div className="space-y-28 py-20">
+      <ContactHero />
+
+      <ContactInfo />
+
+      <ContactForm />
+
+      <SocialLinks />
     </div>
   );
 }

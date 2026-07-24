@@ -1,6 +1,7 @@
-import attendifyImage from "@/assets/images/projects/attendify.png";
+import attendifyImage from "../assets/images/projects/attendify.png";
+import type { Project } from "../types";
 
-export const projects = [
+export const projects: Project[] = [
   {
     id: 1,
 

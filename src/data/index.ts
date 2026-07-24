@@ -7,5 +7,4 @@ export * from "./experience";
 export * from "./certifications";
 export * from "./achievements";
 export * from "./social";
-export * from "./site";
 export * from "./journey";

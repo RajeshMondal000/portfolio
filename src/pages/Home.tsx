@@ -1,13 +1,12 @@
 import AboutPreview from "../components/about/AboutPreview";
 import CTA from "../components/cta/CTA";
-import Footer from "../components/footer/Footer";
 import Hero from "../components/hero/Hero";
 import FeaturedProjects from "../components/projects/FeaturedProjects";
 import Skills from "../components/skills/Skills";
 
 export default function Home() {
   return (
-    <>
+    <div className="space-y-28">
       <Hero />
 
       <AboutPreview />
@@ -18,7 +17,6 @@ export default function Home() {
 
       <CTA />
 
-      <Footer />
-    </>
+    </div>
   );
 }

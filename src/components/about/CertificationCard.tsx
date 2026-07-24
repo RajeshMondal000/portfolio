@@ -50,7 +50,7 @@ export default function CertificationCard({
         )}
 
         {certification.credentialUrl && (
-          <Button href={certification.credentialUrl}>
+          <Button href={certification.credentialUrl} newTab>
             View Certificate
           </Button>
         )}
