@@ -4,6 +4,7 @@ import { navigation } from "./navigation";
 import { profile } from "./profile";
 import { projects } from "./projects";
 import { socialLinks } from "./social";
+import { systemInstruction } from "../../functions/api/_knowledge";
 
 describe("portfolio data", () => {
   it("provides unique internal navigation paths", () => {
@@ -21,5 +22,10 @@ describe("portfolio data", () => {
   it("provides usable project and social-link data", () => {
     expect(projects.length).toBeGreaterThan(0);
     expect(socialLinks.every(({ url }) => url.length > 0)).toBe(true);
+  });
+
+  it("keeps the chatbot constrained to approved portfolio knowledge", () => {
+    expect(systemInstruction).toContain("Answer questions about Rajesh using only");
+    expect(systemInstruction).toContain(profile.contact.email);
   });
 });

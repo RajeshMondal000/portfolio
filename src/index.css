@@ -67,3 +67,19 @@ h6 {
   outline: 2px solid var(--secondary);
   outline-offset: 3px;
 }
+
+@keyframes chat-suggestion-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chat-suggestion-in {
+  animation: chat-suggestion-in 250ms ease-out;
+}

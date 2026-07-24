@@ -12,6 +12,7 @@ dist
 dist-ssr
 .env
 .env.local
+.dev.vars*
 *.local
 
 # Editor directories and files

@@ -8,10 +8,12 @@ import Projects from "./pages/Projects";
 import Resume from "./pages/Resume";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
+import Chatbot from "./components/chatbot/Chatbot";
 
 export default function App() {
   return (
     <BrowserRouter>
+      <Chatbot />
       <Routes>
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />

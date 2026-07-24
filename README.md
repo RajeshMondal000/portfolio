@@ -23,3 +23,16 @@ Portfolio content lives in `src/data`. Update the profile, projects, experience,
 ## Deployment
 
 Run `npm run build` and deploy the generated `dist` directory to a static host such as Vercel, Netlify, or Cloudflare Pages. Configure the host to serve `index.html` for unknown routes so client-side routes continue to work.
+
+## Cloudflare Pages and Gemini chatbot
+
+The chatbot is served by the Pages Function at `/api/chat`. It calls Gemini from Cloudflare's server runtime, so the API key is never sent to the browser.
+
+1. Create a Gemini API key in Google AI Studio.
+2. Copy `.dev.vars.example` to `.dev.vars` and add the key for local development. Never commit this file.
+3. Run `npm run pages:dev` to test the production build and Pages Function locally.
+4. Create a Cloudflare Pages project from this repository. Use `npm run build` as the build command and `dist` as the output directory.
+5. In **Workers & Pages → your project → Settings → Variables and Secrets**, add an encrypted `GEMINI_API_KEY` secret for both Preview and Production. Optionally set `GEMINI_MODEL`; it defaults to `gemini-3.6-flash`.
+6. Deploy through the Git integration or run `npm run pages:deploy` after authenticating Wrangler.
+
+The function accepts same-origin `POST /api/chat` requests only, limits questions to 1,000 characters, and answers only from the curated facts in `functions/api/_knowledge.ts`. Update that file whenever portfolio facts change.
