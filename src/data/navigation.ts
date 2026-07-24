@@ -9,8 +9,8 @@
  * 2. Add a new object below.
  * ============================================================================
  */
-
-export const navigation = [
+import type { Navigation } from "../types/navigation";
+export const navigation: Navigation[] = [
   {
     name: "Home",
     path: "/",

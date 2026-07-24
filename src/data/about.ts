@@ -3,11 +3,11 @@
  * About Preview
  * ============================================================================
  */
-
-export const about = {
+import type { About } from "../types/about";
+export const about: About = {
   title: "About Me",
 
-  description: [
+  paragraphs: [
     "I'm an AI Engineer and Full Stack Developer passionate about building intelligent software that solves real-world problems.",
 
     "My primary interests include Computer Vision, Deep Learning, Large Language Models, and modern web technologies.",
@@ -16,7 +16,7 @@ export const about = {
   ],
 
   button: {
-    text: "Read More",
-    link: "/about",
-  },
+      text: "Download Resume",
+      link: "/resume.pdf",
+  }
 };

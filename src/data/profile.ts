@@ -13,8 +13,9 @@
  * • Components stay clean
  * ============================================================================
  */
-
-export const profile = {
+import type { Profile } from "../types/profile";
+import profileImage from "./assets/images/profile/profile.png";
+export const profile: Profile = {
   hero: {
     greeting: "Hi, I'm",
     name: "Rajesh Mondal",
@@ -43,7 +44,24 @@ export const profile = {
   },
 
   assets: {
-    profileImage: "/images/profile.png",
+    profileImage: profileImage,
     resume: "/resume.pdf",
   },
+
+  stats: [
+    {
+        label: "Projects",
+        value: "10+",
+    },
+
+    {
+        label: "Hackathons",
+        value: "5+",
+    },
+
+    {
+        label: "Certifications",
+        value: "3",
+    },
+  ]
 };

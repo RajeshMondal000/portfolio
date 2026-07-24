@@ -6,10 +6,30 @@
  * ============================================================================
  */
 
-export const social = {
-  github: "https://github.com/RajeshMondal000",
+import {
+  FaGithub,
+  FaLinkedin,
+  FaEnvelope,
+} from "react-icons/fa";
 
-  linkedin: "https://linkedin.com/in/rajesh-mondal000",
+import type { Social } from "../types/social";
 
-  email: "mailto:rajeshmondal10102004@gmail.com",
-};
+export const socialLinks: Social[] = [
+  {
+    name: "GitHub",
+    icon: FaGithub,
+    url: "https://github.com/RajeshMondal000",
+  },
+
+  {
+    name: "LinkedIn",
+    icon: FaLinkedin,
+    url: "https://www.linkedin.com/in/rajesh-mondal000/",
+  },
+
+  {
+    name: "Email",
+    icon: FaEnvelope,
+    url: "mailto:rajeshmondal10102004@gmail.com",
+  },
+];

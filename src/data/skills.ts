@@ -8,6 +8,15 @@
  * ============================================================================
  */
 
+import {
+  SiPython,
+  SiReact,
+  SiFastapi,
+  SiDocker,
+  SiOpencv,
+  SiPytorch,
+} from "react-icons/si";
+
 export const heroSkills = [
   "Python",
   "React",
@@ -17,41 +26,42 @@ export const heroSkills = [
   "Deep Learning",
 ];
 
-export const skills = [
+import type { Skill } from "../types/skill";
+
+export const skills: Skill[] = [
   {
     name: "Python",
     level: "Advanced",
-    icon: "🐍",
+    icon: SiPython,
   },
 
   {
     name: "React",
     level: "Intermediate",
-    icon: "⚛️",
+    icon: SiReact,
   },
 
   {
     name: "FastAPI",
     level: "Intermediate",
-    icon: "🚀",
+    icon: SiFastapi,
   },
 
   {
     name: "Docker",
     level: "Intermediate",
-    icon: "🐳",
+    icon: SiDocker,
   },
 
   {
-    name: "Computer Vision",
+    name: "OpenCV",
     level: "Advanced",
-    icon: "👁️",
+    icon: SiOpencv,
   },
 
   {
-    name: "Deep Learning",
-    level: "Advanced",
-    icon: "🧠",
+    name: "PyTorch",
+    level: "Intermediate",
+    icon: SiPytorch,
   },
 ];
-

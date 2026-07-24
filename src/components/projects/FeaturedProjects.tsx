@@ -1,57 +1,30 @@
-// ============================================================================
-// Imports
-// ============================================================================
-
-import Container from "../ui/Container";
+import { projects } from "../../data/projects";
+import { Container, SectionHeader } from "../../components/ui";
 
 import ProjectCard from "./ProjectCard";
 
-import { featuredProjects } from "../../data/projects";
-
-// ============================================================================
-// Component
-// ============================================================================
-
 export default function FeaturedProjects() {
+  const featuredProjects = projects.filter(
+    (project) => project.featured
+  );
+
   return (
-    <section className="py-24">
+    <section>
       <Container>
-
-        {/* Heading */}
-
-        <div className="mb-14 text-center">
-
-          <p className="text-sm font-semibold uppercase tracking-widest text-[var(--secondary)]">
-            Projects
-          </p>
-
-          <h2 className="mt-2 text-4xl font-bold">
-            Featured Projects
-          </h2>
-
-          <p className="mt-4 text-[var(--muted)]">
-            A few projects I've enjoyed building.
-          </p>
-
-        </div>
-
-        {/* Grid */}
+        <SectionHeader
+          badge="FEATURED"
+          title="Featured Projects"
+          description="Some of my best work that highlights my expertise in Artificial Intelligence, Full Stack Development, and modern software engineering."
+        />
 
         <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-
           {featuredProjects.map((project) => (
             <ProjectCard
               key={project.id}
-              title={project.title}
-              description={project.description}
-              technologies={project.technologies}
-              github={project.github}
-              demo={project.demo}
+              project={project as any}
             />
           ))}
-
         </div>
-
       </Container>
     </section>
   );

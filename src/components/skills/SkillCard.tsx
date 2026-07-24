@@ -2,10 +2,12 @@
 // Types
 // ============================================================================
 
+import type { IconType } from "react-icons";
+
 interface SkillCardProps {
   name: string;
   level: string;
-  icon: string;
+  icon: IconType;
 }
 
 // ============================================================================
@@ -15,24 +17,19 @@ interface SkillCardProps {
 export default function SkillCard({
   name,
   level,
-  icon,
+  icon: Icon,
 }: SkillCardProps) {
   return (
-    <article className="rounded-2xl border border-[var(--border)] p-6 text-center transition-all duration-300 hover:-translate-y-1">
+    <article className="rounded-2xl border border-[var(--border)] p-6 transition-all duration-300 hover:-translate-y-2">
 
-      {/* Icon */}
-
-      <div className="mb-4 text-5xl">
-        {icon}
-      </div>
-
-      {/* Skill Name */}
+      <Icon
+        size={48}
+        className="mx-auto mb-4 text-[var(--secondary)]"
+      />
 
       <h3 className="text-xl font-semibold">
         {name}
       </h3>
-
-      {/* Skill Level */}
 
       <p className="mt-2 text-sm text-[var(--muted)]">
         {level}

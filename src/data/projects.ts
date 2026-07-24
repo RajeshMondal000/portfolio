@@ -1,59 +1,40 @@
-export const featuredProjects = [
+import attendifyImage from "@/assets/images/projects/attendify.png";
+
+export const projects = [
   {
     id: 1,
 
     title: "Attendify",
 
+    category: "AI / Computer Vision",
+
     description:
-      "AI-powered face recognition attendance system built using ArcFace, RetinaFace, Flask and Firebase.",
+      "Smart attendance system using ArcFace, RetinaFace, Flask, Firebase, and Streamlit.",
+
+    image: attendifyImage,
 
     technologies: [
       "Python",
       "Flask",
       "Firebase",
-      "OpenCV",
+      "ArcFace",
+      "RetinaFace",
+      "Streamlit",
     ],
 
-    github: "#",
+    github: "https://github.com/yourusername/attendify",
 
-    demo: "#",
-  },
+    demo: "",
 
-  {
-    id: 2,
+    featured: true,
 
-    title: "KrishiMitra AI",
+    status: "Completed",
 
-    description:
-      "Plant disease detection system using YOLO and AI for smart agriculture.",
-
-    technologies: [
-      "Python",
-      "YOLO",
-      "OpenCV",
+    highlights: [
+      "Automatic attendance from classroom videos",
+      "Face recognition with ArcFace embeddings",
+      "Firestore integration for attendance records",
+      "Annotated video output with confidence scores",
     ],
-
-    github: "#",
-
-    demo: "#",
-  },
-
-  {
-    id: 3,
-
-    title: "Medical AI Assistant",
-
-    description:
-      "AI healthcare chatbot using RAG, LangChain and Large Language Models.",
-
-    technologies: [
-      "React",
-      "FastAPI",
-      "LangChain",
-    ],
-
-    github: "#",
-
-    demo: "#",
   },
 ];
