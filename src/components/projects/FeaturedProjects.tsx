@@ -1,13 +1,15 @@
-import { projects } from "../../data/projects";
 import { Container, SectionHeader } from "../../components/ui";
+import type { Project } from "../../types";
 
 import ProjectCard from "./ProjectCard";
 
-export default function FeaturedProjects() {
-  const featuredProjects = projects.filter(
-    (project) => project.featured
-  );
+interface FeaturedProjectsProps {
+  projects: Project[];
+}
 
+export default function FeaturedProjects({
+  projects,
+}: FeaturedProjectsProps) {
   return (
     <section>
       <Container>
@@ -18,7 +20,7 @@ export default function FeaturedProjects() {
         />
 
         <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-          {featuredProjects.map((project) => (
+          {projects.map((project) => (
             <ProjectCard
               key={project.id}
               project={project}

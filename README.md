@@ -20,6 +20,12 @@ npm run dev
 
 Portfolio content lives in `src/data`. Update the profile, projects, experience, skills, and contact files there; components render that data automatically.
 
+## Pulling projects from GitHub
+
+Project cards can be populated automatically from GitHub. Set `VITE_GITHUB_USERNAME` in a local `.env` file and the app will pull your public repositories, then render them as cards. You can optionally set `VITE_GITHUB_PROJECT_TOPIC` to narrow the list to repos with a matching GitHub topic.
+
+To change a project thumbnail, edit `src/data/github-project-images.ts` and map the repository name to the image URL you want to use.
+
 ## Deployment
 
 Run `npm run build` and deploy the generated `dist` directory to a static host such as Vercel, Netlify, or Cloudflare Pages. Configure the host to serve `index.html` for unknown routes so client-side routes continue to work.

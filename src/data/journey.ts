@@ -9,15 +9,15 @@ export const journey: JourneyItem[] = [
   },
   {
     year: "2024",
-    title: "Explored AI",
+    title: "Hackathons & Open Source",
     description:
-      "Started building Computer Vision and Machine Learning projects.",
+      "Participated in hackathons and exposed to AI applications.",
   },
   {
     year: "2025",
-    title: "Hackathons & Open Source",
+    title: "Explored AI",
     description:
-      "Participated in hackathons and developed production-ready AI applications.",
+      "Started building Computer Vision and Machine Learning projects.",
   },
   {
     year: "2026",

@@ -2,6 +2,7 @@ export * from "./profile";
 export * from "./about";
 export * from "./skills";
 export * from "./projects";
+export * from "./featured-projects";
 export * from "./education";
 export * from "./experience";
 export * from "./certifications";
