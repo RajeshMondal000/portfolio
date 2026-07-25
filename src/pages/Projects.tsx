@@ -10,7 +10,7 @@ export default function Projects() {
   const displayProjects = projects.length > 0 ? projects : featuredProjects;
 
   return (
-    <div className="space-y-28 py-20">
+    <div className="space-y-28 py-3">
       <ProjectsHero />
 
       <ProjectsGrid

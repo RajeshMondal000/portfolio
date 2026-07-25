@@ -9,7 +9,7 @@ import {
 
 export default function About() {
   return (
-    <div className="space-y-28 py-20">
+    <div className="space-y-28 py-3">
       <AboutHero />
 
       <Education />
