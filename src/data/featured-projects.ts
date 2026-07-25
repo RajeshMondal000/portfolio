@@ -1,6 +1,6 @@
 import attendifyImage from "../assets/images/projects/Smart-Attendance-System.png";
 // Adjust this image import path to match your asset filename
-import videoTrimmerImage from "../assets/images/projects/Video-Trimmer-Compressor.png";
+import videoTrimmerImage from "../assets/images/projects/video-trimmer-compressor.png";
 import type { Project } from "../types";
 
 export const featuredProjects: Project[] = [
