@@ -1,7 +1,7 @@
 import type { Resume } from "../types";
 
 export const resume: Resume = {
-  title: "Resume",
+  title: "Resume & Professional Overview",
 
   subtitle:
     "A summary of my education, technical expertise, certifications, achievements, and project experience.",
@@ -9,9 +9,7 @@ export const resume: Resume = {
   pdf: "/resume.pdf",
 
   summary: [
-    "Third-year Computer Science student specializing in Artificial Intelligence, Machine Learning, and Full Stack Development.",
-    "Experienced in building AI-powered applications using Computer Vision, Retrieval-Augmented Generation (RAG), and modern backend technologies.",
-    "Passionate about developing scalable software solutions and creating intuitive user experiences with modern web technologies.",
+    "Computer Science undergrad specializing in AI/ML engineering and scalable full-stack development. Experienced in architecting Retrieval-Augmented Generation (RAG) pipelines, computer vision models, and production-ready REST APIs. Passionate about transforming complex backend logic into seamless, intuitive user experiences.",
   ],
 
   stats: [
@@ -21,11 +19,11 @@ export const resume: Resume = {
     },
     {
       label: "Certifications",
-      value: "3",
+      value: "6+",
     },
     {
       label: "Hackathons",
-      value: "3",
+      value: "15+",
     },
     {
       label: "Tech Stack",

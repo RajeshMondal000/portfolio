@@ -4,19 +4,23 @@
  * ============================================================================
  */
 import type { About } from "../types/about";
+import aboutImage from "../assets/images/about/about.png";
 export const about: About = {
   title: "About Me",
 
+  image: aboutImage,
+
   paragraphs: [
-    "I'm an AI Engineer and Full Stack Developer passionate about building intelligent software that solves real-world problems.",
+    "I am a 3rd-year Computer Science student at RCC Institute of Information Technology, focused on AI/ML, backend engineering, and frontend experiences that feel polished and useful.",
 
-    "My primary interests include Computer Vision, Deep Learning, Large Language Models, and modern web technologies.",
+    "My work centers on practical AI systems: computer vision pipelines, Retrieval-Augmented Generation workflows, REST APIs, and products that turn raw models into reliable user experiences.",
 
-    "I enjoy transforming ideas into scalable products while continuously learning new technologies.",
+    "I also like blending technical problem-solving with creative 3D design in tools like Blender and Spline, which helps me build interfaces that feel more immersive and memorable.",
   ],
 
-  button: {
-      text: "Download Resume",
-      link: "/resume.pdf",
-  }
+  focusAreas: [
+    "AI/ML systems with computer vision, transformers, and RAG",
+    "Backend development with FastAPI, Node.js, Express.js, and MongoDB",
+    "Creative product design with Figma, Blender, and Spline",
+  ],
 };

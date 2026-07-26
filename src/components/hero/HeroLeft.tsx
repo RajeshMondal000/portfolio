@@ -65,10 +65,10 @@ export default function HeroLeft() {
 
         {heroSkills.map((skill) => (
           <span
-            key={skill}
+            key={skill.name}
             className="rounded-full border border-[var(--border)] px-4 py-2 text-sm"
           >
-            {skill}
+            {skill.name}
           </span>
         ))}
 

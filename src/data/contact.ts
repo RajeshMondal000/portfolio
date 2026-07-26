@@ -10,13 +10,13 @@ export const contact: Contact = {
     {
       title: "Email",
       value: "rajeshmondal10102004@gmail.com",
-      href: "mailto:rajeshmondal10102004@gmail.com",
+      href: "gmail:rajeshmondal10102004@gmail.com",
     },
 
     {
-      title: "Phone",
-      value: "+91 7430969881",
-      href: "tel:+917430969881",
+      title: "LinkedIn",
+      value: "rajesh-mondal000",
+      href: "https://www.linkedin.com/in/rajesh-mondal000",
     },
 
     {

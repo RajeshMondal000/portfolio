@@ -1,67 +1,133 @@
-/**
- * ============================================================================
- * Hero Skills
- * ----------------------------------------------------------------------------
- * These are the technologies displayed in the Hero section.
- *
- * Later we'll create a detailed skills object for the Skills page.
- * ============================================================================
- */
-
 import {
   SiPython,
-  SiReact,
+  SiPytorch,
   SiFastapi,
+  SiReact,
   SiDocker,
   SiOpencv,
-  SiPytorch,
+  SiLangchain,
+  SiHuggingface,
+  SiNodedotjs,
+  SiExpress,
+  SiMongodb,
+  SiSupabase,
+  SiGit,
+  SiJavascript,
+  SiBlender,
 } from "react-icons/si";
-
-export const heroSkills = [
-  "Python",
-  "React",
-  "FastAPI",
-  "Docker",
-  "Computer Vision",
-  "Deep Learning",
-];
 
 import type { Skill } from "../types/skill";
 
+/**
+ * Full technical skill inventory organized by category.
+ */
 export const skills: Skill[] = [
+  // AI & Machine Learning
   {
     name: "Python",
     level: "Advanced",
+    category: "AI / Machine Learning",
     icon: SiPython,
   },
-
-  {
-    name: "React",
-    level: "Intermediate",
-    icon: SiReact,
-  },
-
-  {
-    name: "FastAPI",
-    level: "Intermediate",
-    icon: SiFastapi,
-  },
-
-  {
-    name: "Docker",
-    level: "Intermediate",
-    icon: SiDocker,
-  },
-
-  {
-    name: "OpenCV",
-    level: "Advanced",
-    icon: SiOpencv,
-  },
-
   {
     name: "PyTorch",
     level: "Intermediate",
+    category: "AI / Machine Learning",
     icon: SiPytorch,
   },
+  {
+    name: "OpenCV",
+    level: "Advanced",
+    category: "AI / Machine Learning",
+    icon: SiOpencv,
+  },
+  {
+    name: "LangChain",
+    level: "Intermediate",
+    category: "AI / Machine Learning",
+    icon: SiLangchain,
+  },
+  {
+    name: "Hugging Face",
+    level: "Intermediate",
+    category: "AI / Machine Learning",
+    icon: SiHuggingface,
+  },
+
+  // Backend & Web Engineering
+  {
+    name: "FastAPI",
+    level: "Intermediate",
+    category: "Backend & Web",
+    icon: SiFastapi,
+  },
+  {
+    name: "Node.js",
+    level: "Intermediate",
+    category: "Backend & Web",
+    icon: SiNodedotjs,
+  },
+  {
+    name: "Express.js",
+    level: "Intermediate",
+    category: "Backend & Web",
+    icon: SiExpress,
+  },
+  {
+    name: "React",
+    level: "Intermediate",
+    category: "Backend & Web",
+    icon: SiReact,
+  },
+  {
+    name: "JavaScript",
+    level: "Intermediate",
+    category: "Backend & Web",
+    icon: SiJavascript,
+  },
+
+  // Databases & Cloud
+  {
+    name: "MongoDB",
+    level: "Intermediate",
+    category: "Databases & Tools",
+    icon: SiMongodb,
+  },
+  {
+    name: "Supabase",
+    level: "Intermediate",
+    category: "Databases & Tools",
+    icon: SiSupabase,
+  },
+
+  // DevOps & Tools
+  {
+    name: "Docker",
+    level: "Intermediate",
+    category: "Databases & Tools",
+    icon: SiDocker,
+  },
+  {
+    name: "Git",
+    level: "Advanced",
+    category: "Databases & Tools",
+    icon: SiGit,
+  },
+  {
+    name: "Blender",
+    level: "Intermediate",
+    category: "Creative Tech & 3D",
+    icon: SiBlender,
+  },
+
 ];
+
+/**
+ * Key technical skills displayed in the Hero section badges.
+ * Filtered directly from the main `skills` array to prevent duplicate data maintenance.
+ */
+export const heroSkills = skills.filter((skill) =>
+  ["Python", "PyTorch", "FastAPI", "LangChain", "React", "Docker"].includes(
+    skill.name
+  )
+);

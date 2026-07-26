@@ -24,7 +24,7 @@ export default function ResumeHero() {
 
           <div>
             <h2 className="text-4xl font-bold">
-              My Professional Resume
+              Summary & Core Highlights
             </h2>
 
             <div className="mt-8 space-y-5">

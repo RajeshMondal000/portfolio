@@ -15,6 +15,8 @@ interface ButtonProps {
   onClick?: () => void;
 
   type?: "button" | "submit";
+
+  disabled?: boolean;
 }
 
 export default function Button({
@@ -25,6 +27,7 @@ export default function Button({
   newTab = false,
   onClick,
   type = "button",
+  disabled = false,
 }: ButtonProps) {
   const base =
     "inline-flex items-center justify-center rounded-xl px-6 py-3 font-medium transition-all duration-300";
@@ -37,7 +40,9 @@ export default function Button({
       "border border-[var(--border)] hover:bg-white/5",
   };
 
-  const className = `${base} ${variants[variant]}`;
+  const className = `${base} ${variants[variant]} ${
+    disabled ? "cursor-not-allowed opacity-60" : ""
+  }`;
 
   if (href) {
     return (
@@ -64,6 +69,7 @@ export default function Button({
     <button
       type={type}
       onClick={onClick}
+      disabled={disabled}
       className={className}
     >
       {children}

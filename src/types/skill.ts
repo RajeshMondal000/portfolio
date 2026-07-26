@@ -6,4 +6,5 @@ export interface Skill {
   level: string;
 
   icon: IconType;
+  category: string;
 }

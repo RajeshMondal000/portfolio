@@ -1,11 +1,9 @@
 export interface About {
   title: string;
 
+  image: string;
+
   paragraphs: string[];
 
-  button: {
-    text: string;
-
-    link: string;
-  };
+  focusAreas: string[];
 }
