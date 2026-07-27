@@ -1,28 +1,54 @@
-import { Container, SectionHeader } from "../../components/ui";
-import type { Project } from "../../types";
+
+
+import { useProjects } from "../../hooks/useProjects";
+
+import {
+  Container,
+  SectionHeader,
+} from "../../components/ui";
 
 import ProjectCard from "./ProjectCard";
 
-interface FeaturedProjectsProps {
-  projects: Project[];
-}
+export default function FeaturedProjects() {
+  const {
+    featuredProjects,
+    isLoading,
+    error,
+  } = useProjects();
 
-export default function FeaturedProjects({
-  projects,
-}: FeaturedProjectsProps) {
+  if (isLoading) {
+    return (
+      <Container>
+        Loading projects...
+      </Container>
+    );
+  }
+
+  if (error) {
+    return (
+      <Container>
+        {error}
+      </Container>
+    );
+  }
+
+  if (featuredProjects.length === 0) {
+    return null;
+  }
+
   return (
     <section>
       <Container>
         <SectionHeader
           badge="FEATURED"
           title="Featured Projects"
-          description="Some of my best work that highlights my expertise in Artificial Intelligence, Full Stack Development, and modern software engineering."
+          description="Some of my best work."
         />
 
         <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-          {projects.map((project) => (
+          {featuredProjects.map((project) => (
             <ProjectCard
-              key={project.id}
+              key={project.githubRepo}
               project={project}
             />
           ))}

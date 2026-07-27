@@ -1,5 +1,6 @@
 import type { Project } from "../types";
-import { githubProjectImages } from "../data/github-project-images";
+
+import { Projects } from "../data/projects";
 
 interface GitHubRepository {
   id: number;
@@ -12,40 +13,23 @@ interface GitHubRepository {
   topics?: string[];
   archived: boolean;
   fork: boolean;
-  stargazers_count: number;
-  pushed_at?: string | null;
 }
-
-const reservedTopics = new Set(["portfolio", "featured", "in-progress"]);
 
 const githubHeaders = {
   Accept: "application/vnd.github+json",
   "X-GitHub-Api-Version": "2022-11-28",
 };
 
-const normalizeTopic = (topic: string) => topic.trim().toLowerCase();
+const normalize = (value: string) =>
+  value.trim().toLowerCase();
 
-const isRenderableTopic = (topic: string) => !reservedTopics.has(normalizeTopic(topic));
-
-const normalizeProjectKey = (value: string) => value.trim().toLowerCase();
-
-const getProjectImage = (repository: GitHubRepository) => {
-  const overrideImage = githubProjectImages[normalizeProjectKey(repository.name)];
-
-  if (overrideImage) {
-    return overrideImage;
-  }
-
-  return `https://opengraph.githubassets.com/${repository.id}/${repository.full_name}`;
-};
-
-const buildUserReposUrl = (username: string) =>
-  `https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&type=owner&sort=updated&direction=desc`;
-
-const fetchUserRepositories = async (username: string) => {
-  const response = await fetch(buildUserReposUrl(username), {
-    headers: githubHeaders,
-  });
+const fetchRepositories = async (username: string) => {
+  const response = await fetch(
+    `https://api.github.com/users/${username}/repos?per_page=100&type=owner`,
+    {
+      headers: githubHeaders,
+    }
+  );
 
   if (!response.ok) {
     return [] as GitHubRepository[];
@@ -54,69 +38,83 @@ const fetchUserRepositories = async (username: string) => {
   return (await response.json()) as GitHubRepository[];
 };
 
-export const normalizeGitHubRepository = (repository: GitHubRepository): Project => {
-  const topics = (repository.topics || []).filter((topic) => topic.trim().length > 0);
-  const visibleTopics = topics.filter(isRenderableTopic);
-  const featured = topics.some((topic) => normalizeTopic(topic) === "featured");
-  const inProgress = topics.some((topic) => normalizeTopic(topic) === "in-progress");
-  const technologies = visibleTopics.slice(0, 6);
-
+function buildDefaultProject(
+  repository: GitHubRepository
+): Project {
   return {
     id: repository.id,
+
+    githubRepo: repository.name,
+
     title: repository.name,
-    category: visibleTopics[0] || repository.language || "GitHub Project",
+
+    category:
+      repository.language || "GitHub Repository",
+
     description:
-      repository.description?.trim() || "A GitHub repository pulled directly into the portfolio.",
-    technologies: technologies.length > 0 ? technologies : repository.language ? [repository.language] : [],
-    image: getProjectImage(repository),
+      repository.description ??
+      "This repository has not been customized yet.",
+
+    image: `https://opengraph.githubassets.com/${repository.id}/${repository.full_name}`,
+
     github: repository.html_url,
-    demo: repository.homepage?.trim() || "",
-    featured,
-    status: inProgress ? "In Progress" : "Completed",
+
+    demo: repository.homepage || "",
+
+    technologies: repository.language
+      ? [repository.language]
+      : [],
+
+    featured: false,
+
+    status: "Completed",
+
     highlights: [
-      ...(visibleTopics.length > 0 ? [`Topics: ${visibleTopics.slice(0, 3).join(", ")}`] : []),
-      ...(repository.homepage ? ["Live demo linked from GitHub."] : []),
-      ...(repository.stargazers_count > 0
-        ? [`${repository.stargazers_count} GitHub star${repository.stargazers_count === 1 ? "" : "s"}`]
-        : []),
-    ].slice(0, 3),
+      "Imported automatically from GitHub",
+    ],
   };
-};
+}
+
+function mergeProject(
+  repository: GitHubRepository
+): Project {
+  const custom = Projects.find(
+    (project) =>
+      normalize(project.githubRepo) ===
+      normalize(repository.name)
+  );
+
+  if (custom) {
+    return {
+      ...custom,
+
+      id: repository.id,
+
+      github: repository.html_url,
+
+      demo:
+        custom.demo ||
+        repository.homepage ||
+        "",
+    };
+  }
+
+  return buildDefaultProject(repository);
+}
 
 export async function loadGitHubProjects({
   username,
-  limit = 6,
-  topic,
+  limit = 100,
 }: {
   username: string;
-  topic?: string;
   limit?: number;
 }): Promise<Project[]> {
-  const trimmedUsername = username.trim();
+  const repositories = await fetchRepositories(
+    username
+  );
 
-  if (!trimmedUsername) {
-    return [];
-  }
-
-  const repositories = await fetchUserRepositories(trimmedUsername);
-  const filteredRepositories = repositories.filter((repository) => !repository.archived && !repository.fork);
-  const topicFilter = topic?.trim();
-
-  const projectRepositories = topicFilter
-    ? filteredRepositories.filter((repository) =>
-        (repository.topics || []).some((repoTopic) => normalizeTopic(repoTopic) === normalizeTopic(topicFilter)),
-      )
-    : filteredRepositories;
-
-  const normalizedProjects = projectRepositories
-    .sort((left, right) => {
-      if (right.stargazers_count !== left.stargazers_count) {
-        return right.stargazers_count - left.stargazers_count;
-      }
-
-      return (new Date(right.pushed_at || 0).getTime() || 0) - (new Date(left.pushed_at || 0).getTime() || 0);
-    })
-    .map(normalizeGitHubRepository);
-
-  return normalizedProjects.slice(0, limit);
+  return repositories
+    .filter((repo) => !repo.archived && !repo.fork)
+    .map(mergeProject)
+    .slice(0, limit);
 }

@@ -1,15 +1,24 @@
 export interface Project {
   id: number;
 
+  /**
+   * GitHub repository name.
+   * Used for matching GitHub repositories.
+   */
+  githubRepo: string;
+
+  /**
+   * Portfolio display title.
+   */
   title: string;
 
   category: string;
 
   description: string;
 
-  technologies: string[];
-
   image: string;
+
+  technologies: string[];
 
   github?: string;
 

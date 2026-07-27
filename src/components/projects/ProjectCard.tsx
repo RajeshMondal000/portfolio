@@ -1,8 +1,7 @@
 import type { Project } from "../../types";
 
-import TechBadge from "./TechBadge";
-
 import { Button } from "../../components/ui";
+import TechBadge from "./TechBadge";
 
 interface ProjectCardProps {
   project: Project;
@@ -11,14 +10,24 @@ interface ProjectCardProps {
 export default function ProjectCard({
   project,
 }: ProjectCardProps) {
+  const fallbackImage =
+    project.github &&
+    `https://opengraph.githubassets.com/1/${new URL(project.github).pathname.substring(1)}`;
+
   return (
     <article className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
       {/* Project Image */}
 
       <img
-        src={project.image}
-        alt={project.title}
+        src={project.image || fallbackImage}
+        alt={`${project.title} preview`}
+        loading="lazy"
         className="aspect-video w-full object-cover"
+        onError={(e) => {
+          if (fallbackImage) {
+            e.currentTarget.src = fallbackImage;
+          }
+        }}
       />
 
       <div className="space-y-6 p-6">
@@ -50,7 +59,7 @@ export default function ProjectCard({
 
         {/* Highlights */}
 
-        {project.highlights.length > 0 && (
+        {project.highlights?.length > 0 && (
           <ul className="list-disc space-y-2 pl-5 text-sm text-[var(--muted)]">
             {project.highlights.map((highlight) => (
               <li key={highlight}>
@@ -62,14 +71,16 @@ export default function ProjectCard({
 
         {/* Technologies */}
 
-        <div className="flex flex-wrap gap-2">
-          {project.technologies.map((tech) => (
-            <TechBadge
-              key={tech}
-              technology={tech}
-            />
-          ))}
-        </div>
+        {project.technologies?.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {project.technologies.map((tech) => (
+              <TechBadge
+                key={tech}
+                technology={tech}
+              />
+            ))}
+          </div>
+        )}
 
         {/* Footer */}
 
@@ -85,7 +96,7 @@ export default function ProjectCard({
           </span>
 
           <div className="flex gap-3">
-            {project.github && (
+            {project.github?.trim() && (
               <Button
                 href={project.github}
                 variant="secondary"
@@ -95,8 +106,11 @@ export default function ProjectCard({
               </Button>
             )}
 
-            {project.demo && (
-              <Button href={project.demo} newTab>
+            {project.demo?.trim() && (
+              <Button
+                href={project.demo}
+                newTab
+              >
                 Live Demo
               </Button>
             )}
