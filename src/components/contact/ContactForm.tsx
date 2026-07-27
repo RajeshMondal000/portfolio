@@ -38,7 +38,7 @@ export default function ContactForm() {
           data?.message || "Something went wrong. Please try again."
         );
       }
-    } catch (error) {
+    } catch {
       setStatus("Failed to send message. Please check your network connection.");
     } finally {
       setIsSubmitting(false);
