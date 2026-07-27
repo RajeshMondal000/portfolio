@@ -13,6 +13,7 @@ interface GitHubRepository {
   topics?: string[];
   archived: boolean;
   fork: boolean;
+  stargazers_count?: number;
 }
 
 const githubHeaders = {
@@ -41,6 +42,10 @@ const fetchRepositories = async (username: string) => {
 function buildDefaultProject(
   repository: GitHubRepository
 ): Project {
+  const topics = (repository.topics || [])
+    .map((topic) => normalize(topic))
+    .filter((topic) => topic && topic !== "portfolio" && topic !== "featured");
+
   return {
     id: repository.id,
 
@@ -49,7 +54,7 @@ function buildDefaultProject(
     title: repository.name,
 
     category:
-      repository.language || "GitHub Repository",
+      topics[0] || repository.language || "GitHub Repository",
 
     description:
       repository.description ??
@@ -61,11 +66,14 @@ function buildDefaultProject(
 
     demo: repository.homepage || "",
 
-    technologies: repository.language
-      ? [repository.language]
-      : [],
+    technologies: topics.length > 0
+      ? topics
+      : repository.language
+        ? [repository.language]
+        : [],
 
-    featured: false,
+    featured: (repository.topics || [])
+      .some((topic) => normalize(topic) === "featured"),
 
     status: "Completed",
 
@@ -75,7 +83,7 @@ function buildDefaultProject(
   };
 }
 
-function mergeProject(
+export function normalizeGitHubRepository(
   repository: GitHubRepository
 ): Project {
   const custom = Projects.find(
@@ -115,6 +123,6 @@ export async function loadGitHubProjects({
 
   return repositories
     .filter((repo) => !repo.archived && !repo.fork)
-    .map(mergeProject)
+    .map(normalizeGitHubRepository)
     .slice(0, limit);
 }
