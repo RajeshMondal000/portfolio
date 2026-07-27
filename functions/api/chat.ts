@@ -21,6 +21,20 @@ interface GeminiResponse {
   };
 }
 
+const normalizeAnswer = (answer: string) =>
+  answer
+    .split(/\r?\n/)
+    .map((line) =>
+      line
+        .replace(/^\s*[*-]\s+/, "")
+        .replace(/^\s*\d+[.)]\s+/, "")
+        .replace(/\*\*(.*?)\*\*/g, "$1")
+        .replace(/`([^`]*)`/g, "$1")
+        .trimEnd(),
+    )
+    .join("\n")
+    .trim();
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
@@ -90,5 +104,5 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
     return json({ error: "The chatbot did not return an answer. Please try again." }, 502);
   }
 
-  return json({ answer });
+  return json({ answer: normalizeAnswer(answer) });
 };
