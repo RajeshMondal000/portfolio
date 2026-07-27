@@ -15,9 +15,8 @@ export default function ProjectCard({
     `https://opengraph.githubassets.com/1/${new URL(project.github).pathname.substring(1)}`;
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
       {/* Project Image */}
-
       <img
         src={project.image || fallbackImage}
         alt={`${project.title} preview`}
@@ -30,61 +29,59 @@ export default function ProjectCard({
         }}
       />
 
-      <div className="space-y-6 p-6">
-        {/* Category & Featured */}
-
-        <div className="flex items-center justify-between">
-          <span className="rounded-full bg-[var(--primary)]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">
-            {project.category}
-          </span>
-
-          {project.featured && (
-            <span className="rounded-full bg-yellow-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-yellow-600">
-              Featured
+      {/* Card Body */}
+      <div className="flex flex-1 flex-col justify-between p-6">
+        {/* Main Content */}
+        <div className="space-y-6">
+          {/* Category & Featured */}
+          <div className="flex items-center justify-between">
+            <span className="rounded-full bg-[var(--primary)]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">
+              {project.category}
             </span>
+
+            {project.featured && (
+              <span className="rounded-full bg-yellow-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-yellow-600">
+                Featured
+              </span>
+            )}
+          </div>
+
+          {/* Title */}
+          <h3 className="text-2xl font-bold">
+            {project.title}
+          </h3>
+
+          {/* Description */}
+          <p className="leading-7 text-[var(--muted)]">
+            {project.description}
+          </p>
+
+          {/* Highlights */}
+          {project.highlights?.length > 0 && (
+            <ul className="list-disc space-y-2 pl-5 text-sm text-[var(--muted)]">
+              {project.highlights.map((highlight) => (
+                <li key={highlight}>
+                  {highlight}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {/* Technologies */}
+          {project.technologies?.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {project.technologies.map((tech) => (
+                <TechBadge
+                  key={tech}
+                  technology={tech}
+                />
+              ))}
+            </div>
           )}
         </div>
 
-        {/* Title */}
-
-        <h3 className="text-2xl font-bold">
-          {project.title}
-        </h3>
-
-        {/* Description */}
-
-        <p className="leading-7 text-[var(--muted)]">
-          {project.description}
-        </p>
-
-        {/* Highlights */}
-
-        {project.highlights?.length > 0 && (
-          <ul className="list-disc space-y-2 pl-5 text-sm text-[var(--muted)]">
-            {project.highlights.map((highlight) => (
-              <li key={highlight}>
-                {highlight}
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {/* Technologies */}
-
-        {project.technologies?.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {project.technologies.map((tech) => (
-              <TechBadge
-                key={tech}
-                technology={tech}
-              />
-            ))}
-          </div>
-        )}
-
-        {/* Footer */}
-
-        <div className="flex items-center justify-between border-t border-[var(--border)] pt-4">
+        {/* Footer - Pinned to Bottom */}
+        <div className="mt-8 flex items-center justify-between border-t border-[var(--border)] pt-4">
           <span
             className={`rounded-full px-3 py-1 text-xs font-semibold ${
               project.status === "Completed"
