@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, PointerEvent as ReactPointerEvent } from "react";
 import { MessageCircle, Send, X } from "lucide-react";
-
+import robotIcon from "../../assets/images/chatbot/LittleRobotIcon.svg";
 interface Message {
   role: "assistant" | "user";
   content: string;
@@ -122,10 +122,10 @@ export default function Chatbot() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-50">
+    <div className="fixed bottom-16 right-5 z-50">
       {isOpen && (
         <section
-          className="relative mb-4 flex min-h-80 min-w-72 max-h-[calc(100vh-7rem)] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl"
+          className="relative mb-4 flex min-h-80 min-w-72 max-h-[calc(100vh-7rem)] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] backdrop-blur-md shadow-2xl"
           style={{ width: `${chatSize.width}px`, height: `${chatSize.height}px` }}
           aria-label="Portfolio assistant"
         >
@@ -178,13 +178,49 @@ export default function Chatbot() {
           type="button"
           onClick={sendSuggestion}
           disabled={isLoading}
-          className="chat-suggestion-in max-w-56 truncate rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--secondary)] shadow-lg hover:border-[var(--secondary)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="
+          chat-suggestion-in 
+          max-w-56 truncate 
+          rounded-full 
+          border border-[var(--border)] 
+          bg-[var(--surface)] 
+          fixed
+          bottom-6
+          right-20
+          px-3 
+          py-2 
+          text-sm 
+          text-[var(--secondary)] 
+          shadow-lg 
+          hover:border-[var(--secondary)] 
+          disabled:cursor-not-allowed 
+          disabled:opacity-60"
           title={suggestedQuestions[suggestionIndex]}
         >
           {suggestedQuestions[suggestionIndex]}
         </button>
-        <button type="button" onClick={() => setIsOpen((open) => !open)} className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-white shadow-lg hover:opacity-90" aria-label={isOpen ? "Close chatbot" : "Open chatbot"} aria-expanded={isOpen}>
-          <MessageCircle size={25} />
+        <button type="button" onClick={() => setIsOpen((open) => !open)} className="
+          fixed
+          bottom-1
+          right-2
+          flex
+          items-center
+          justify-center
+          h-20
+          w-20
+          bg-transparent
+          transition-all
+          duration-300
+          hover:scale-110
+          text-white
+          shadow-lg 
+          hover:opacity-90"
+          aria-label={isOpen ? "Close chatbot" : "Open chatbot"} aria-expanded={isOpen}>
+          <img
+            src={robotIcon}
+            alt="AI Assistant"
+            className="h-20 w-20 object-contain"
+          />
         </button>
       </div>
     </div>

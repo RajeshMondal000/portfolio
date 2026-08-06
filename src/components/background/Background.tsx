@@ -4,7 +4,7 @@ export default function Background() {
   return (
     <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
       <DotField
-        dotRadius={1.5}
+        dotRadius={2}
         dotSpacing={24}
         bulgeStrength={45}
         glowRadius={100}

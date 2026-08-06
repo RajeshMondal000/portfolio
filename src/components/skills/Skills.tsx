@@ -6,6 +6,7 @@ import Container from "../ui/Container";
 import SkillCard from "./SkillCard";
 
 import { skills } from "../../data/skills";
+import SkillMarquee from "./SkillMarquee";
 
 // ============================================================================
 // Component
@@ -37,20 +38,7 @@ export default function Skills() {
         </div>
 
         {/* Skills Grid */}
-
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
-
-          {skills.map((skill) => (
-            <SkillCard
-              key={skill.name}
-              name={skill.name}
-              level={skill.level}
-              icon={skill.icon}
-            />
-          ))}
-
-        </div>
-
+        <SkillMarquee />
       </Container>
 
     </section>

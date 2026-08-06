@@ -1,40 +1,58 @@
-// ============================================================================
-// Types
-// ============================================================================
-
 import type { IconType } from "react-icons";
 
 interface SkillCardProps {
   name: string;
-  level: string;
   icon: IconType;
+  level?: string;
 }
-
-// ============================================================================
-// Component
-// ============================================================================
 
 export default function SkillCard({
   name,
-  level,
   icon: Icon,
+  level,
 }: SkillCardProps) {
   return (
-    <article className="rounded-2xl border border-[var(--border)] p-6 transition-all duration-300 hover:-translate-y-2">
+    <div
+      className="
+        flex
+        h-40
+        w-44
+        shrink-0
+        flex-col
+        items-center
+        justify-between
+        rounded-2xl
+        border
+        border-[var(--border)]
+        bg-[var(--surface)]
+        p-6
+        text-center
+        transition-all
+        duration-300
+        hover:border-cyan-400
+        hover:bg-cyan-500/5
+        hover:shadow-[0_0_20px_rgba(34,211,238,.25)]
+      "
+    >
+      {/* Icon centered */}
+      <div className="flex flex-1 items-center justify-center">
+        <Icon
+          size={38}
+          className="text-cyan-400"
+        />
+      </div>
 
-      <Icon
-        size={48}
-        className="mx-auto mb-4 text-[var(--secondary)]"
-      />
-
-      <h3 className="text-xl font-semibold">
-        {name}
-      </h3>
-
-      <p className="mt-2 text-sm text-[var(--muted)]">
-        {level}
-      </p>
-
-    </article>
+      {/* Label centered */}
+      <div className="flex flex-col items-center justify-center">
+        <h4 className="font-semibold text-white text-base">
+          {name}
+        </h4>
+        {level && (
+          <p className="mt-1 text-xs text-[var(--muted)]">
+            {level}
+          </p>
+        )}
+      </div>
+    </div>
   );
 }
