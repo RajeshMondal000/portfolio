@@ -3,9 +3,6 @@
 // ============================================================================
 
 import Container from "../ui/Container";
-import SkillCard from "./SkillCard";
-
-import { skills } from "../../data/skills";
 import SkillMarquee from "./SkillMarquee";
 
 // ============================================================================
