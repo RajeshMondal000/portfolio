@@ -117,7 +117,6 @@ const DotField = memo(({
     }
 
     function onMouseMove(e: MouseEvent) {
-      const s = sizeRef.current;
       mouseRef.current.x = e.clientX;
       mouseRef.current.y = e.clientY;
     }
