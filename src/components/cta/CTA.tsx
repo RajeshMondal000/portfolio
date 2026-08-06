@@ -1,23 +1,29 @@
-// ============================================================================
-// Imports
-// ============================================================================
-
 import Button from "../ui/Button";
 import Container from "../ui/Container";
-
-// ============================================================================
-// Component
-// ============================================================================
+import BorderGlow from "../ui/BorderGlow";
 
 export default function CTA() {
   return (
     <section className="py-24">
-
       <Container>
-
-        <div className="rounded-3xl border border-[var(--border)] px-8 py-16 text-center">
-
-          <h2 className="text-4xl font-bold">
+        <BorderGlow
+          className="px-8 py-16 text-center transition-all duration-300 hover:-translate-y-2 [&::before]:hidden [&::after]:hidden"
+          edgeSensitivity={30}
+          glowColor="190 95 75"
+          backgroundColor="transparent"
+          borderRadius={24}
+          glowRadius={12}
+          glowIntensity={0.8}
+          coneSpread={15}
+          animated={true}
+          fillOpacity={0}
+          colors={[
+            "#025a68",
+            "#0d64f0",
+            "#033c57",
+          ]}
+        >
+          <h2 className="text-4xl font-bold text-white">
             Interested in Working Together?
           </h2>
 
@@ -27,17 +33,12 @@ export default function CTA() {
           </p>
 
           <div className="mt-10">
-
             <Button to="/contact">
               Contact Me
             </Button>
-
           </div>
-
-        </div>
-
+        </BorderGlow>
       </Container>
-
     </section>
   );
 }

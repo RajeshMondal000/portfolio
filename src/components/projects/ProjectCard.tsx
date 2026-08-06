@@ -17,16 +17,16 @@ export default function ProjectCard({
 
   return (
     <BorderGlow
-      className="h-full transition-all duration-300 hover:-translate-y-2"
+      className="h-full transition-all duration-300 hover:-translate-y-2 [&::before]:hidden [&::after]:hidden"
       edgeSensitivity={30}
       glowColor="190 95 75"
-      backgroundColor="rgba(1, 4, 12, 0.75)"
-      borderRadius={20}
+      backgroundColor="transparent"
+      borderRadius={25}
       glowRadius={25}
       glowIntensity={0.7}
-      coneSpread={22}
+      coneSpread={25}
       animated={true}
-      fillOpacity={0.08}
+      fillOpacity={0}
       colors={[
         "#025a68",
         "#0d64f0",
