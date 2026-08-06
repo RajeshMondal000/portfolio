@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, PointerEvent as ReactPointerEvent } from "react";
-import { MessageCircle, Send, X } from "lucide-react";
+import { Send, X } from "lucide-react";
 import robotIcon from "../../assets/images/chatbot/LittleRobotIcon.svg";
 interface Message {
   role: "assistant" | "user";
