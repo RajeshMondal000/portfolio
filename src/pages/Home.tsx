@@ -6,7 +6,7 @@ import Skills from "../components/skills/Skills";
 
 export default function Home() {
   return (
-    <div className="space-y-28">
+    <div className="relative z-10 space-y-28">
       <Hero />
 
       <AboutPreview />

@@ -8,7 +8,7 @@ export const theme = {
   colors: {
     background: "#0f172a",
     surface: "#111827",
-    primary: "#6366f1",
+    primary: "#3B82F6",
     secondary: "#06b6d4",
     text: "#f8fafc",
     muted: "#94a3b8",

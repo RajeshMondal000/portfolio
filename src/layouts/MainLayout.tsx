@@ -1,5 +1,6 @@
 import { Outlet } from "react-router-dom";
 
+import Background from "../components/background/Background";
 import Navbar from "../components/common/Navbar";
 import Footer from "../components/footer/Footer";
 
@@ -15,21 +16,33 @@ import Footer from "../components/footer/Footer";
 
 export default function MainLayout() {
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
-      <Navbar />
+    <div className="relative min-h-screen overflow-x-hidden text-[var(--foreground)]">
+      <Background />
+      <div className="relative z-10">
+        {/* Sticky Navbar */}
+        <Navbar />
 
-      <a
-        href="#main-content"
-        className="sr-only absolute left-4 top-4 z-50 rounded bg-[var(--primary)] px-4 py-2 text-white focus:not-sr-only"
-      >
-        Skip to main content
-      </a>
+        {/* Main Content */}
+        <div className="relative z-10">
+          <a
+            href="#main-content"
+            className="sr-only absolute left-4 top-4 z-10 rounded bg-[var(--primary)] px-4 py-2 text-white focus:not-sr-only"
+          >
+            Skip to main content
+          </a>
 
-      <main id="main-content" className="min-h-[calc(100vh-128px)] py-8" tabIndex={-1}>
-        <Outlet />
-      </main>
+          <main
+            id="main-content"
+            className="min-h-screen pt-16"
+            tabIndex={-1}
+          >
+            <Outlet />
+          </main>
 
-      <Footer />
+          <Footer />
+        </div>
+      </div>
     </div>
-  );
+
+      );
 }

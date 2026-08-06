@@ -4,6 +4,10 @@ import portfolioImage from "../assets/images/projects/portfolio.png";
 import attendifyImage from "../assets/images/projects/Smart-Attendance-System.png";
 import videoImage from "../assets/images/projects/video-trimmer-compressor.png";
 import macroImage from "../assets/images/projects/mouse-keyboard-macro-recorder.png";
+import ragBackendImage from "../assets/images/projects/Multimodal-RAG-Backend.jpg";
+import ragFrontendImage from "../assets/images/projects/Multimodal-RAG-Frontend.png";
+import loraZimageImage from "../assets/images/projects/lora-training-zimage-turbo.png";
+import ragPdfGeminiImage from "../assets/images/projects/rag-pdf-gemini.png";
 
 export const Projects: Project[] = [
 
@@ -153,6 +157,161 @@ export const Projects: Project[] = [
         ],
     },
 
+
+    {
+        id: 5,
+
+        githubRepo: "Multimodal-RAG-Backend",
+
+        title: "Multimodal RAG Backend",
+
+        category: "Generative AI & Cloud",
+
+        description:
+            "Retrieval-Augmented Generation (RAG) backend built with Cloudflare Workers, Hono, Google Gemini, and Qdrant.",
+
+        image: ragBackendImage, // Replace with your imported image variable
+
+        github: "https://github.com/RajeshMondal000/Multimodal-RAG-Backend",
+
+        demo: "https://multimodal-rag.pages.dev",
+
+        technologies: [
+            "TypeScript",
+            "Cloudflare Workers",
+            "Hono",
+            "Google Gemini API",
+            "Qdrant",
+            "Cloudflare KV",
+        ],
+
+        featured: true,
+
+        status: "Completed",
+
+        highlights: [
+            "Multi-format document ingestion (PDF, DOCX, TXT, CSV, XLSX, MD, HTML, Images) with OCR and Gemini Vision parsing",
+            "Dual-mode RAG execution supporting strict document context and hybrid AI reasoning",
+            "Automated vector retention cleanup using Cloudflare Cron Triggers and KV rate limiting",
+        ],
+    },
+
+
+    {
+        id: 6,
+
+        githubRepo: "Multimodal-RAG-Frontend",
+
+        title: "Multimodal RAG Application",
+
+        category: "Web Application",
+
+        description:
+            "A responsive React web interface for the Multimodal RAG Assistant, enabling multi-format document management, real-time upload tracking, and persistent AI chat sessions.",
+
+        image: ragFrontendImage, // Replace with your imported image variable
+
+        github: "https://github.com/RajeshMondal000/Multimodal-RAG-Frontend",
+
+        demo: "https://multimodal-rag.pages.dev",
+
+        technologies: [
+            "React",
+            "TypeScript",
+            "Vite",
+            "Tailwind CSS",
+            "Axios",
+            "React Markdown",
+        ],
+
+        featured: false,
+
+        status: "Completed",
+
+        highlights: [
+            "Multi-format document upload dashboard (PDF, DOCX, CSV, Images) with live upload progress tracking",
+            "Persistent multi-chat session management per document with full Markdown syntax highlighting",
+            "Configurable dual-mode chat controls switching between strict document context and extended AI reasoning",
+        ],
+    },
+
+
+    {
+        id: 7,
+
+        githubRepo: "LoRA-Training-Notebook-for-Z-Image-Turbo",
+
+        title: "Z-Image Turbo LoRA Fine-Tuning Pipeline",
+
+        category: "Machine Learning & AI",
+
+        description:
+            "An end-to-end LoRA fine-tuning workflow optimized for training Z-Image Turbo image-to-image translation models on Kaggle T4 GPUs.",
+
+        image: loraZimageImage, // Replace with your imported image variable
+
+        github: "https://github.com/RajeshMondal000/lora-training-zimage-turbo",
+
+        demo: "",
+
+        technologies: [
+            "Python",
+            "PyTorch",
+            "Diffusers",
+            "Hugging Face",
+            "Kaggle GPU",
+        ],
+
+        featured: false,
+
+        status: "Completed",
+
+        highlights: [
+            "End-to-end LoRA training pipeline optimized for Kaggle Tesla T4 GPU environments.",
+            "Custom paired dataset pipeline supporting image-caption pairing and trigger word mapping.",
+            "Automated checkpoint management, in-training validation sampling, and Hugging Face model hosting.",
+        ],
+    },
+
+
+    {
+        id: 8,
+
+        githubRepo: "RAG_pdf_with_Gemini",
+
+        title: "PDF RAG Workflow with Gemini & Inngest",
+
+        category: "Generative AI & Systems",
+
+        description:
+            "An event-driven RAG application for PDF document ingestion, vector similarity search via Qdrant, and question answering powered by Gemini and Streamlit.",
+
+        image: ragPdfGeminiImage, // Replace with your imported image variable
+
+        github: "https://github.com/RajeshMondal000/rag-pdf-gemini",
+
+        demo: "",
+
+        technologies: [
+            "Python",
+            "FastAPI",
+            "Streamlit",
+            "Inngest",
+            "Qdrant",
+            "Google Gemini API",
+            "LlamaIndex",
+        ],
+
+        featured: false,
+
+        status: "Completed",
+
+        highlights: [
+            "Event-driven background ingestion and query workflows orchestrated via Inngest and FastAPI.",
+            "PDF extraction, text chunking, and embedding pipeline built with LlamaIndex and Gemini models.",
+            "Interactive Streamlit UI for seamless PDF document uploads and conversational Q&A.",
+        ],
+    },
 
 
 ];

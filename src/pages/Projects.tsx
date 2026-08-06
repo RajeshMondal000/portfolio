@@ -5,7 +5,7 @@ import {
 
 export default function Projects() {
   return (
-    <div className="space-y-28 py-3">
+    <div className="relative z-10 space-y-28 py-3">
       <ProjectsHero />
 
       <ProjectsGrid />
