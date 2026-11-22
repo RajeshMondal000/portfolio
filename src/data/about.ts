@@ -11,7 +11,7 @@ export const about: About = {
   image: aboutImage,
 
   paragraphs: [
-    "I am a 4th-year Computer Science student at RCC Institute of Information Technology, focused on AI/ML, backend engineering, and frontend experiences that feel polished and useful.",
+    "I am a 4th-year Computer Science student at RCC Institute of Information Technology, focused on AI/ML, backend engineering, and frontend experiences that feel polished and useful. Currently working as a Research and Development Intern (remote) at IIT Patna, exploring spatio-temporal graph dynamics.",
 
     "My work centers on practical AI systems: computer vision pipelines, Retrieval-Augmented Generation workflows, REST APIs, and products that turn raw models into reliable user experiences.",
 
