@@ -17,22 +17,6 @@ export const journey: JourneyItem[] = [
   },
   {
     year: "2025",
-    title: "Applied AI, Vision Models & Hackathons",
-    description:
-      "Fine-tuned custom vision models for pothole detection and crop disease identification and many more. Competed in multiple hackathons and built specialized AI pipelines.",
-    /*highlight: "Top 10 Finalist @ AIgnite",*/
-    tags: ["PyTorch", "YOLOv8", "FastAPI", "Hugging Face"],
-  },
-  {
-    year: "2026",
-    title: "Full-Stack AI Products & Cloud Deployment",
-    description:
-      "Architected end-to-end full-stack AI applications, containerized web services using Docker, and deployed modern interactive portfolios.",
-    tags: ["React", "Node.js", "Docker", "Supabase"],
-  },
-
-  {
-    year: "2025",
     title: "Full-Stack AI Products & Cloud Deployment",
     description:
       "Fine-tuned custom vision models for pothole detection and crop disease identification. Competed in multiple hackathons, built specialized AI pipelines and end-to-end full-stack AI applications, and explored Docker-based containerization and cloud deployment.",

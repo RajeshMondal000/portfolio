@@ -1,6 +1,12 @@
 import type { Achievement } from "../types/achievement";
 export const achievements: Achievement[] = [
-  {
+   {
+    title: "Research & Development Intern at IIT Patna",
+
+    description:
+      "Conducting research on spatio-temporal graph dynamics at the PLANR Lab, IIT Patna.",
+  },
+   {
     title: "AIgnite 2025",
 
     description:
@@ -14,10 +20,5 @@ export const achievements: Achievement[] = [
       "Twice selected at the institutional level.",
   },
 
-  {
-    title: "GenAI Exchange Hackathon",
 
-    description:
-      "Selected participant for building Generative AI solutions.",
-  },
 ];
