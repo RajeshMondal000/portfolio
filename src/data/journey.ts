@@ -30,4 +30,23 @@ export const journey: JourneyItem[] = [
       "Architected end-to-end full-stack AI applications, containerized web services using Docker, and deployed modern interactive portfolios.",
     tags: ["React", "Node.js", "Docker", "Supabase"],
   },
+
+  {
+    year: "2025",
+    title: "Full-Stack AI Products & Cloud Deployment",
+    description:
+      "Fine-tuned custom vision models for pothole detection and crop disease identification. Competed in multiple hackathons, built specialized AI pipelines and end-to-end full-stack AI applications, and explored Docker-based containerization and cloud deployment.",
+    tags: ["PyTorch", "YOLOv8", "FastAPI", "React", "Docker", "Hugging Face"],
+  },
+  {
+    year: "2026",
+    title: "Research & Development at IIT Patna",
+    description:
+      "Joined the PLANR Lab at IIT Patna as a Research and Development Intern, conducting research on spatio-temporal graph dynamics. Analyzing complex problems, and developing effective solutions through computational and data-driven approaches.",
+    tags: ["Research", "Spatio-Temporal Graphs", "Deep Learning", "AI/ML"],
+  },
+
 ];
+
+
+
