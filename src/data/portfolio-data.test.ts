@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { navigation } from "./navigation";
 import { profile } from "./profile";
 import { Projects } from "./projects";
+import { projectDetails } from "./projectDetails";
 import { socialLinks } from "./social";
 import { systemInstruction } from "../../functions/api/_knowledge";
 
@@ -19,14 +20,28 @@ describe("portfolio data", () => {
     expect(profile.contact.email).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
   });
 
-  it("provides projects and social-link data", () => {
+  it("provides a curated catalogue with unique project slugs", () => {
+    const slugs = Projects.map(({ slug }) => slug);
+
     expect(Projects.length).toBeGreaterThan(0);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    expect(slugs).toContain("multimodal-rag-system");
+    expect(slugs).not.toContain("krishimitra-ai");
     expect(Projects.some(({ featured }) => featured)).toBe(true);
     expect(socialLinks.every(({ url }) => url.length > 0)).toBe(true);
+  });
+
+  it("only defines case studies for projects in the curated catalogue", () => {
+    const projectSlugs = new Set(Projects.map(({ slug }) => slug));
+
+    expect(Object.keys(projectDetails).length).toBeGreaterThan(0);
+    expect(Object.keys(projectDetails).every((slug) => projectSlugs.has(slug))).toBe(true);
+    expect(projectDetails["multimodal-rag-system"]).toBeDefined();
   });
 
   it("keeps the chatbot constrained to approved portfolio knowledge", () => {
     expect(systemInstruction).toContain("Answer questions about Rajesh using only");
     expect(systemInstruction).toContain(profile.contact.email);
+    expect(systemInstruction).not.toContain("KrishiMitra AI");
   });
 });

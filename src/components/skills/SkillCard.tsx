@@ -20,7 +20,8 @@ export default function SkillCard({
         shrink-0
         flex-col
         items-center
-        justify-between
+        justify-center
+        gap-3
         rounded-2xl
         border
         border-[var(--border)]
@@ -34,15 +35,10 @@ export default function SkillCard({
         hover:shadow-[0_0_20px_rgba(34,211,238,.25)]
       "
     >
-      {/* Icon centered */}
-      <div className="flex flex-1 items-center justify-center">
-        <Icon
-          size={38}
-          className="text-cyan-400"
-        />
-      </div>
+      {/* Icon */}
+      <Icon size={38} className="shrink-0 text-cyan-400" />
 
-      {/* Label centered */}
+      {/* Label */}
       <div className="flex flex-col items-center justify-center">
         <h4 className="font-semibold text-white text-base">
           {name}

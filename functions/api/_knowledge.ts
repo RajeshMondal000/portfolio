@@ -1,4 +1,3 @@
-
 export const portfolioKnowledge = `
 Rajesh Mondal is a Computer Science and Engineering undergraduate specializing in AI/ML, Generative AI, and Software Engineering, based in Kolkata, India.
 
@@ -21,31 +20,60 @@ Design and 3D: Figma, Blender, Spline.
 Projects:
 
 1. Multimodal RAG System:
-Technologies: Gemini, Qdrant, Cloudflare Workers, Hono.
-Developed a multimodal RAG system supporting TXT, PDF, DOCX, CSV, XLSX, images, and other file formats. Implemented document processing, chunking, embedding generation, and vector storage using Gemini and Qdrant. Built a serverless backend using Hono and Cloudflare Workers to support context-aware retrieval and AI-generated responses.
+Technologies: Google Gemini, Qdrant, Cloudflare Workers, Hono, React, TypeScript.
+Built a document intelligence application with a React frontend and a serverless API backend. It supports PDF, DOCX, TXT, CSV, XLSX and image ingestion, document parsing, OCR and Gemini Vision processing, semantic chunking, Gemini embeddings, Qdrant vector search, and Document Only / Document + AI chat modes. The backend also uses Cloudflare KV for rate limiting and Cron Triggers for expired-document cleanup.
+Backend repository: https://github.com/RajeshMondal000/Multimodal-RAG-Backend
+Frontend repository: https://github.com/RajeshMondal000/Multimodal-RAG-Frontend
+Live application: https://multimodal-rag.pages.dev
 
 2. Attendify – AI-Based Smart Attendance System:
-Technologies: Python, OpenCV, ArcFace, Firebase.
-Developed an automated attendance system that marks attendance from classroom videos using face recognition. Implemented student enrollment and a cloud-based analytics dashboard for mobile and web access. Eliminated proxy attendance and saved approximately 10 minutes of manual entry per classroom session.
+Technologies: Python, OpenCV, ArcFace, Firebase, Flask.
+Developed an automated attendance system that marks attendance from classroom videos using face recognition. Implemented student enrollment and a cloud-based analytics dashboard for mobile and web access. The project is designed to reduce manual attendance work and proxy attendance.
+Repository: https://github.com/RajeshMondal000/Smart-Attendance-System
 
-3. KrishiMitra AI – Multilingual Farmer Advisory System:
-Technologies: PyTorch, Vision Transformers (ViT), RAG, LangChain.
-Built an AI platform for agricultural assistance supporting text, voice, and image-based queries. Integrated Vision Transformers for early crop disease detection and RAG for localized agricultural advisory. Designed to improve access to agricultural guidance and enable early disease intervention for rural farmers.
+3. Movie Hunt – Movie and Anime Discovery Platform:
+Technologies: React, TypeScript, Hono, Cloudflare Workers, D1, Drizzle ORM, Better Auth, Gemini.
+Built a full-stack movie and anime discovery platform using TMDB and Kitsu catalogues. It includes search, watchlists, reviews, social recommendations and Gemini-assisted discovery, with a serverless backend.
+Repository: https://github.com/RajeshMondal000/movie-hunt
+Live application: https://movie-hunt.rjmn.workers.dev
+
+4. Z-Image Turbo LoRA Fine-Tuning Pipeline:
+Technologies: Python, PyTorch, Diffusers, Hugging Face, Kaggle.
+Created a LoRA fine-tuning workflow with a paired image-caption dataset, checkpoint management and validation sampling, configured for Kaggle Tesla T4 GPU environments.
+Repository: https://github.com/RajeshMondal000/lora-training-zimage-turbo
+
+5. PDF RAG Workflow with Gemini and Inngest:
+Technologies: Python, FastAPI, Streamlit, Inngest, Qdrant, Gemini, LlamaIndex.
+Built an event-driven PDF ingestion and question-answering workflow using document extraction, text chunking, embeddings, vector search and a Streamlit interface.
+Repository: https://github.com/RajeshMondal000/rag-pdf-gemini
+
+6. FFmpeg Video Processor:
+Technologies: Python, Flask, FFmpeg, JavaScript.
+Developed a browser-based utility for video trimming and compression with configurable output settings.
+Repository: https://github.com/RajeshMondal000/video-trimmer-compressor
+
+7. Macro Automation Recorder:
+Technologies: Python, PyAutoGUI, Pynput, Tkinter.
+Built a desktop utility to record, edit and replay mouse and keyboard actions for repetitive workflow automation.
+Repository: https://github.com/RajeshMondal000/mouse-keyboard-macro-recorder
+
+8. AI/ML Engineer Portfolio:
+Technologies: React, TypeScript, Vite, Tailwind CSS, Cloudflare Pages.
+Built a responsive personal portfolio with project showcases and a serverless portfolio chatbot.
+Repository: https://github.com/RajeshMondal000/portfolio
+Live website: https://rajesh-mondal.pages.dev
 
 Certifications:
-- Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate (January 2026).
-- Python for Data Science – NPTEL (March 2025).
-- Computing using Python – National Informatics Centre (NIC), MeitY (February 2025).
-
-Career Objective:
-Interested in developing intelligent AI applications, Generative AI systems, and scalable software solutions. Experienced in building RAG systems, AI applications, and backend services, with an interest in combining technical problem-solving with creative design to build AI-driven user experiences.
+- AICTE IBM SkillsBuild Gen AI & Cloud Computing Internship (2026).
+- Software Programmer – Python, NASSCOM FutureSkills Prime (2025).
+- Computing using Python, RCC Institute of Information Technology (2024).
+- AI for Entrepreneurship, Intel Technology India & Skill India Digital Hub (2025).
 
 Contact:
 Email: rajeshmondal10102004@gmail.com
-Phone: +91-7430969881
 Location: Kolkata, India.
 GitHub: https://github.com/RajeshMondal000
-LinkedIn: https://linkedin.com/in/rajeshmondal000
+LinkedIn: https://linkedin.com/in/rajesh-mondal000
 `;
 
 export const systemInstruction = `

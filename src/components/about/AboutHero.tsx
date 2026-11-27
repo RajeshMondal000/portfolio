@@ -38,7 +38,7 @@ export default function AboutHero() {
             </p>
 
             <h3 className="mt-3 text-4xl font-bold leading-tight">
-              Turning AI ideas into usable products
+              Turning ideas into usable products
             </h3>
             <div className="mt-8 space-y-5">
               {about.paragraphs.map((paragraph) => (

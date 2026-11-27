@@ -25,31 +25,31 @@ export const skills: Skill[] = [
   // AI & Machine Learning
   {
     name: "Python",
-    level: "Advanced",
+   // level: "Advanced",
     category: "AI / Machine Learning",
     icon: SiPython,
   },
   {
     name: "PyTorch",
-    level: "Intermediate",
+   // level: "Intermediate",
     category: "AI / Machine Learning",
     icon: SiPytorch,
   },
   {
     name: "OpenCV",
-    level: "Advanced",
+   // level: "Advanced",
     category: "AI / Machine Learning",
     icon: SiOpencv,
   },
   {
     name: "LangChain",
-    level: "Intermediate",
+   // level: "Intermediate",
     category: "AI / Machine Learning",
     icon: SiLangchain,
   },
   {
     name: "Hugging Face",
-    level: "Intermediate",
+   // level: "Intermediate",
     category: "AI / Machine Learning",
     icon: SiHuggingface,
   },
@@ -57,31 +57,31 @@ export const skills: Skill[] = [
   // Backend & Web Engineering
   {
     name: "FastAPI",
-    level: "Intermediate",
+   // level: "Intermediate",
     category: "Backend & Web",
     icon: SiFastapi,
   },
   {
     name: "Node.js",
-    level: "Intermediate",
+   // level: "Intermediate",
     category: "Backend & Web",
     icon: SiNodedotjs,
   },
   {
     name: "Express.js",
-    level: "Intermediate",
+   // level: "Intermediate",
     category: "Backend & Web",
     icon: SiExpress,
   },
   {
     name: "React",
-    level: "Intermediate",
+   // level: "Intermediate",
     category: "Backend & Web",
     icon: SiReact,
   },
   {
     name: "JavaScript",
-    level: "Intermediate",
+   // level: "Intermediate",
     category: "Backend & Web",
     icon: SiJavascript,
   },
@@ -89,13 +89,13 @@ export const skills: Skill[] = [
   // Databases & Cloud
   {
     name: "MongoDB",
-    level: "Intermediate",
+   // level: "Intermediate",
     category: "Databases & Tools",
     icon: SiMongodb,
   },
   {
     name: "Supabase",
-    level: "Intermediate",
+   // level: "Intermediate",
     category: "Databases & Tools",
     icon: SiSupabase,
   },
@@ -103,19 +103,19 @@ export const skills: Skill[] = [
   // DevOps & Tools
   {
     name: "Docker",
-    level: "Intermediate",
+   // level: "Intermediate",
     category: "Databases & Tools",
     icon: SiDocker,
   },
   {
     name: "Git",
-    level: "Advanced",
+   // level: "Advanced",
     category: "Databases & Tools",
     icon: SiGit,
   },
   {
     name: "Blender",
-    level: "Intermediate",
+    //level: "Intermediate",
     category: "Creative Tech & 3D",
     icon: SiBlender,
   },
@@ -127,7 +127,7 @@ export const skills: Skill[] = [
  * Filtered directly from the main `skills` array to prevent duplicate data maintenance.
  */
 export const heroSkills = skills.filter((skill) =>
-  ["Python", "PyTorch", "FastAPI", "LangChain", "React", "Docker"].includes(
+  ["AI/ML", "Computer Vision", "LLMs & RAG", "Research", "Backend Engineering"].includes(
     skill.name
   )
 );

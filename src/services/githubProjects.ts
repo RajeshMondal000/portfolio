@@ -50,6 +50,7 @@ function buildDefaultProject(
     id: repository.id,
 
     githubRepo: repository.name,
+    slug: createSlug(repository.name),
 
     title: repository.name,
 
@@ -109,6 +110,13 @@ export function normalizeGitHubRepository(
 
   return buildDefaultProject(repository);
 }
+
+const createSlug = (value: string) =>
+  value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 
 export async function loadGitHubProjects({
   username,

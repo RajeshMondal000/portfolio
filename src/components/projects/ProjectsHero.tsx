@@ -7,7 +7,7 @@ export default function ProjectsHero() {
         <SectionHeader
           badge="PROJECTS"
           title="Things I've Built"
-          description="A collection of AI, Machine Learning, Computer Vision, and Full Stack projects that showcase my technical skills, problem-solving approach, and passion for building impactful software."
+          description="A selection of AI, machine learning, computer vision and full-stack projects. Explore the technical decisions, architecture and implementation behind each project."
         />
       </Container>
     </section>

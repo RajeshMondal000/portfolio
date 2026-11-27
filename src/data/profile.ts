@@ -19,11 +19,11 @@ export const profile: Profile = {
   hero: {
     greeting: "Hi, I'm",
     name: "Rajesh Mondal",
-    title: "AI Engineer",
-    subtitle: "Computer Vision • Full Stack Developer",
+    title: "AI/ML Engineer",
+    subtitle: "Generative AI • Full Stack Developer",
 
     description:
-      "I build intelligent AI-powered applications using Computer Vision, Deep Learning, Large Language Models, and modern web technologies.",
+      "I build intelligent applications spanning computer vision, deep learning, LLM-powered systems, and scalable backend infrastructure. Currently researching spatio-temporal graph dynamics at IIT Patna's PLANR Lab.",
   },
 
   buttons: {

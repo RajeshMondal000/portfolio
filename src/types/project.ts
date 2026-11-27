@@ -1,32 +1,61 @@
+export interface ProjectLink {
+  label: string;
+  url: string;
+}
+
 export interface Project {
   id: number;
-
-  /**
-   * GitHub repository name.
-   * Used for matching GitHub repositories.
-   */
+  slug: string;
   githubRepo: string;
-
-  /**
-   * Portfolio display title.
-   */
   title: string;
-
   category: string;
-
   description: string;
-
   image: string;
-
   technologies: string[];
-
   github?: string;
-
   demo?: string;
-
+  links?: ProjectLink[];
   featured: boolean;
-
   status: "Completed" | "In Progress";
-
   highlights: string[];
+}
+
+export interface ProjectFeature {
+  title: string;
+  description: string;
+}
+
+export interface ProjectArchitectureStep {
+  title: string;
+  description: string;
+}
+
+export interface ProjectContentBlock {
+  title: string;
+  description: string;
+  bullets?: string[];
+}
+
+export interface ProjectMedia {
+  src: string;
+  alt: string;
+}
+
+export interface ProjectVideo {
+  kind: "youtube" | "mp4";
+  src: string;
+  title: string;
+  poster?: string;
+}
+
+export interface ProjectCaseStudy {
+  intro: string;
+  problem: string;
+  solution: string;
+  features: ProjectFeature[];
+  architecture: ProjectArchitectureStep[];
+  implementation: ProjectContentBlock[];
+  outcomes: string[];
+  gallery?: ProjectMedia[];
+  video?: ProjectVideo;
 }
