@@ -4,8 +4,8 @@ import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowUpRight,
+  ExternalLink,
   Globe,
-  PlayCircle,
 } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 
@@ -15,96 +15,159 @@ import type { Project, ProjectCaseStudy } from "../types";
 import { Container } from "../components/ui";
 import TechBadge from "../components/projects/TechBadge";
 
-interface ResourceLinkProps {
+/* -------------------------------------------------------------------------- */
+/* External resource link                                                     */
+/* -------------------------------------------------------------------------- */
+
+function ResourceLink({
+  href,
+  children,
+}: {
   href: string;
   children: ReactNode;
-}
-
-function ResourceLink({ href, children }: ResourceLinkProps) {
+}) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] px-5 py-3 text-sm font-medium transition hover:border-[var(--secondary)] hover:text-[var(--secondary)]"
+      className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] px-5 py-3 text-sm font-medium transition hover:border-[var(--secondary)] hover:bg-white/5 hover:text-[var(--secondary)]"
     >
       {children}
-      <ArrowUpRight size={16} aria-hidden="true" />
+
+      <ExternalLink
+        size={15}
+        aria-hidden="true"
+      />
     </a>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* Demo video                                                                 */
+/* Prominent live website banner                                              */
 /* -------------------------------------------------------------------------- */
 
-function DemoPanel({
-  project,
-  details,
+function LiveWebsiteBanner({
+  url,
 }: {
-  project: Project;
-  details?: ProjectCaseStudy;
+  url: string;
 }) {
-  const video = details?.video;
+  let hostname = url;
+
+  try {
+    hostname = new URL(url).hostname;
+  } catch {
+    // Keep the provided URL as the display fallback.
+  }
 
   return (
-    <section className="space-y-4">
-      <div>
+    <section className="relative overflow-hidden rounded-2xl border border-cyan-400/30 bg-gradient-to-r from-cyan-500/10 via-blue-500/10 to-indigo-500/10 p-5 sm:p-7">
+
+      {/* Decorative background */}
+
+      <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-cyan-400/10 blur-3xl" />
+
+      <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+
+        {/* Information */}
+
+        <div className="space-y-2">
+
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-cyan-400">
+            <span className="h-2 w-2 rounded-full bg-cyan-400" />
+            Live Project
+          </div>
+
+          <h2 className="text-xl font-bold sm:text-2xl">
+            Try the project yourself
+          </h2>
+
+          <p className="text-sm text-[var(--muted)]">
+            Explore the deployed application and experience its features.
+          </p>
+
+          <p className="text-xs text-cyan-400/80">
+            {hostname}
+          </p>
+
+        </div>
+
+        {/* Website CTA */}
+
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-500/20 transition hover:-translate-y-0.5 hover:shadow-blue-500/40"
+        >
+          <Globe size={18} aria-hidden="true" />
+
+          Visit Live Website
+
+          <ArrowUpRight size={17} aria-hidden="true" />
+        </a>
+
+      </div>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Project overview image                                                     */
+/* -------------------------------------------------------------------------- */
+
+function ProjectCover({
+  project,
+}: {
+  project: Project;
+}) {
+  return (
+    <figure className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+      <img
+        src={project.image}
+        alt={`${project.title} application preview`}
+        className="aspect-video w-full object-cover"
+      />
+    </figure>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Problem and solution                                                       */
+/* -------------------------------------------------------------------------- */
+
+function ProjectIntroduction({
+  details,
+}: {
+  details: ProjectCaseStudy;
+}) {
+  return (
+    <section className="grid gap-5 md:grid-cols-2">
+
+      <article className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--secondary)]">
-          Project walkthrough
+          The problem
         </p>
 
-        <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
-          See it in action
-        </h2>
-      </div>
+        <p className="mt-4 leading-8 text-[var(--muted)]">
+          {details.problem}
+        </p>
 
-      <div className="relative aspect-video overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
-        {video?.kind === "youtube" ? (
-          <iframe
-            src={video.src}
-            title={video.title}
-            className="absolute inset-0 h-full w-full"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
-        ) : video?.kind === "mp4" ? (
-          <video
-            className="h-full w-full object-contain"
-            controls
-            preload="metadata"
-            poster={video.poster || project.image}
-          >
-            <source src={video.src} type="video/mp4" />
-            Your browser does not support HTML video.
-          </video>
-        ) : (
-          <div className="absolute inset-0">
-            <img
-              src={project.image}
-              alt={`${project.title} preview`}
-              className="h-full w-full object-cover opacity-55"
-            />
+      </article>
 
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/60 px-6 text-center">
-              <PlayCircle
-                size={44}
-                className="text-[var(--secondary)]"
-                aria-hidden="true"
-              />
+      <article className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
 
-              <p className="mt-3 text-lg font-semibold text-white">
-                Demo video coming soon
-              </p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--secondary)]">
+          The solution
+        </p>
 
-              <p className="mt-1 max-w-md text-sm leading-6 text-slate-200">
-                A recorded demonstration of this project will be added here.
-              </p>
-            </div>
-          </div>
-        )}
-      </div>
+        <p className="mt-4 leading-8 text-[var(--muted)]">
+          {details.solution}
+        </p>
+
+      </article>
+
     </section>
   );
 }
@@ -129,6 +192,7 @@ function FeatureGrid({
 
   return (
     <section className="space-y-6">
+
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--secondary)]">
           Capabilities
@@ -140,71 +204,29 @@ function FeatureGrid({
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {features.map((feature) => (
+
+        {features.map((feature, index) => (
           <article
             key={feature.title}
-            className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5"
+            className="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition duration-300 hover:-translate-y-1 hover:border-[var(--secondary)]/40"
           >
-            <h3 className="font-semibold">
-              {feature.title}
-            </h3>
 
-            <p className="mt-2 text-sm leading-7 text-[var(--muted)]">
-              {feature.description}
-            </p>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Architecture                                                               */
-/* -------------------------------------------------------------------------- */
-
-function ArchitectureSection({
-  details,
-}: {
-  details: ProjectCaseStudy;
-}) {
-  return (
-    <section className="space-y-6">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--secondary)]">
-          System design
-        </p>
-
-        <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
-          Architecture & workflow
-        </h2>
-
-        <p className="mt-3 max-w-3xl leading-7 text-[var(--muted)]">
-          An overview of the main processing pipeline and how the
-          different components interact.
-        </p>
-      </div>
-
-      <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {details.architecture.map((step, index) => (
-          <li
-            key={step.title}
-            className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5"
-          >
             <span className="text-xs font-semibold tracking-widest text-[var(--secondary)]">
-              STEP {String(index + 1).padStart(2, "0")}
+              {String(index + 1).padStart(2, "0")}
             </span>
 
             <h3 className="mt-3 font-semibold">
-              {step.title}
+              {feature.title}
             </h3>
 
-            <p className="mt-2 text-sm leading-7 text-[var(--muted)]">
-              {step.description}
+            <p className="mt-3 text-sm leading-7 text-[var(--muted)]">
+              {feature.description}
             </p>
-          </li>
+
+          </article>
         ))}
-      </ol>
+
+      </div>
     </section>
   );
 }
@@ -220,6 +242,7 @@ function ImplementationSection({
 }) {
   return (
     <section className="space-y-6">
+
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--secondary)]">
           Under the hood
@@ -228,35 +251,47 @@ function ImplementationSection({
         <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
           Technical implementation
         </h2>
+
+        <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--muted)]">
+          A closer look at the components, tools and engineering
+          decisions behind the project.
+        </p>
       </div>
 
       <div className="space-y-4">
+
         {details.implementation.map((block, index) => (
           <article
             key={block.title}
-            className="grid gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 md:grid-cols-[220px_1fr]"
+            className="grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 md:grid-cols-[220px_1fr] md:p-6"
           >
+
             <div>
               <span className="text-xs font-semibold tracking-widest text-[var(--secondary)]">
                 {String(index + 1).padStart(2, "0")}
               </span>
 
-              <h3 className="mt-2 font-semibold">
+              <h3 className="mt-2 font-semibold text-lg">
                 {block.title}
               </h3>
             </div>
 
             <div>
+
               <p className="text-sm leading-7 text-[var(--muted)]">
                 {block.description}
               </p>
 
               {block.bullets && (
-                <ul className="mt-3 space-y-2 text-sm text-[var(--muted)]">
+                <ul className="mt-4 space-y-2 text-sm text-[var(--muted)]">
+
                   {block.bullets.map((item) => (
-                    <li key={item} className="flex gap-2">
+                    <li
+                      key={item}
+                      className="flex gap-3"
+                    >
                       <span
-                        className="text-[var(--secondary)]"
+                        className="font-bold text-[var(--secondary)]"
                         aria-hidden="true"
                       >
                         ›
@@ -265,11 +300,144 @@ function ImplementationSection({
                       <span>{item}</span>
                     </li>
                   ))}
+
                 </ul>
               )}
+
             </div>
+
           </article>
         ))}
+
+      </div>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Project outcomes                                                           */
+/* -------------------------------------------------------------------------- */
+
+function OutcomesSection({
+  details,
+}: {
+  details: ProjectCaseStudy;
+}) {
+  return (
+    <section className="space-y-6">
+
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--secondary)]">
+          Results
+        </p>
+
+        <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
+          Project outcomes
+        </h2>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-2">
+
+        {details.outcomes.map((outcome, index) => (
+          <div
+            key={outcome}
+            className="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4"
+          >
+            <span className="mt-0.5 text-[var(--secondary)]">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+
+            <p className="text-sm leading-7 text-[var(--muted)]">
+              {outcome}
+            </p>
+          </div>
+        ))}
+
+      </div>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Screenshots                                                                */
+/* -------------------------------------------------------------------------- */
+
+function GallerySection({
+  details,
+}: {
+  details: ProjectCaseStudy;
+}) {
+  if (!details.gallery?.length) return null;
+
+  return (
+    <section className="space-y-6">
+
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--secondary)]">
+          Visual overview
+        </p>
+
+        <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
+          Application previews
+        </h2>
+      </div>
+
+      <div className="grid gap-5 md:grid-cols-2">
+
+        {details.gallery.map((image) => (
+          <figure
+            key={image.src}
+            className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
+          >
+            <img
+              src={image.src}
+              alt={image.alt}
+              loading="lazy"
+              className="w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
+            />
+
+            <figcaption className="border-t border-[var(--border)] p-3 text-xs text-[var(--muted)]">
+              {image.alt}
+            </figcaption>
+          </figure>
+        ))}
+
+      </div>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Technology stack                                                           */
+/* -------------------------------------------------------------------------- */
+
+function TechnologySection({
+  project,
+}: {
+  project: Project;
+}) {
+  return (
+    <section className="space-y-5 border-t border-[var(--border)] pt-8">
+
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--secondary)]">
+          Built with
+        </p>
+
+        <h2 className="mt-2 text-2xl font-bold">
+          Technology stack
+        </h2>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+
+        {project.technologies.map((technology) => (
+          <TechBadge
+            key={technology}
+            technology={technology}
+          />
+        ))}
+
       </div>
     </section>
   );
@@ -290,16 +458,19 @@ export default function ProjectDetailsPage() {
     return (
       <Container>
         <div className="py-24 text-center">
+
           <h1 className="text-3xl font-bold">
             Project not found
           </h1>
 
           <Link
             to="/projects"
-            className="mt-5 inline-flex text-[var(--secondary)] hover:underline"
+            className="mt-5 inline-flex items-center gap-2 text-[var(--secondary)] hover:underline"
           >
+            <ArrowLeft size={16} />
             Back to projects
           </Link>
+
         </div>
       </Container>
     );
@@ -309,8 +480,10 @@ export default function ProjectDetailsPage() {
 
   return (
     <div className="relative z-10 py-8 sm:py-12">
+
       <Container>
-        <div className="mx-auto max-w-6xl space-y-14">
+
+        <div className="mx-auto max-w-6xl space-y-12">
 
           {/* Back navigation */}
 
@@ -322,207 +495,115 @@ export default function ProjectDetailsPage() {
             All projects
           </Link>
 
-          {/* Project introduction */}
+          {/* Project header */}
 
           <header className="space-y-6">
+
             <div className="flex flex-wrap items-center gap-3">
+
               <span className="rounded-full bg-[var(--primary)]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--secondary)]">
                 {project.category}
               </span>
 
-              <span className="text-xs text-[var(--muted)]">
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                  project.status === "Completed"
+                    ? "bg-green-500/10 text-green-500"
+                    : "bg-orange-500/10 text-orange-500"
+                }`}
+              >
                 {project.status}
               </span>
+
+              {project.featured && (
+                <span className="text-xs font-semibold uppercase tracking-wide text-yellow-500">
+                  Featured Project
+                </span>
+              )}
+
             </div>
 
             <div className="max-w-4xl">
-              <h1 className="text-4xl font-bold leading-tight sm:text-5xl">
+
+              <h1 className="text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">
                 {project.title}
               </h1>
 
-              <p className="mt-5 max-w-3xl text-base leading-8 text-[var(--muted)] sm:text-lg">
+              <p className="mt-6 text-base leading-8 text-[var(--muted)] sm:text-lg">
                 {project.description}
               </p>
 
               {details?.intro && (
-                <p className="mt-4 max-w-3xl leading-8 text-[var(--muted)]">
+                <p className="mt-4 max-w-4xl leading-8 text-[var(--muted)]">
                   {details.intro}
                 </p>
               )}
+
             </div>
 
-            {/* External links */}
-
-            <div className="flex flex-wrap gap-3">
-              {project.github && (
-                <ResourceLink href={project.github}>
-                  <FaGithub size={17} aria-hidden="true" />
-                  GitHub repository
-                </ResourceLink>
-              )}
-
-              {project.demo && (
-                <ResourceLink href={project.demo}>
-                  <Globe size={17} aria-hidden="true" />
-                  Live application
-                </ResourceLink>
-              )}
-
-              {project.links?.map((link) => (
-                <ResourceLink key={link.url} href={link.url}>
-                  {link.label}
-                </ResourceLink>
-              ))}
-            </div>
           </header>
 
-          {/* Video demonstration */}
+          {/* Highlighted live website link */}
 
-          <DemoPanel
-            project={project}
-            details={details}
-          />
+          {project.demo && (
+            <LiveWebsiteBanner url={project.demo} />
+          )}
 
-          {details && (
+          {/* Secondary external resources */}
+
+          <div className="flex flex-wrap gap-3">
+
+            {project.github && (
+              <ResourceLink href={project.github}>
+                <FaGithub size={17} aria-hidden="true" />
+                GitHub Repository
+              </ResourceLink>
+            )}
+
+            {project.links?.map((link) => (
+              <ResourceLink
+                key={link.url}
+                href={link.url}
+              >
+                {link.label}
+              </ResourceLink>
+            ))}
+
+          </div>
+
+          {/* Main project image */}
+
+          <ProjectCover project={project} />
+
+          {details ? (
             <>
-              {/* Problem and solution */}
-
-              <section className="grid gap-5 md:grid-cols-2">
-                <article className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--secondary)]">
-                    The problem
-                  </p>
-
-                  <p className="mt-3 leading-8 text-[var(--muted)]">
-                    {details.problem}
-                  </p>
-                </article>
-
-                <article className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--secondary)]">
-                    The solution
-                  </p>
-
-                  <p className="mt-3 leading-8 text-[var(--muted)]">
-                    {details.solution}
-                  </p>
-                </article>
-              </section>
-
-              {/* Features */}
+              <ProjectIntroduction details={details} />
 
               <FeatureGrid
                 details={details}
                 project={project}
               />
 
-              {/* Architecture */}
-
-              <ArchitectureSection details={details} />
-
-              {/* Implementation */}
-
               <ImplementationSection details={details} />
 
-              {/* Outcomes */}
+              <OutcomesSection details={details} />
 
-              <section className="space-y-5">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--secondary)]">
-                    Project outcomes
-                  </p>
-
-                  <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
-                    What the system delivers
-                  </h2>
-                </div>
-
-                <ul className="grid gap-3 md:grid-cols-2">
-                  {details.outcomes.map((outcome) => (
-                    <li
-                      key={outcome}
-                      className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm leading-7 text-[var(--muted)]"
-                    >
-                      {outcome}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-
-              {/* Screenshots */}
-
-              {details.gallery && details.gallery.length > 0 && (
-                <section className="space-y-5">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--secondary)]">
-                      Screenshots
-                    </p>
-
-                    <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
-                      Application previews
-                    </h2>
-                  </div>
-
-                  <div className="grid gap-5 md:grid-cols-2">
-                    {details.gallery.map((image) => (
-                      <figure
-                        key={image.src}
-                        className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
-                      >
-                        <img
-                          src={image.src}
-                          alt={image.alt}
-                          loading="lazy"
-                          className="w-full object-cover"
-                        />
-
-                        <figcaption className="p-3 text-xs text-[var(--muted)]">
-                          {image.alt}
-                        </figcaption>
-                      </figure>
-                    ))}
-                  </div>
-                </section>
-              )}
+              <GallerySection details={details} />
             </>
+          ) : (
+            <p className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-sm leading-7 text-[var(--muted)]">
+              The detailed case study for this project is being prepared.
+            </p>
           )}
 
           {/* Technology stack */}
 
-          <section className="space-y-5 border-t border-[var(--border)] pt-8">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--secondary)]">
-                Built with
-              </p>
-
-              <h2 className="mt-2 text-2xl font-bold">
-                Technology stack
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {project.technologies.map((technology) => (
-                <TechBadge
-                  key={technology}
-                  technology={technology}
-                />
-              ))}
-            </div>
-          </section>
-
-          {/* Fallback for projects without detailed case studies */}
-
-          {!details && (
-            <p className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-sm leading-7 text-[var(--muted)]">
-              The detailed project walkthrough is being prepared.
-              Additional implementation notes, architecture visuals
-              and a demonstration video will be added here.
-            </p>
-          )}
+          <TechnologySection project={project} />
 
           {/* Bottom navigation */}
 
-          <div className="border-t border-[var(--border)] pt-8">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-8">
+
             <Link
               to="/projects"
               className="inline-flex items-center gap-2 text-sm font-medium text-[var(--secondary)] hover:underline"
@@ -530,9 +611,24 @@ export default function ProjectDetailsPage() {
               <ArrowLeft size={16} aria-hidden="true" />
               Back to all projects
             </Link>
+
+            {project.demo && (
+              <a
+                href={project.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5"
+              >
+                <Globe size={16} aria-hidden="true" />
+                Visit Live Website
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            )}
+
           </div>
 
         </div>
+
       </Container>
     </div>
   );

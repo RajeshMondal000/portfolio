@@ -31,12 +31,20 @@ describe("portfolio data", () => {
     expect(socialLinks.every(({ url }) => url.length > 0)).toBe(true);
   });
 
-  it("only defines case studies for projects in the curated catalogue", () => {
-    const projectSlugs = new Set(Projects.map(({ slug }) => slug));
+  it("provides a detailed case study for every curated project", () => {
+    const projectSlugs = Projects.map(({ slug }) => slug).sort();
+    const detailSlugs = Object.keys(projectDetails).sort();
 
-    expect(Object.keys(projectDetails).length).toBeGreaterThan(0);
-    expect(Object.keys(projectDetails).every((slug) => projectSlugs.has(slug))).toBe(true);
+    expect(detailSlugs).toEqual(projectSlugs);
+
     expect(projectDetails["multimodal-rag-system"]).toBeDefined();
+    expect(projectDetails["attendify-smart-attendance"]).toBeDefined();
+    expect(projectDetails["movie-hunt"]).toBeDefined();
+    expect(projectDetails["z-image-turbo-lora"]).toBeDefined();
+    expect(projectDetails["pdf-rag-gemini"]).toBeDefined();
+    expect(projectDetails["ffmpeg-video-processor"]).toBeDefined();
+    expect(projectDetails["portfolio-website"]).toBeDefined();
+    expect(projectDetails["macro-automation-recorder"]).toBeDefined();
   });
 
   it("keeps the chatbot constrained to approved portfolio knowledge", () => {

@@ -106,6 +106,12 @@ export const Projects: Project[] = [
       "A LoRA fine-tuning workflow for adapting the Z-Image Turbo image model using a custom paired image-caption dataset.",
     image: loraZimageImage,
     github: "https://github.com/RajeshMondal000/lora-training-zimage-turbo",
+    links: [
+      {
+        label: "Hugging Face Model Weights",
+        url: "https://huggingface.co/RajeshMondal000/gond-painting-lora-ZImage",
+      },
+    ],
     technologies: ["Python", "PyTorch", "Diffusers", "Hugging Face", "Kaggle"],
     featured: false,
     status: "Completed",

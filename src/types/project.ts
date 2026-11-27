@@ -53,9 +53,11 @@ export interface ProjectCaseStudy {
   problem: string;
   solution: string;
   features: ProjectFeature[];
-  architecture: ProjectArchitectureStep[];
   implementation: ProjectContentBlock[];
   outcomes: string[];
   gallery?: ProjectMedia[];
+
+  // Reserved for a future update.
+  architecture?: ProjectArchitectureStep[];
   video?: ProjectVideo;
 }

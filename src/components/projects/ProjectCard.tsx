@@ -1,5 +1,9 @@
+
 import { Link } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
+import {
+  ArrowUpRight,
+  Globe,
+} from "lucide-react";
 
 import type { Project } from "../../types";
 import TechBadge from "./TechBadge";
@@ -24,63 +28,115 @@ export default function ProjectCard({ project }: ProjectCardProps) {
       fillOpacity={0}
       colors={["#025a68", "#0d64f0", "#033c57"]}
     >
-      <Link
-        to={"/projects/" + project.slug}
-        aria-label={"View details for " + project.title}
-        className="group flex h-full flex-col overflow-hidden rounded-[20px] bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-[var(--secondary)]"
-      >
-        <div className="overflow-hidden">
-          <img
-            src={project.image}
-            alt={project.title + " preview"}
-            loading="lazy"
-            className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-          />
-        </div>
+      <article className="flex h-full flex-col overflow-hidden rounded-[20px] bg-transparent">
 
-        <article className="flex flex-1 flex-col p-6">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <span className="rounded-full bg-[var(--primary)]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">
-              {project.category}
-            </span>
-            {project.featured && (
-              <span className="text-xs font-semibold uppercase tracking-wide text-yellow-500">
-                Featured
-              </span>
-            )}
-          </div>
+        {/* Clickable project content */}
 
-          <h3 className="text-xl font-bold transition-colors group-hover:text-[var(--secondary)]">
-            {project.title}
-          </h3>
+        <Link
+          to={"/projects/" + project.slug}
+          aria-label={"View details for " + project.title}
+          className="group flex flex-1 flex-col outline-none focus-visible:ring-2 focus-visible:ring-[var(--secondary)]"
+        >
+          {/* Thumbnail */}
 
-          <p className="mt-3 flex-1 text-sm leading-7 text-[var(--muted)]">
-            {project.description}
-          </p>
-
-          <div className="mt-5 flex flex-wrap gap-2">
-            {project.technologies.slice(0, 5).map((technology) => (
-              <TechBadge key={technology} technology={technology} />
-            ))}
-            {project.technologies.length > 5 && (
-              <span className="self-center text-xs text-[var(--muted)]">
-                +{project.technologies.length - 5} more
-              </span>
-            )}
-          </div>
-
-          <div className="mt-6 flex items-center justify-between border-t border-[var(--border)] pt-4">
-            <span className="text-sm font-medium text-[var(--secondary)]">
-              Explore project
-            </span>
-            <ArrowUpRight
-              size={18}
-              aria-hidden="true"
-              className="text-[var(--secondary)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+          <div className="overflow-hidden">
+            <img
+              src={project.image}
+              alt={project.title + " preview"}
+              loading="lazy"
+              className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             />
           </div>
-        </article>
-      </Link>
+
+          {/* Project information */}
+
+          <div className="flex flex-1 flex-col p-6">
+
+            {/* Category and featured badge */}
+
+            <div className="mb-4 flex items-center justify-between gap-3">
+
+              <span className="rounded-full bg-[var(--primary)]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">
+                {project.category}
+              </span>
+
+              {project.featured && (
+                <span className="text-xs font-semibold uppercase tracking-wide text-yellow-500">
+                  Featured
+                </span>
+              )}
+
+            </div>
+
+            {/* Title */}
+
+            <h3 className="text-xl font-bold transition-colors group-hover:text-[var(--secondary)]">
+              {project.title}
+            </h3>
+
+            {/* Description */}
+
+            <p className="mt-3 flex-1 text-sm leading-7 text-[var(--muted)]">
+              {project.description}
+            </p>
+
+            {/* Technologies */}
+
+            <div className="mt-5 flex flex-wrap gap-2">
+              {project.technologies.slice(0, 5).map((technology) => (
+                <TechBadge
+                  key={technology}
+                  technology={technology}
+                />
+              ))}
+
+              {project.technologies.length > 5 && (
+                <span className="self-center text-xs text-[var(--muted)]">
+                  +{project.technologies.length - 5} more
+                </span>
+              )}
+            </div>
+
+          </div>
+        </Link>
+
+        {/* Card actions */}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] p-5">
+
+          <Link
+            to={"/projects/" + project.slug}
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--secondary)] transition hover:gap-3"
+          >
+            View details
+
+            <ArrowUpRight
+              size={17}
+              aria-hidden="true"
+            />
+          </Link>
+
+          {project.demo && (
+            <a
+              href={project.demo}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={"Visit live website for " + project.title}
+              className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition hover:-translate-y-0.5 hover:shadow-blue-500/30"
+            >
+              <Globe size={16} aria-hidden="true" />
+
+              Live Website
+
+              <ArrowUpRight
+                size={15}
+                aria-hidden="true"
+              />
+            </a>
+          )}
+
+        </div>
+      </article>
     </BorderGlow>
   );
 }
