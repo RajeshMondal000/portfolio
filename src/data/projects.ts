@@ -8,6 +8,8 @@ import ragBackendImage from "../assets/images/projects/Multimodal-RAG-Backend.jp
 import ragFrontendImage from "../assets/images/projects/Multimodal-RAG-Frontend.png";
 import loraZimageImage from "../assets/images/projects/lora-training-zimage-turbo.png";
 import ragPdfGeminiImage from "../assets/images/projects/rag-pdf-gemini.png";
+import movieHuntHomeImage from "../assets/images/projects/movie-hunt-home.png";
+
 
 export const Projects: Project[] = [
 
@@ -310,6 +312,51 @@ export const Projects: Project[] = [
             "Event-driven background ingestion and query workflows orchestrated via Inngest and FastAPI.",
             "PDF extraction, text chunking, and embedding pipeline built with LlamaIndex and Gemini models.",
             "Interactive Streamlit UI for seamless PDF document uploads and conversational Q&A.",
+        ],
+    },
+
+    {
+        id: 9,
+
+        githubRepo: "movie-hunt",
+
+        title: "Movie Hunt: Movie & Anime Discovery Platform",
+
+        category: "Full-Stack Development & AI",
+
+        description:
+            "A full-stack movie and anime discovery platform combining TMDB and Kitsu catalogues, personal watchlists, reviews, social recommendations, and Gemini-assisted discovery. Built with a serverless architecture and deployed on Cloudflare Workers.",
+
+        image: movieHuntHomeImage,
+
+        github: "https://github.com/RajeshMondal000/movie-hunt",
+
+        demo: "https://movie-hunt.rjmn.workers.dev",
+
+        technologies: [
+            "React 19",
+            "TypeScript",
+            "Vite",
+            "Tailwind CSS v4",
+            "TanStack Query",
+            "Hono",
+            "Cloudflare Workers",
+            "Cloudflare D1",
+            "Drizzle ORM",
+            "Better Auth",
+            "TMDB API",
+            "Kitsu API",
+            "Google Gemini API",
+        ],
+
+        featured: true,
+
+        status: "Completed",
+
+        highlights: [
+            "Integrated movie and anime discovery using TMDB and Kitsu APIs, with search, genre filters, sorting, and detailed catalogue views.",
+            "Hybrid AI recommendation system combining prompt-aware and profile-aware recommendation.",
+            "Serverless backend using Hono, Cloudflare Workers, D1, Drizzle ORM, and Better Auth, with tier-based rate limiting, client-side caching, and account lifecycle management.",
         ],
     },
 
