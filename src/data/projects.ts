@@ -121,8 +121,49 @@ export const Projects: Project[] = [
       "Checkpoint management and validation sampling",
     ],
   },
+
   {
     id: 5,
+    slug: "ffmpeg-video-processor",
+    githubRepo: "video-trimmer-compressor",
+    title: "FFmpeg Video Processor",
+    category: "Backend Engineering",
+    description:
+      "A browser-based video utility for trimming clips and compressing media with configurable output settings.",
+    image: videoImage,
+    github: "https://github.com/RajeshMondal000/video-trimmer-compressor",
+    technologies: ["Python", "Flask", "FFmpeg", "JavaScript"],
+    featured: false,
+    status: "Completed",
+    highlights: [
+      "Time-based video trimming",
+      "Configurable compression and output settings",
+      "Asynchronous processing feedback",
+    ],
+  },
+  {
+    id: 6,
+    slug: "portfolio-website",
+    githubRepo: "portfolio",
+    title: "AI Engineer Portfolio",
+    category: "Web Engineering",
+    description:
+      "A responsive portfolio built to present AI projects, engineering experience and technical work through a custom React application.",
+    image: portfolioImage,
+    github: "https://github.com/RajeshMondal000/portfolio",
+    demo: "https://rajesh-mondal.pages.dev",
+    technologies: ["React", "TypeScript", "Vite", "Tailwind CSS", "Cloudflare Pages"],
+    featured: false,
+    status: "In Progress",
+    highlights: [
+      "Component-driven React and TypeScript architecture",
+      "Serverless portfolio chatbot",
+      "Cloudflare Pages deployment",
+    ],
+  },
+
+  {
+    id: 7,
     slug: "pdf-rag-gemini",
     githubRepo: "RAG_pdf_with_Gemini",
     title: "PDF RAG Workflow with Gemini & Inngest",
@@ -148,45 +189,7 @@ export const Projects: Project[] = [
       "Conversational question answering through a Streamlit interface",
     ],
   },
-  {
-    id: 6,
-    slug: "ffmpeg-video-processor",
-    githubRepo: "video-trimmer-compressor",
-    title: "FFmpeg Video Processor",
-    category: "Backend Engineering",
-    description:
-      "A browser-based video utility for trimming clips and compressing media with configurable output settings.",
-    image: videoImage,
-    github: "https://github.com/RajeshMondal000/video-trimmer-compressor",
-    technologies: ["Python", "Flask", "FFmpeg", "JavaScript"],
-    featured: false,
-    status: "Completed",
-    highlights: [
-      "Time-based video trimming",
-      "Configurable compression and output settings",
-      "Asynchronous processing feedback",
-    ],
-  },
-  {
-    id: 7,
-    slug: "portfolio-website",
-    githubRepo: "portfolio",
-    title: "AI Engineer Portfolio",
-    category: "Web Engineering",
-    description:
-      "A responsive portfolio built to present AI projects, engineering experience and technical work through a custom React application.",
-    image: portfolioImage,
-    github: "https://github.com/RajeshMondal000/portfolio",
-    demo: "https://rajesh-mondal.pages.dev",
-    technologies: ["React", "TypeScript", "Vite", "Tailwind CSS", "Cloudflare Pages"],
-    featured: false,
-    status: "In Progress",
-    highlights: [
-      "Component-driven React and TypeScript architecture",
-      "Serverless portfolio chatbot",
-      "Cloudflare Pages deployment",
-    ],
-  },
+
   {
     id: 8,
     slug: "macro-automation-recorder",
