@@ -240,3 +240,43 @@ h6 {
 }
 
 
+/* Subtle cyan edge glow for important external links */
+
+@keyframes resource-link-pulse {
+  0%,
+  100% {
+    border-color: rgba(34, 211, 238, 0.35);
+    box-shadow:
+      0 0 0 1px rgba(34, 211, 238, 0.12),
+      0 0 12px rgba(34, 211, 238, 0.08);
+  }
+
+  50% {
+    border-color: rgba(34, 211, 238, 0.75);
+    box-shadow:
+      0 0 0 1px rgba(34, 211, 238, 0.35),
+      0 0 22px rgba(34, 211, 238, 0.18),
+      0 0 0 5px rgba(34, 211, 238, 0.035);
+  }
+}
+
+.resource-link-glow {
+  animation: resource-link-pulse 3s ease-in-out infinite;
+}
+
+.resource-link-glow:hover {
+  animation-play-state: paused;
+  border-color: rgba(34, 211, 238, 0.9);
+  box-shadow:
+    0 0 0 1px rgba(34, 211, 238, 0.4),
+    0 0 25px rgba(34, 211, 238, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resource-link-glow {
+    animation: none;
+    border-color: rgba(34, 211, 238, 0.55);
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.12);
+  }
+}
+

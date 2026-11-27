@@ -4,7 +4,7 @@ import portfolioImage from "../assets/images/projects/portfolio.png";
 import attendifyImage from "../assets/images/projects/Smart-Attendance-System.png";
 import videoImage from "../assets/images/projects/video-trimmer-compressor.png";
 import macroImage from "../assets/images/projects/mouse-keyboard-macro-recorder.png";
-import ragBackendImage from "../assets/images/projects/Multimodal-RAG-Backend.jpg";
+import ragBackendImage from "../assets/images/projects/Multimodal-RAG-Backend.png";
 import loraZimageImage from "../assets/images/projects/lora-training-zimage-turbo.png";
 import ragPdfGeminiImage from "../assets/images/projects/rag-pdf-gemini.png";
 import movieHuntHomeImage from "../assets/images/projects/movie-hunt-home.png";

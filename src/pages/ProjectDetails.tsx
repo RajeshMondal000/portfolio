@@ -25,14 +25,14 @@ function ResourceLink({
 }: {
   href: string;
   children: ReactNode;
-}) {
+}) 
+{
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] px-5 py-3 text-sm font-medium transition hover:border-[var(--secondary)] hover:bg-white/5 hover:text-[var(--secondary)]"
-    >
+      className="resource-link-glow group relative inline-flex items-center gap-2 rounded-xl border border-cyan-400/40 bg-slate-950/70 px-5 py-3 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-cyan-400/10 hover:text-cyan-200">
       {children}
 
       <ExternalLink
@@ -116,21 +116,23 @@ function LiveWebsiteBanner({
 /* Project overview image                                                     */
 /* -------------------------------------------------------------------------- */
 
+
 function ProjectCover({
   project,
 }: {
   project: Project;
 }) {
   return (
-    <figure className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+    <figure className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[#020817] p-2 sm:p-3">
       <img
         src={project.image}
         alt={`${project.title} application preview`}
-        className="aspect-video w-full object-cover"
+        className="mx-auto block h-auto max-h-[78vh] w-full rounded-xl object-contain"
       />
     </figure>
   );
 }
+
 
 /* -------------------------------------------------------------------------- */
 /* Problem and solution                                                       */
@@ -362,6 +364,7 @@ function OutcomesSection({
 /* Screenshots                                                                */
 /* -------------------------------------------------------------------------- */
 
+
 function GallerySection({
   details,
 }: {
@@ -371,7 +374,6 @@ function GallerySection({
 
   return (
     <section className="space-y-6">
-
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--secondary)]">
           Visual overview
@@ -383,17 +385,16 @@ function GallerySection({
       </div>
 
       <div className="grid gap-5 md:grid-cols-2">
-
         {details.gallery.map((image) => (
           <figure
             key={image.src}
-            className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
+            className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[#020817]"
           >
             <img
               src={image.src}
               alt={image.alt}
               loading="lazy"
-              className="w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
+              className="mx-auto block h-auto max-h-[70vh] w-full object-contain p-2 sm:p-3"
             />
 
             <figcaption className="border-t border-[var(--border)] p-3 text-xs text-[var(--muted)]">
@@ -401,11 +402,11 @@ function GallerySection({
             </figcaption>
           </figure>
         ))}
-
       </div>
     </section>
   );
 }
+
 
 /* -------------------------------------------------------------------------- */
 /* Technology stack                                                           */
@@ -506,11 +507,10 @@ export default function ProjectDetailsPage() {
               </span>
 
               <span
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                  project.status === "Completed"
-                    ? "bg-green-500/10 text-green-500"
-                    : "bg-orange-500/10 text-orange-500"
-                }`}
+                className={`rounded-full px-3 py-1 text-xs font-semibold ${project.status === "Completed"
+                  ? "bg-green-500/10 text-green-500"
+                  : "bg-orange-500/10 text-orange-500"
+                  }`}
               >
                 {project.status}
               </span>

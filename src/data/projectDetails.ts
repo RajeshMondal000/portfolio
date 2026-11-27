@@ -1,7 +1,7 @@
 
 import type { ProjectCaseStudy } from "../types";
 
-import ragBackendImage from "../assets/images/projects/Multimodal-RAG-Backend.jpg";
+import ragBackendImage from "../assets/images/projects/Multimodal-RAG-Backend.png";
 import ragFrontendImage from "../assets/images/projects/Multimodal-RAG-Frontend.png";
 
 export const projectDetails: Partial<Record<string, ProjectCaseStudy>> = {
@@ -138,16 +138,6 @@ export const projectDetails: Partial<Record<string, ProjectCaseStudy>> = {
       "Automated request control and document lifecycle cleanup.",
     ],
 
-    gallery: [
-      {
-        src: ragFrontendImage,
-        alt: "Multimodal RAG frontend application",
-      },
-      {
-        src: ragBackendImage,
-        alt: "Multimodal RAG backend project overview",
-      },
-    ],
   },
 
 

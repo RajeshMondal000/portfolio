@@ -9,7 +9,7 @@ export default function Experience() {
         <SectionHeader
           badge="EXPERIENCE"
           title="Learning Through Projects"
-          description="Hands-on experience gained through personal projects, open-source contributions, and continuous learning."
+          description="Hands-on experience gained through personal projects, research work, open-source contributions, and continuous learning."
         />
 
         {experience.map((item) => (
