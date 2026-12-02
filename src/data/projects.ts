@@ -8,6 +8,7 @@ import ragBackendImage from "../assets/images/projects/Multimodal-RAG-Backend.pn
 import loraZimageImage from "../assets/images/projects/lora-training-zimage-turbo.png";
 import ragPdfGeminiImage from "../assets/images/projects/rag-pdf-gemini.png";
 import movieHuntHomeImage from "../assets/images/projects/movie-hunt-home.png";
+import modelOpsImage from "../assets/images/projects/modelops-platform.webp";
 
 /**
  * Curated portfolio catalogue.
@@ -15,6 +16,44 @@ import movieHuntHomeImage from "../assets/images/projects/movie-hunt-home.png";
  * The order below is also the display order on the projects page.
  */
 export const Projects: Project[] = [
+
+  {
+    id: 9,
+    slug: "modelops-platform",
+    githubRepo: "modelops-platform",
+    title: "ModelOps: End-to-End MLOps Platform",
+    category: "MLOps & Platform Engineering",
+    description:
+      "An end-to-end MLOps workspace for managing datasets, building reproducible preprocessing pipelines, training and evaluating models, registering model versions, running inference, monitoring drift, and deploying models in isolated containers.",
+    image: modelOpsImage,
+    github: "https://github.com/RajeshMondal000/modelops-platform",
+    demo: "https://modelops-platform-web.rjmn.workers.dev",
+    technologies: [
+      "Python",
+      "FastAPI",
+      "React",
+      "TypeScript",
+      "Docker",
+      "Docker Compose",
+      "PostgreSQL",
+      "Celery",
+      "RabbitMQ",
+      "scikit-learn",
+      "MLflow",
+      "Evidently",
+      "RustFS",
+      "Cloudflare Workers",
+    ],
+    featured: true,
+    status: "Completed",
+    highlights: [
+      "Dataset management, profiling, preprocessing pipelines and dataset lineage",
+      "Asynchronous model training, cross-validation, experiment tracking and model registry",
+      "Versioned inference, drift monitoring and isolated Docker-based model deployments",
+    ],
+  },
+
+
   {
     id: 1,
     slug: "multimodal-rag-system",
@@ -59,7 +98,7 @@ export const Projects: Project[] = [
     image: attendifyImage,
     github: "https://github.com/RajeshMondal000/Smart-Attendance-System",
     technologies: ["Python", "OpenCV", "ArcFace", "Firebase", "Flask"],
-    featured: true,
+    featured: false,
     status: "Completed",
     highlights: [
       "Multi-face recognition from classroom video",
