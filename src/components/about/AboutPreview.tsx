@@ -26,36 +26,36 @@ const focusAreas = [
 
 export default function AboutPreview() {
   return (
-    <section className="relative py-16 sm:py-20">
+    <section className="relative 	py-12 sm:py-20">
       <Container>
-        <div className="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
+        <div className="gap-8 sm:gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
           {/* Introduction */}
           <div className="flex flex-col items-start justify-center">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--secondary)]">
               Beyond the Code
             </p>
 
-            <h2 className="mt-5 max-w-xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+            <h2 className="mt-4 max-w-xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
               Turning complex ideas into{" "}
               <span className="text-[var(--secondary)]">
                 intelligent products.
               </span>
             </h2>
 
-            <p className="mt-6 max-w-xl leading-8 text-[var(--muted)]">
+            <p className="mt-4 max-w-xl text-sm leading-7 sm:mt-6 sm:text-base sm:leading-8 text-[var(--muted)]">
               I'm interested in the complete engineering process —
               understanding a problem, exploring possible solutions, building
               intelligent systems, and turning them into usable applications.
             </p>
 
-            <p className="mt-4 max-w-xl leading-8 text-[var(--muted)]">
+            <p className="mt-3 max-w-xl text-sm leading-7 sm:mt-4 sm:text-base sm:leading-8 text-[var(--muted)]">
               My work sits at the intersection of Artificial Intelligence,
               Generative AI, and software engineering.
             </p>
 
             <Link
               to="/about"
-              className="group mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[var(--secondary)] transition-colors hover:text-white"
+              className="group mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[var(--secondary)] transition-colors hover:text-white"
             >
               More About Me
               <ArrowUpRight
@@ -75,7 +75,7 @@ export default function AboutPreview() {
               {focusAreas.map((area) => (
                 <div
                   key={area.number}
-                  className="grid grid-cols-[42px_1fr] gap-4 py-6 sm:grid-cols-[52px_1fr] sm:gap-5"
+                  className="grid grid-cols-[42px_1fr] gap-4 py-4 sm:grid-cols-[52px_1fr] sm:gap-5 sm:py-6"
                 >
                   <span className="pt-1 text-sm font-medium tabular-nums text-[var(--secondary)]">
                     {area.number}

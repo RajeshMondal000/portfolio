@@ -45,7 +45,7 @@ export default function FeaturedProjects() {
           description="Some of my best work."
         />
 
-        <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3 sm:gap-8">
           {featuredProjects.map((project) => (
             <ProjectCard
               key={project.githubRepo}

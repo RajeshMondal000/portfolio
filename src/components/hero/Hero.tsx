@@ -1,18 +1,15 @@
-import Container from "../ui/Container";
 
+import Container from "../ui/Container";
 import HeroLeft from "./HeroLeft";
 import HeroRight from "./HeroRight";
 
 export default function Hero() {
   return (
-    <section className="py-3">
+    <section className="py-8 sm:py-12 lg:py-16">
       <Container>
-        <div className="grid items-center gap-16 lg:grid-cols-2">
-
+        <div className="grid items-center gap-10 sm:gap-14 lg:grid-cols-2 lg:gap-16">
           <HeroLeft />
-
           <HeroRight />
-
         </div>
       </Container>
     </section>

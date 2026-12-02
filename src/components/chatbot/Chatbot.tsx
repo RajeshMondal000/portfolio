@@ -122,10 +122,10 @@ export default function Chatbot() {
   };
 
   return (
-    <div className="fixed bottom-16 right-5 z-50">
+    <div className="fixed bottom-20 right-3 z-50 sm:bottom-16 sm:right-5">
       {isOpen && (
         <section
-          className="relative mb-4 flex min-h-80 min-w-72 max-h-[calc(100vh-7rem)] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] backdrop-blur-md shadow-2xl"
+          className="relative mb-4 flex min-h-80 min-w-72 max-h-[calc(100dvh-7rem)] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl backdrop-blur-md"
           style={{ width: `${chatSize.width}px`, height: `${chatSize.height}px` }}
           aria-label="Portfolio assistant"
         >
@@ -194,7 +194,8 @@ export default function Chatbot() {
           shadow-lg 
           hover:border-[var(--secondary)] 
           disabled:cursor-not-allowed 
-          disabled:opacity-60"
+          disabled:opacity-60
+          sm:block"
           title={suggestedQuestions[suggestionIndex]}
         >
           {suggestedQuestions[suggestionIndex]}
@@ -206,8 +207,10 @@ export default function Chatbot() {
           flex
           items-center
           justify-center
-          h-20
-          w-20
+          h-14 
+          w-14 
+          sm:h-20 
+          sm:w-20
           bg-transparent
           transition-all
           duration-300
@@ -219,7 +222,7 @@ export default function Chatbot() {
           <img
             src={robotIcon}
             alt="AI Assistant"
-            className="h-20 w-20 object-contain"
+            className="h-14 w-14 object-contain sm:h-20 sm:w-20"
           />
         </button>
       </div>

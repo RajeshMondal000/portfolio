@@ -1,51 +1,34 @@
-// ============================================================================
-// Imports
-// ============================================================================
 
 import Button from "../ui/Button";
-
 import { profile } from "../../data/profile";
 import { heroSkills } from "../../data/skills";
 
-// ============================================================================
-// Component
-// ============================================================================
-
 export default function HeroLeft() {
   return (
-    <div className="space-y-8">
-
-      {/* Greeting */}
-      <div className="space-y-4">
-
-        <p className="text-lg text-[var(--muted)]">
+    <div className="space-y-6 sm:space-y-8">
+      <div className="space-y-3 sm:space-y-4">
+        <p className="text-sm text-[var(--muted)] sm:text-lg">
           {profile.hero.greeting}
         </p>
 
-        <h1 className="text-5xl font-bold leading-tight lg:text-6xl">
+        <h1 className="text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">
           {profile.hero.name}
         </h1>
 
-        <h2 className="text-3xl font-semibold text-[var(--secondary)]">
+        <h2 className="text-2xl font-semibold text-[var(--secondary)] sm:text-3xl">
           {profile.hero.title}
         </h2>
 
-        <p className="text-lg text-[var(--muted)]">
+        <p className="text-base text-[var(--muted)] sm:text-lg">
           {profile.hero.subtitle}
         </p>
-
       </div>
 
-      {/* Description */}
-
-      <p className="max-w-xl leading-8 text-[var(--muted)]">
+      <p className="max-w-xl text-sm leading-7 text-[var(--muted)] sm:text-base sm:leading-8">
         {profile.hero.description}
       </p>
 
-      {/* Buttons */}
-
-      <div className="flex flex-wrap gap-4">
-
+      <div className="flex flex-wrap gap-3 sm:gap-4">
         <Button to={profile.buttons.projects.link}>
           {profile.buttons.projects.text}
         </Button>
@@ -56,24 +39,20 @@ export default function HeroLeft() {
         >
           {profile.buttons.resume.text}
         </Button>
-
       </div>
 
-      {/* Tech Stack */}
-
-      <div className="flex flex-wrap gap-3">
-
-        {heroSkills.map((skill) => (
-          <span
-            key={skill.name}
-            className="rounded-full border border-[var(--border)] px-4 py-2 text-sm"
-          >
-            {skill.name}
-          </span>
-        ))}
-
-      </div>
-
+      {heroSkills.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {heroSkills.map((skill) => (
+            <span
+              key={skill.name}
+              className="rounded-full border border-[var(--border)] px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm"
+            >
+              {skill.name}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

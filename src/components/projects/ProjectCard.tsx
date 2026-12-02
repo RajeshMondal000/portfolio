@@ -50,7 +50,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
 
           {/* Project information */}
 
-          <div className="flex flex-1 flex-col p-6">
+          <div className="flex flex-1 flex-col p-5 sm:p-6">
 
             {/* Category and featured badge */}
 
@@ -102,7 +102,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
 
         {/* Card actions */}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] p-4 sm:p-5">
 
           <Link
             to={"/projects/" + project.slug}
