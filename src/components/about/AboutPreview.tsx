@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { Container } from "../../components/ui";
@@ -26,11 +25,11 @@ const focusAreas = [
 
 export default function AboutPreview() {
   return (
-    <section className="relative 	py-12 sm:py-20">
+    <section className="relative py-12 sm:py-20">
       <Container>
-        <div className="gap-8 sm:gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
+        <div className="grid w-full grid-cols-1 gap-8 sm:gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
           {/* Introduction */}
-          <div className="flex flex-col items-start justify-center">
+          <div className="min-w-0 flex flex-col items-start justify-center">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--secondary)]">
               Beyond the Code
             </p>
@@ -66,7 +65,7 @@ export default function AboutPreview() {
           </div>
 
           {/* Focus Areas */}
-          <div className="flex flex-col justify-center">
+          <div className="min-w-0 flex flex-col justify-center">
             <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--muted)]">
               What I Focus On
             </p>
@@ -81,7 +80,7 @@ export default function AboutPreview() {
                     {area.number}
                   </span>
 
-                  <div>
+                  <div className="min-w-0">
                     <h3 className="text-lg font-semibold text-[var(--foreground)]">
                       {area.title}
                     </h3>

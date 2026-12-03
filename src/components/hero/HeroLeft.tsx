@@ -1,11 +1,10 @@
-
 import Button from "../ui/Button";
 import { profile } from "../../data/profile";
 import { heroSkills } from "../../data/skills";
 
 export default function HeroLeft() {
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="flex w-full max-w-xl flex-col items-center space-y-6 text-center sm:space-y-8 lg:max-w-none lg:items-start lg:text-left">
       <div className="space-y-3 sm:space-y-4">
         <p className="text-sm text-[var(--muted)] sm:text-lg">
           {profile.hero.greeting}
@@ -28,7 +27,7 @@ export default function HeroLeft() {
         {profile.hero.description}
       </p>
 
-      <div className="flex flex-wrap gap-3 sm:gap-4">
+      <div className="flex flex-wrap justify-center gap-3 sm:gap-4 lg:justify-start">
         <Button to={profile.buttons.projects.link}>
           {profile.buttons.projects.text}
         </Button>
@@ -42,7 +41,7 @@ export default function HeroLeft() {
       </div>
 
       {heroSkills.length > 0 && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-center gap-2 lg:justify-start">
           {heroSkills.map((skill) => (
             <span
               key={skill.name}
