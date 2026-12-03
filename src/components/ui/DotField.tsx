@@ -250,7 +250,6 @@ const DotField = memo(({
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onpointermove);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

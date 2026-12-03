@@ -5,7 +5,7 @@ import { profile } from "./profile";
 import { Projects } from "./projects";
 import { projectDetails } from "./projectDetails";
 import { socialLinks } from "./social";
-import { systemInstruction } from "../../functions/api/_knowledge";
+import { buildSystemInstruction } from "../../functions/api/_knowledge";
 
 describe("portfolio data", () => {
   it("provides unique internal navigation paths", () => {
@@ -48,6 +48,8 @@ describe("portfolio data", () => {
   });
 
   it("keeps the chatbot constrained to approved portfolio knowledge", () => {
+    const systemInstruction = buildSystemInstruction();
+
     expect(systemInstruction).toContain("Answer questions about Rajesh using only");
     expect(systemInstruction).toContain(profile.contact.email);
     expect(systemInstruction).not.toContain("KrishiMitra AI");

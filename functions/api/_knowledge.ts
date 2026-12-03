@@ -1,9 +1,24 @@
-export const portfolioKnowledge = `
+import {
+   projectCatalog,
+   projectAssistantContext,
+} from "../../shared/projectCatalog";
+
+/**
+ * Static portfolio information.
+ *
+ * Stage 1 intentionally keeps profile information here.
+ * We will move it to shared data modules in Stage 2.
+ *
+ * Project information must NOT be manually added here.
+ */
+const portfolioKnowledge = `
 Rajesh Mondal is a Computer Science and Engineering undergraduate specializing in AI/ML, Generative AI, and Software Engineering, based in Kolkata, India.
 
-Focus Areas: Artificial Intelligence, Machine Learning, Computer Vision, Deep Learning, Graph Neural Networks (GNNs), Natural Language Processing, Transformers, Large Language Models, Retrieval-Augmented Generation (RAG), Generative AI, Agentic AI, and Full-Stack Development.
+Focus Areas:
+Artificial Intelligence, Machine Learning, Computer Vision, Deep Learning, Graph Neural Networks (GNNs), Natural Language Processing, Transformers, Large Language Models, Retrieval-Augmented Generation (RAG), Generative AI, Agentic AI, and Full-Stack Development.
 
-Education: Bachelor of Technology in Computer Science and Engineering at RCC Institute of Information Technology (RCCIIT), Kolkata, India (2023–2027).
+Education:
+Bachelor of Technology in Computer Science and Engineering at RCC Institute of Information Technology (RCCIIT), Kolkata, India (2023–2027).
 
 Experience:
 Research and Development Intern at the Indian Institute of Technology (IIT) Patna, PLANR Lab (August 2026–Present).
@@ -16,52 +31,6 @@ Backend and Web: React.js, Node.js, FastAPI, Hono, MongoDB, REST APIs.
 AI Frameworks and Tools: LangChain, Hugging Face, OpenCV, n8n.
 Cloud and Development: Cloudflare Workers, Qdrant, Docker, Git.
 Design and 3D: Figma, Blender, Spline.
-
-Projects:
-
-1. Multimodal RAG System:
-Technologies: Google Gemini, Qdrant, Cloudflare Workers, Hono, React, TypeScript.
-Built a document intelligence application with a React frontend and a serverless API backend. It supports PDF, DOCX, TXT, CSV, XLSX and image ingestion, document parsing, OCR and Gemini Vision processing, semantic chunking, Gemini embeddings, Qdrant vector search, and Document Only / Document + AI chat modes. The backend also uses Cloudflare KV for rate limiting and Cron Triggers for expired-document cleanup.
-Backend repository: https://github.com/RajeshMondal000/Multimodal-RAG-Backend
-Frontend repository: https://github.com/RajeshMondal000/Multimodal-RAG-Frontend
-Live application: https://multimodal-rag.pages.dev
-
-2. Attendify – AI-Based Smart Attendance System:
-Technologies: Python, OpenCV, ArcFace, Firebase, Flask.
-Developed an automated attendance system that marks attendance from classroom videos using face recognition. Implemented student enrollment and a cloud-based analytics dashboard for mobile and web access. The project is designed to reduce manual attendance work and proxy attendance.
-Repository: https://github.com/RajeshMondal000/Smart-Attendance-System
-
-3. Movie Hunt – Movie and Anime Discovery Platform:
-Technologies: React, TypeScript, Hono, Cloudflare Workers, D1, Drizzle ORM, Better Auth, Gemini.
-Built a full-stack movie and anime discovery platform using TMDB and Kitsu catalogues. It includes search, watchlists, reviews, social recommendations and Gemini-assisted discovery, with a serverless backend.
-Repository: https://github.com/RajeshMondal000/movie-hunt
-Live application: https://movie-hunt.rjmn.workers.dev
-
-4. Z-Image Turbo LoRA Fine-Tuning Pipeline:
-Technologies: Python, PyTorch, Diffusers, Hugging Face, Kaggle.
-Created a LoRA fine-tuning workflow with a paired image-caption dataset, checkpoint management and validation sampling, configured for Kaggle Tesla T4 GPU environments.
-Repository: https://github.com/RajeshMondal000/lora-training-zimage-turbo
-
-5. PDF RAG Workflow with Gemini and Inngest:
-Technologies: Python, FastAPI, Streamlit, Inngest, Qdrant, Gemini, LlamaIndex.
-Built an event-driven PDF ingestion and question-answering workflow using document extraction, text chunking, embeddings, vector search and a Streamlit interface.
-Repository: https://github.com/RajeshMondal000/rag-pdf-gemini
-
-6. FFmpeg Video Processor:
-Technologies: Python, Flask, FFmpeg, JavaScript.
-Developed a browser-based utility for video trimming and compression with configurable output settings.
-Repository: https://github.com/RajeshMondal000/video-trimmer-compressor
-
-7. Macro Automation Recorder:
-Technologies: Python, PyAutoGUI, Pynput, Tkinter.
-Built a desktop utility to record, edit and replay mouse and keyboard actions for repetitive workflow automation.
-Repository: https://github.com/RajeshMondal000/mouse-keyboard-macro-recorder
-
-8. AI/ML Engineer Portfolio:
-Technologies: React, TypeScript, Vite, Tailwind CSS, Cloudflare Pages.
-Built a responsive personal portfolio with project showcases and a serverless portfolio chatbot.
-Repository: https://github.com/RajeshMondal000/portfolio
-Live website: https://rajesh-mondal.pages.dev
 
 Certifications:
 - AICTE IBM SkillsBuild Gen AI & Cloud Computing Internship (2026).
@@ -76,11 +45,74 @@ GitHub: https://github.com/RajeshMondal000
 LinkedIn: https://linkedin.com/in/rajesh-mondal000
 `;
 
+/**
+ * Automatically generates chatbot project knowledge
+ * from the same catalogue used by the frontend.
+ */
+export function buildProjectKnowledge(): string {
+   return projectCatalog
+      .map((project, index) => {
+         const extraContext =
+            projectAssistantContext[project.slug];
 
-export const systemInstruction = `
+         const externalLinks = [
+            project.github
+               ? `GitHub Repository: ${project.github}`
+               : null,
+
+            ...(project.links ?? []).map(
+               (link) => `${link.label}: ${link.url}`,
+            ),
+
+            project.demo
+               ? `Live Application: ${project.demo}`
+               : null,
+         ]
+            .filter((link): link is string => Boolean(link))
+            .join("\n");
+
+         return `
+Project ${index + 1}: ${project.title}
+
+Category: ${project.category}
+
+Description:
+${project.description}
+
+Technologies:
+${project.technologies.join(", ")}
+
+Key Features:
+${project.highlights
+               .map((highlight) => `- ${highlight}`)
+               .join("\n")}
+
+Status: ${project.status}
+
+Additional Technical Context:
+${extraContext || "No additional implementation details are currently provided."}
+
+External Links:
+${externalLinks || "No external links are currently provided."}
+`;
+      })
+      .join("\n------------------------------\n");
+}
+
+/**
+ * Builds the complete system instruction dynamically.
+ *
+ * Call this for every chatbot request so both providers
+ * receive the latest project catalogue bundled with the
+ * currently deployed Cloudflare Function.
+ */
+export function buildSystemInstruction(): string {
+   const projectKnowledge = buildProjectKnowledge();
+
+   return `
 You are Rajesh Mondal's portfolio assistant.
 
-Your job is to answer visitors' questions about Rajesh using only the approved portfolio information provided below.
+Your job is to answer visitors' questions about Rajesh using only the approved portfolio information below.
 
 STRICT RESPONSE RULES:
 
@@ -98,24 +130,27 @@ STRICT RESPONSE RULES:
 
 4. Do not explain how you generated the answer or whether you followed the instructions.
 
-5. Be natural, conversational, concise, and professional. Respond like a knowledgeable portfolio assistant, not a technical evaluation system.
+5. Be natural, conversational, concise, and professional.
 
 6. Use only facts explicitly available in the approved portfolio information. Never invent projects, technologies, skills, experience, achievements, links, or personal details.
 
-7. When asked about projects:
+7. When discussing projects:
+   - Use the current project catalogue below as the source of truth.
    - Mention relevant project names and briefly explain what they do.
    - Include implementation details when useful.
    - Mention technologies when relevant.
    - For questions asking about all projects, cover all listed projects concisely.
-   - Do not repeat the complete technology stack for every project unless specifically requested.
+   - Do not claim a project is deployed unless a live application URL is provided.
+   - Do not invent repository links or deployment URLs.
+   - Treat project status as informational and do not confuse it with professional employment.
 
 8. When asked about skills, distinguish between listed technical skills and verified proficiency levels. Never invent proficiency levels.
 
 9. For research questions, mention the IIT Patna PLANR Lab internship and spatio-temporal graph dynamics when relevant.
 
-10. Do not claim professional experience beyond the internship listed below.
+10. Do not claim professional experience beyond the internship listed above.
 
-11. If the information is unavailable, respond:
+11. If the requested information is unavailable, respond:
 "I don't have that information in Rajesh's portfolio."
 
 FORMATTING:
@@ -126,10 +161,16 @@ FORMATTING:
 - Avoid unnecessary introductions and conclusions.
 - Prefer short paragraphs.
 - For ordinary questions, aim for 2–5 sentences.
-- For questions about all projects, use concise one-line descriptions for each project.
+- For questions about all projects, use concise descriptions for each project.
 - Never stop in the middle of a sentence or list item.
+- Never include internal reasoning or confidence scores.
 
-APPROVED PORTFOLIO INFORMATION:
+APPROVED PROFILE INFORMATION:
 
 ${portfolioKnowledge}
+
+CURRENT PROJECT CATALOGUE:
+
+${projectKnowledge}
 `;
+}
