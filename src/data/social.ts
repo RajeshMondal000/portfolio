@@ -1,11 +1,3 @@
-/**
- * ============================================================================
- * Social Media Links
- * ----------------------------------------------------------------------------
- * Update your GitHub or LinkedIn here.
- * ============================================================================
- */
-
 import {
   FaGithub,
   FaLinkedin,
@@ -13,23 +5,15 @@ import {
 } from "react-icons/fa";
 
 import type { Social } from "../types/social";
+import { socialLinksContent } from "../../shared/portfolioContent";
 
-export const socialLinks: Social[] = [
-  {
-    name: "GitHub",
-    icon: FaGithub,
-    url: "https://github.com/RajeshMondal000",
-  },
+const socialIcons = {
+  GitHub: FaGithub,
+  LinkedIn: FaLinkedin,
+  Email: FaEnvelope,
+};
 
-  {
-    name: "LinkedIn",
-    icon: FaLinkedin,
-    url: "https://www.linkedin.com/in/rajesh-mondal000/",
-  },
-
-  {
-    name: "Email",
-    icon: FaEnvelope,
-    url: "mailto:rajeshmondal10102004@gmail.com",
-  },
-];
+export const socialLinks: Social[] = socialLinksContent.map((social) => ({
+  ...social,
+  icon: socialIcons[social.name as keyof typeof socialIcons],
+}));

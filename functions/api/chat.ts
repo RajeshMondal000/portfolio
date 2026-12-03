@@ -1,4 +1,3 @@
-
 import { buildSystemInstruction } from "./_knowledge";
 
 interface Env {

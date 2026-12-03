@@ -1,10 +1,4 @@
-export * from "./profile";
-export * from "./about";
-export * from "./skills";
-export * from "./projects";
-export * from "./education";
-export * from "./experience";
-export * from "./certifications";
-export * from "./achievements";
-export * from "./social";
-export * from "./journey";
+import type { JourneyItem } from "../types";
+import { journeyContent } from "../../shared/portfolioContent";
+
+export const journey: JourneyItem[] = journeyContent;

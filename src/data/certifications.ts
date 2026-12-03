@@ -7,90 +7,29 @@ import aiEntrepreneurshipCertificate from "../assets/images/certifications/AI_fo
 import sih2024Certificate from "../assets/images/certifications/sih_2024.png";
 import sih2025Certificate from "../assets/images/certifications/sih_2025.png";
 
-export const certifications: Certification[] = [
-  {
-    id: 1,
-    title: "AICTE IBM SkillsBuild Gen AI & Cloud Computing Internship",
-    issuer: "IBM SkillsBuild & AICTE",
-    year: "2026",
-    image: ibmCertificate,
-    credentialUrl: "",
-    skills: [
-      "Generative AI",
-      "Cloud Computing",
-      "IBM SkillsBuild",
-      "AICTE",
-    ],
-  },
+import { certificationsContent } from "../../shared/portfolioContent";
 
-  {
-    id: 2,
-    title: "Software Programmer – Python",
-    issuer: "NASSCOM FutureSkills Prime",
-    year: "2025",
-    image: nasscomCertificate,
-    credentialUrl: "",
-    skills: [
-      "Python",
-      "Programming",
-      "Software Development",
-    ],
-  },
+const certificationImages: Record<number, string> = {
+  1: ibmCertificate,
+  2: nasscomCertificate,
+  3: computingPythonCertificate,
+  4: aiEntrepreneurshipCertificate,
+  5: sih2024Certificate,
+  6: sih2025Certificate,
+};
 
-  {
-    id: 3,
-    title: "Computing using Python",
-    issuer: "RCC Institute of Information Technology (MeitY)",
-    year: "2024",
-    image: computingPythonCertificate,
-    credentialUrl: "",
-    skills: [
-      "Python",
-      "Programming",
-      "Problem Solving",
-    ],
-  },
+export const certifications: Certification[] =
+  certificationsContent.map((certification) => {
+    const image = certificationImages[certification.id];
 
-  {
-    id: 4,
-    title: "AI for Entrepreneurship",
-    issuer: "Intel Technology India & Skill India Digital Hub",
-    year: "2025",
-    image: aiEntrepreneurshipCertificate,
-    credentialUrl: "",
-    skills: [
-      "Artificial Intelligence",
-      "Innovation",
-      "Entrepreneurship",
-    ],
-  },
+    if (!image) {
+      throw new Error(
+        `Missing certificate image for ID: ${certification.id}`,
+      );
+    }
 
-  {
-    id: 5,
-    title: "Internal Smart India Hackathon 2024",
-    issuer: "RCC Institute of Information Technology",
-    year: "2024",
-    image: sih2024Certificate,
-    credentialUrl: "",
-    skills: [
-      "Hackathon",
-      "Problem Solving",
-      "Teamwork",
-      "Innovation",
-    ],
-  },
-
-  {
-    id: 6,
-    title: "Smart India Hackathon Participation",
-    issuer: "Institution's Innovation Council, RCCIIT",
-    year: "2025",
-    image: sih2025Certificate,
-    credentialUrl: "",
-    skills: [
-      "Hackathon",
-      "Innovation",
-      "Team Collaboration",
-    ],
-  },
-];
+    return {
+      ...certification,
+      image,
+    };
+  });

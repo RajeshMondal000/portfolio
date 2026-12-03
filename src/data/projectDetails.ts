@@ -1,4 +1,3 @@
-
 import type { ProjectCaseStudy } from "../types";
 
 // Attendify

@@ -50,7 +50,9 @@ describe("portfolio data", () => {
   it("keeps the chatbot constrained to approved portfolio knowledge", () => {
     const systemInstruction = buildSystemInstruction();
 
-    expect(systemInstruction).toContain("Answer questions about Rajesh using only");
+    expect(systemInstruction).toContain(
+      "answer visitors' questions about Rajesh using only the approved portfolio information",
+    );
     expect(systemInstruction).toContain(profile.contact.email);
     expect(systemInstruction).not.toContain("KrishiMitra AI");
   });

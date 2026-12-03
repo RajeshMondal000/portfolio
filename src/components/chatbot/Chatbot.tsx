@@ -25,6 +25,7 @@ export default function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const requestInFlight = useRef(false);
   const [isResizing, setIsResizing] = useState(false);
   const [suggestionIndex, setSuggestionIndex] = useState(0);
   const [chatSize, setChatSize] = useState<ChatSize>({ width: 384, height: 512 });
@@ -67,39 +68,73 @@ export default function Chatbot() {
     };
   }, [isResizing]);
 
+
   const submitMessage = async (rawMessage: string) => {
     const message = rawMessage.trim();
 
-    if (!message || isLoading) return;
+    // Prevent duplicate requests from rapid clicks or submissions.
+    if (!message || requestInFlight.current) return;
 
-    setMessages((current) => [...current, { role: "user", content: message }]);
+    requestInFlight.current = true;
+
+    setMessages((current) => [
+      ...current,
+      {
+        role: "user",
+        content: message,
+      },
+    ]);
+
     setInput("");
     setIsLoading(true);
 
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({ message }),
       });
-      const data = (await response.json()) as { answer?: string; error?: string };
+
+      const data = (await response.json()) as {
+        answer?: string;
+        error?: string;
+      };
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || "The chatbot could not answer right now.",
+        );
+      }
 
       setMessages((current) => [
         ...current,
         {
           role: "assistant",
-          content: data.answer || data.error || "Sorry, I couldn't answer that right now.",
+          content:
+            data.answer ||
+            data.error ||
+            "Sorry, I couldn't answer that right now.",
         },
       ]);
-    } catch {
+    } catch (error) {
       setMessages((current) => [
         ...current,
-        { role: "assistant", content: "Unable to reach the chatbot. Please try again shortly." },
+        {
+          role: "assistant",
+          content:
+            error instanceof Error
+              ? error.message
+              : "Unable to reach the chatbot. Please try again shortly.",
+        },
       ]);
     } finally {
+      requestInFlight.current = false;
       setIsLoading(false);
     }
   };
+
 
   const sendMessage = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

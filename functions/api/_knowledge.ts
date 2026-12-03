@@ -3,51 +3,188 @@ import {
    projectAssistantContext,
 } from "../../shared/projectCatalog";
 
-/**
- * Static portfolio information.
- *
- * Stage 1 intentionally keeps profile information here.
- * We will move it to shared data modules in Stage 2.
- *
- * Project information must NOT be manually added here.
- */
-const portfolioKnowledge = `
-Rajesh Mondal is a Computer Science and Engineering undergraduate specializing in AI/ML, Generative AI, and Software Engineering, based in Kolkata, India.
+import {
+   portfolioIdentity,
+   profileContent,
+   aboutContent,
+   educationContent,
+   experienceContent,
+   skillsContent,
+   certificationsContent,
+   contactContent,
+   socialLinksContent,
+   achievementsContent,
+   journeyContent,
+   resumeContent,
+} from "../../shared/portfolioContent";
 
-Focus Areas:
-Artificial Intelligence, Machine Learning, Computer Vision, Deep Learning, Graph Neural Networks (GNNs), Natural Language Processing, Transformers, Large Language Models, Retrieval-Augmented Generation (RAG), Generative AI, Agentic AI, and Full-Stack Development.
+/* -------------------------------------------------------------------------- */
+/* Formatting helpers                                                         */
+/* -------------------------------------------------------------------------- */
 
-Education:
-Bachelor of Technology in Computer Science and Engineering at RCC Institute of Information Technology (RCCIIT), Kolkata, India (2023–2027).
+function formatList(items: string[]): string {
+   return items.map((item) => `- ${item}`).join("\n");
+}
 
-Experience:
-Research and Development Intern at the Indian Institute of Technology (IIT) Patna, PLANR Lab (August 2026–Present).
-Currently conducting research on spatio-temporal graph dynamics. Initially worked on-site in Patna, Bihar, for two months and is now continuing remotely.
+/* -------------------------------------------------------------------------- */
+/* Profile knowledge                                                          */
+/* -------------------------------------------------------------------------- */
 
-Technical Skills:
-Programming: Python, Java, C, JavaScript, SQL.
-AI/Machine Learning: CNN, GNN, NLP, Transformers, Computer Vision, RAG, Generative AI, Agentic AI.
-Backend and Web: React.js, Node.js, FastAPI, Hono, MongoDB, REST APIs.
-AI Frameworks and Tools: LangChain, Hugging Face, OpenCV, n8n.
-Cloud and Development: Cloudflare Workers, Qdrant, Docker, Git.
-Design and 3D: Figma, Blender, Spline.
+export function buildProfileKnowledge(): string {
+   const skillsByCategory = skillsContent.reduce<
+      Record<string, string[]>
+   >((groups, skill) => {
+      groups[skill.category] ??= [];
+      groups[skill.category].push(skill.name);
 
-Certifications:
-- AICTE IBM SkillsBuild Gen AI & Cloud Computing Internship (2026).
-- Software Programmer – Python, NASSCOM FutureSkills Prime (2025).
-- Computing using Python, RCC Institute of Information Technology (2024).
-- AI for Entrepreneurship, Intel Technology India & Skill India Digital Hub (2025).
+      return groups;
+   }, {});
 
-Contact:
-Email: rajeshmondal10102004@gmail.com
-Location: Kolkata, India.
-GitHub: https://github.com/RajeshMondal000
-LinkedIn: https://linkedin.com/in/rajesh-mondal000
+   const formattedSkills = Object.entries(skillsByCategory)
+      .map(
+         ([category, names]) =>
+            `${category}: ${names.join(", ")}`,
+      )
+      .join("\n");
+
+   const education = educationContent
+      .map(
+         (item) => `
+Degree: ${item.degree}
+Institution: ${item.institute}
+Location: ${item.location}
+Duration: ${item.duration}
+Details: ${item.description.join(" ")}`,
+      )
+      .join("\n");
+
+   const experience = experienceContent
+      .map(
+         (item) => `
+Role: ${item.role}
+Organization: ${item.company}
+Duration: ${item.duration}
+Responsibilities:
+${formatList(item.description)}`,
+      )
+      .join("\n");
+
+   const certifications = certificationsContent
+      .map(
+         (item) => `
+${item.title}
+Issuer: ${item.issuer}
+Year: ${item.year}
+Related skills: ${(item.skills ?? []).join(", ")}`,
+      )
+      .join("\n");
+
+   const achievements = achievementsContent
+      .map(
+         (item) => `
+${item.title}
+${item.description}`,
+      )
+      .join("\n");
+
+   const journey = journeyContent
+      .map(
+         (item) => `
+${item.year}: ${item.title}
+${item.description}
+Related technologies: ${(item.tags ?? []).join(", ")}`,
+      )
+      .join("\n");
+
+   const contactInformation = contactContent.info
+      .map(
+         (item) =>
+            `${item.title}: ${item.value}${item.href ? ` (${item.href})` : ""}`,
+      )
+      .join("\n");
+
+   const socialLinks = socialLinksContent
+      .map((item) => `${item.name}: ${item.url}`)
+      .join("\n");
+
+   return `
+PERSONAL INFORMATION:
+
+Name: ${portfolioIdentity.name}
+Location: ${portfolioIdentity.location}
+Email: ${portfolioIdentity.email}
+GitHub: ${portfolioIdentity.github}
+LinkedIn: ${portfolioIdentity.linkedin}
+
+PROFESSIONAL PROFILE:
+
+Current title: ${profileContent.hero.title}
+Professional focus: ${profileContent.hero.subtitle}
+
+Profile summary:
+${profileContent.hero.description}
+
+ABOUT:
+
+${aboutContent.paragraphs.join("\n\n")}
+
+Areas of focus:
+${formatList(aboutContent.focusAreas)}
+
+EDUCATION:
+
+${education}
+
+PROFESSIONAL EXPERIENCE:
+
+${experience}
+
+TECHNICAL SKILLS:
+
+${formattedSkills}
+
+IMPORTANT SKILL RULE:
+The skills above are technologies and tools listed in the portfolio.
+They do not represent verified proficiency levels.
+Do not invent proficiency ratings.
+
+CERTIFICATIONS:
+
+${certifications}
+
+ACHIEVEMENTS:
+
+${achievements}
+
+CAREER JOURNEY:
+
+${journey}
+
+RESUME:
+
+Title: ${resumeContent.title}
+Summary: ${resumeContent.summary.join(" ")}
+Resume file: ${resumeContent.pdf}
+
+Contact section:
+${contactContent.title}
+${contactContent.subtitle}
+
+Contact details:
+${contactInformation}
+
+Social profiles:
+${socialLinks}
 `;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Project knowledge                                                          */
+/* -------------------------------------------------------------------------- */
 
 /**
- * Automatically generates chatbot project knowledge
- * from the same catalogue used by the frontend.
+ * Automatically generates project knowledge from Stage 1's
+ * shared project catalogue.
  */
 export function buildProjectKnowledge(): string {
    return projectCatalog
@@ -83,9 +220,7 @@ Technologies:
 ${project.technologies.join(", ")}
 
 Key Features:
-${project.highlights
-               .map((highlight) => `- ${highlight}`)
-               .join("\n")}
+${formatList(project.highlights)}
 
 Status: ${project.status}
 
@@ -99,14 +234,17 @@ ${externalLinks || "No external links are currently provided."}
       .join("\n------------------------------\n");
 }
 
+/* -------------------------------------------------------------------------- */
+/* Complete chatbot system instruction                                        */
+/* -------------------------------------------------------------------------- */
+
 /**
- * Builds the complete system instruction dynamically.
+ * Generates the complete knowledge context dynamically.
  *
- * Call this for every chatbot request so both providers
- * receive the latest project catalogue bundled with the
- * currently deployed Cloudflare Function.
+ * Both Gemini and Groq receive the same result.
  */
 export function buildSystemInstruction(): string {
+   const profileKnowledge = buildProfileKnowledge();
    const projectKnowledge = buildProjectKnowledge();
 
    return `
@@ -135,22 +273,21 @@ STRICT RESPONSE RULES:
 6. Use only facts explicitly available in the approved portfolio information. Never invent projects, technologies, skills, experience, achievements, links, or personal details.
 
 7. When discussing projects:
-   - Use the current project catalogue below as the source of truth.
-   - Mention relevant project names and briefly explain what they do.
-   - Include implementation details when useful.
-   - Mention technologies when relevant.
-   - For questions asking about all projects, cover all listed projects concisely.
-   - Do not claim a project is deployed unless a live application URL is provided.
-   - Do not invent repository links or deployment URLs.
-   - Treat project status as informational and do not confuse it with professional employment.
+   - Use the current project catalogue as the source of truth.
+   - Explain the purpose, implementation and technologies when relevant.
+   - Cover all projects when specifically asked.
+   - Do not invent deployment URLs or repository links.
+   - A project without a live application URL must not be described as deployed.
 
-8. When asked about skills, distinguish between listed technical skills and verified proficiency levels. Never invent proficiency levels.
+8. When discussing education, experience, certifications or achievements, use the corresponding information below.
 
-9. For research questions, mention the IIT Patna PLANR Lab internship and spatio-temporal graph dynamics when relevant.
+9. When asked about skills, distinguish between listed technical skills and verified proficiency levels. Never invent proficiency ratings.
 
-10. Do not claim professional experience beyond the internship listed above.
+10. For research questions, mention the IIT Patna PLANR Lab internship and spatio-temporal graph dynamics when relevant.
 
-11. If the requested information is unavailable, respond:
+11. Do not claim professional experience beyond the internship listed above.
+
+12. If the requested information is unavailable, respond:
 "I don't have that information in Rajesh's portfolio."
 
 FORMATTING:
@@ -161,13 +298,13 @@ FORMATTING:
 - Avoid unnecessary introductions and conclusions.
 - Prefer short paragraphs.
 - For ordinary questions, aim for 2–5 sentences.
-- For questions about all projects, use concise descriptions for each project.
+- For questions about all projects, give concise descriptions for each project.
 - Never stop in the middle of a sentence or list item.
 - Never include internal reasoning or confidence scores.
 
 APPROVED PROFILE INFORMATION:
 
-${portfolioKnowledge}
+${profileKnowledge}
 
 CURRENT PROJECT CATALOGUE:
 
