@@ -87,31 +87,6 @@ export const projectCatalog: ProjectCatalogEntry[] = [
     },
 
     {
-        id: 2,
-        slug: "attendify-smart-attendance",
-        githubRepo: "Smart-Attendance-System",
-        title: "Attendify: AI Smart Attendance System",
-        category: "Computer Vision",
-        description:
-            "An attendance platform that processes classroom videos and uses face recognition to identify enrolled students and prepare attendance records.",
-        github: "https://github.com/RajeshMondal000/Smart-Attendance-System",
-        technologies: [
-            "Python",
-            "OpenCV",
-            "ArcFace",
-            "Firebase",
-            "Flask",
-        ],
-        featured: false,
-        status: "Completed",
-        highlights: [
-            "Multi-face recognition from classroom video",
-            "Student enrollment and cloud-backed attendance records",
-            "Automated attendance reporting",
-        ],
-    },
-
-    {
         id: 3,
         slug: "movie-hunt",
         githubRepo: "movie-hunt",
@@ -137,6 +112,31 @@ export const projectCatalog: ProjectCatalogEntry[] = [
             "Movie and anime discovery using TMDB and Kitsu",
             "Prompt-aware and profile-aware recommendations",
             "Serverless backend with authentication, database and rate limiting",
+        ],
+    },
+
+    {
+        id: 2,
+        slug: "attendify-smart-attendance",
+        githubRepo: "Smart-Attendance-System",
+        title: "Attendify: AI Smart Attendance System",
+        category: "Computer Vision",
+        description:
+            "An attendance platform that processes classroom videos and uses face recognition to identify enrolled students and prepare attendance records.",
+        github: "https://github.com/RajeshMondal000/Smart-Attendance-System",
+        technologies: [
+            "Python",
+            "OpenCV",
+            "ArcFace",
+            "Firebase",
+            "Flask",
+        ],
+        featured: false,
+        status: "Completed",
+        highlights: [
+            "Multi-face recognition from classroom video",
+            "Student enrollment and cloud-backed attendance records",
+            "Automated attendance reporting",
         ],
     },
 

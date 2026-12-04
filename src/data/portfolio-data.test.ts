@@ -51,7 +51,7 @@ describe("portfolio data", () => {
     const systemInstruction = buildSystemInstruction();
 
     expect(systemInstruction).toContain(
-      "answer visitors' questions about Rajesh using only the approved portfolio information",
+      "Use ONLY the approved profile information below",
     );
     expect(systemInstruction).toContain(profile.contact.email);
     expect(systemInstruction).not.toContain("KrishiMitra AI");
