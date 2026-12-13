@@ -8,4 +8,3 @@ export * from "./skill";
 export * from "./social";
 export * from "./journey";
 export * from "./resume";
-export * from "./certification";

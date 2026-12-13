@@ -5,6 +5,4 @@ export interface Resume {
   summary: string[];
 
   pdf: string;
-
-  stats: { label: string; value: string }[];
 }
