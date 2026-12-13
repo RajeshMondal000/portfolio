@@ -43,16 +43,8 @@ const GROQ_DEFAULT_MODEL = "openai/gpt-oss-20b";
 
 const normalizeAnswer = (answer: string) =>
   answer
-    .split(/\r?\n/)
-    .map((line) =>
-      line
-        .replace(/^\s*[*-]\s+/, "")
-        .replace(/^\s*\d+[.)]\s+/, "")
-        .replace(/\*\*(.*?)\*\*/g, "$1")
-        .replace(/`([^`]*)`/g, "$1")
-        .trimEnd(),
-    )
-    .join("\n")
+    .replace(/\r\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
     .trim();
 
 const json = (body: unknown, status = 200) =>

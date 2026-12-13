@@ -10,6 +10,7 @@ import loraZimageImage from "../assets/images/projects/lora-training-zimage-turb
 import ragPdfGeminiImage from "../assets/images/projects/rag-pdf-gemini.png";
 import movieHuntHomeImage from "../assets/images/projects/movie-hunt-home.webp";
 import modelOpsImage from "../assets/images/projects/modelops-platform.webp";
+import spatialSketchImage from "../assets/images/projects/spatial-sketch.webp";
 
 /**
  * Frontend-specific image mapping.
@@ -22,11 +23,13 @@ const projectImages: Record<string, string> = {
   "multimodal-rag-system": ragBackendImage,
   "attendify-smart-attendance": attendifyImage,
   "movie-hunt": movieHuntHomeImage,
+  "spatial-sketch": spatialSketchImage,
   "z-image-turbo-lora": loraZimageImage,
   "ffmpeg-video-processor": videoImage,
   "portfolio-website": portfolioImage,
   "pdf-rag-gemini": ragPdfGeminiImage,
   "macro-automation-recorder": macroImage,
+
 };
 
 /**

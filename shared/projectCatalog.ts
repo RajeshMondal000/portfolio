@@ -131,7 +131,7 @@ export const projectCatalog: ProjectCatalogEntry[] = [
             "Firebase",
             "Flask",
         ],
-        featured: false,
+        featured: true,
         status: "Completed",
         highlights: [
             "Multi-face recognition from classroom video",
@@ -139,6 +139,47 @@ export const projectCatalog: ProjectCatalogEntry[] = [
             "Automated attendance reporting",
         ],
     },
+
+
+    {
+        id: 10,
+        slug: "spatial-sketch",
+        githubRepo: "spatial-sketch",
+        title: "Spatial Sketch: Gesture-Controlled 3D Workspace",
+        category: "Computer Vision & 3D Interaction",
+
+        description:
+            "A browser-based 3D spatial interaction studio that uses real-time hand tracking and camera input to let users draw, create, and manipulate objects in a virtual 3D environment.",
+
+        github:
+            "https://github.com/RajeshMondal000/spatial-sketch",
+
+        demo:
+            "https://spatial-sketch.rjmn.workers.dev/",
+
+        technologies: [
+            "React",
+            "TypeScript",
+            "Three.js",
+            "MediaPipe Tasks Vision",
+            "Hugging Face Transformers.js",
+            "ONNX Runtime Web",
+            "Cloudflare Workers",
+        ],
+
+        featured: true,
+        status: "Completed",
+
+        highlights: [
+            "Real-time hand tracking and gesture-controlled object manipulation",
+            "Spatial drawing with multiple 2D drawing tools and 3D primitives",
+            "Two-hand interaction for object movement, rotation and scaling",
+            "GLB and self-contained GLTF model importing",
+            "Scene management with grouping, duplication, deletion and object locking",
+            "Monocular and palm-based calibration with optional experimental depth estimation",
+        ],
+    },
+
 
     {
         id: 4,
@@ -333,6 +374,35 @@ export const projectAssistantContext: Record<string, string> = {
     The frontend uses React and TypeScript. The backend uses Hono on
     Cloudflare Workers, Cloudflare D1, Drizzle ORM and Better Auth.
   `,
+
+
+    "spatial-sketch": `
+    Spatial Sketch is a browser-based 3D spatial interaction studio
+    built using React, TypeScript and Three.js.
+
+    It uses MediaPipe Tasks Vision for real-time hand tracking
+    and gesture recognition.
+
+    Users can interact with objects using pinch gestures,
+    draw directly in 3D space, create 3D primitives,
+    import GLB and self-contained GLTF models, and manage
+    objects through the scene manager.
+
+    Two-hand interaction supports coordinated object
+    movement, scaling and rotation.
+
+    The drawing system includes pen, line, circle, rectangle,
+    square, triangle, ellipse, arc, polyline, spiral and eraser tools.
+
+    The application also includes monocular and palm-based
+    camera calibration.
+
+    Depth estimation, foreground segmentation and stereo
+    calibration are optional experimental capabilities.
+
+    The application is deployed on Cloudflare Workers.
+`,
+
 
     "z-image-turbo-lora": `
     The training workflow uses paired images and caption files, including

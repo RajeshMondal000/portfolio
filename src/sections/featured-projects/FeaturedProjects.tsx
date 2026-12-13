@@ -17,9 +17,14 @@ export default function FeaturedProjects() {
           description="Some of my best work."
         />
 
-        <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2 xl:grid-cols-3">
+        <div className="flex flex-wrap justify-center gap-6 sm:gap-8">
           {featuredProjects.map((project) => (
-            <ProjectCard key={project.slug} project={project} />
+            <div
+              key={project.slug}
+              className="w-full md:w-[calc(50%-1rem)] xl:w-[calc(33.333333%-1.333333rem)]"
+            >
+              <ProjectCard project={project} />
+            </div>
           ))}
         </div>
 
