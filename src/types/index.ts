@@ -1,6 +1,4 @@
 export * from "./about";
-export * from "./achievement";
-export * from "./certification";
 export * from "./education";
 export * from "./experience";
 export * from "./navigation";
@@ -10,3 +8,4 @@ export * from "./skill";
 export * from "./social";
 export * from "./journey";
 export * from "./resume";
+export * from "./certification";

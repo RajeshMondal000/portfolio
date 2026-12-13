@@ -1,0 +1,4 @@
+# Old standalone pages now live on the home page (Cloudflare Pages).
+/about    /#about    301
+/resume   /#resume   301
+/contact  /#contact  301

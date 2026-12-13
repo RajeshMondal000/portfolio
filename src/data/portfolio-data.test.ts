@@ -3,16 +3,18 @@ import { describe, expect, it } from "vitest";
 import { navigation } from "./navigation";
 import { profile } from "./profile";
 import { Projects } from "./projects";
-import { projectDetails } from "./projectDetails";
+import { projectDetails } from "./project-details";
 import { socialLinks } from "./social";
 import { buildSystemInstruction } from "../../functions/api/_knowledge";
 
 describe("portfolio data", () => {
-  it("provides unique internal navigation paths", () => {
-    const paths = navigation.map(({ path }) => path);
+  it("gives sections to the home page and keeps one separate route", () => {
+    const targets = navigation.map(({ path, section }) => `${path}#${section ?? ""}`);
 
-    expect(new Set(paths).size).toBe(paths.length);
-    expect(paths).toContain("/");
+    expect(new Set(targets).size).toBe(targets.length);
+    expect(navigation.filter(({ path }) => path !== "/")).toEqual([
+      { name: "Projects", path: "/projects" },
+    ]);
   });
 
   it("has the required profile details", () => {

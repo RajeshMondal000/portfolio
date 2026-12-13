@@ -17,7 +17,7 @@ export const portfolioIdentity = {
     location: "Kolkata, India",
     email: "rajeshmondal10102004@gmail.com",
     github: "https://github.com/RajeshMondal000",
-    linkedin: "https://www.linkedin.com/in/rajesh-mondal000/",
+    linkedin: "https://www.linkedin.com/in/rajeshmondal000/",
 };
 
 /* -------------------------------------------------------------------------- */
@@ -49,21 +49,6 @@ export const profileContent = {
             link: "/resume.pdf",
         },
     },
-
-    stats: [
-        {
-            label: "Projects",
-            value: "10+",
-        },
-        {
-            label: "Hackathons",
-            value: "5+",
-        },
-        {
-            label: "Certifications",
-            value: "3",
-        },
-    ],
 };
 
 /* -------------------------------------------------------------------------- */
@@ -230,7 +215,7 @@ export const skillsContent = [
 /* -------------------------------------------------------------------------- */
 
 /**
- * Certificate images are attached in src/data/certifications.ts.
+ * Used by the chatbot only; not shown on the website.
  */
 export const certificationsContent = [
     {
@@ -328,13 +313,13 @@ export const contactContent = {
         {
             title: "Email",
             value: portfolioIdentity.email,
-            href: `gmail:${portfolioIdentity.email}`,
+            href: `https://mail.google.com/mail/?view=cm&fs=1&to=${portfolioIdentity.email}`,
         },
 
         {
             title: "LinkedIn",
-            value: "rajesh-mondal000",
-            href: "https://www.linkedin.com/in/rajesh-mondal000",
+            value: "rajeshmondal000",
+            href: "https://www.linkedin.com/in/rajeshmondal000",
         },
 
         {
@@ -481,24 +466,5 @@ export const resumeContent = {
 
     summary: [
         "Computer Science undergrad specializing in AI/ML engineering and scalable full-stack development. Experienced in architecting Retrieval-Augmented Generation (RAG) pipelines, computer vision models, and production-ready REST APIs. Passionate about transforming complex backend logic into seamless, intuitive user experiences.",
-    ],
-
-    stats: [
-        {
-            label: "Projects",
-            value: "10+",
-        },
-        {
-            label: "Certifications",
-            value: "6+",
-        },
-        {
-            label: "Hackathons",
-            value: "15+",
-        },
-        {
-            label: "Tech Stack",
-            value: "20+",
-        },
     ],
 };

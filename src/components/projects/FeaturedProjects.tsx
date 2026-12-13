@@ -10,27 +10,7 @@ import {
 import ProjectCard from "./ProjectCard";
 
 export default function FeaturedProjects() {
-  const {
-    featuredProjects,
-    isLoading,
-    error,
-  } = useProjects();
-
-  if (isLoading) {
-    return (
-      <Container>
-        Loading projects...
-      </Container>
-    );
-  }
-
-  if (error) {
-    return (
-      <Container>
-        {error}
-      </Container>
-    );
-  }
+  const { featuredProjects } = useProjects();
 
   if (featuredProjects.length === 0) {
     return null;

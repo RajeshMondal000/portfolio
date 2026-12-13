@@ -44,6 +44,7 @@ export function Marquee({
     <div
       {...props}
       className={`
+group
 flex
 flex-nowrap
 items-center
@@ -69,6 +70,8 @@ justify-around
 gap-[var(--gap)]
 
 ${vertical ? "flex-col animate-marquee-vertical" : "flex-row animate-marquee"}
+
+motion-reduce:[animation-play-state:paused]
 
 ${reverse ? "[animation-direction:reverse]" : ""}
 

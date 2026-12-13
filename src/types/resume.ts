@@ -1,8 +1,3 @@
-export interface ResumeStat {
-  label: string;
-  value: string;
-}
-
 export interface Resume {
   title: string;
   subtitle: string;
@@ -11,5 +6,5 @@ export interface Resume {
 
   pdf: string;
 
-  stats: ResumeStat[];
+  stats: { label: string; value: string }[];
 }

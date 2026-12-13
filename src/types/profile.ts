@@ -28,12 +28,6 @@ export interface HeroButton {
   link: string;
 }
 
-export interface Stats {
-  label: string;
-
-  value: string;
-}
-
 export interface Profile {
   hero: Hero;
 
@@ -46,6 +40,4 @@ export interface Profile {
 
     resume: HeroButton;
   };
-
-  stats: Stats[];
 }

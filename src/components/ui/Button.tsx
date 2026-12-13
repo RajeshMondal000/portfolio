@@ -12,6 +12,9 @@ interface ButtonProps {
 
   newTab?: boolean;
 
+  /** File name to save as when the link should download. */
+  download?: string;
+
   onClick?: () => void;
 
   type?: "button" | "submit";
@@ -25,6 +28,7 @@ export default function Button({
   to,
   href,
   newTab = false,
+  download,
   onClick,
   type = "button",
   disabled = false,
@@ -48,6 +52,7 @@ export default function Button({
     return (
       <a
         href={href}
+        download={download}
         className={className}
         target={newTab ? "_blank" : undefined}
         rel={newTab ? "noopener noreferrer" : undefined}

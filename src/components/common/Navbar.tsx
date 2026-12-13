@@ -1,9 +1,13 @@
-import { NavLink } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useState, useEffect, Fragment } from "react";
 
 import Container from "../ui/Container";
+import NavItem from "./NavItem";
 import { navigation } from "../../data/navigation";
 import { profile } from "../../data/profile";
+import { useActiveSection } from "../../hooks/useActiveSection";
+import { useScrollProgress } from "../../hooks/useScrollProgress";
+import type { Navigation } from "../../types/navigation";
 
 /**
  * ============================================================================
@@ -15,7 +19,7 @@ import { profile } from "../../data/profile";
  * Responsibilities:
  * - Show the portfolio owner's name/logo.
  * - Generate navigation links from the navigation data.
- * - Highlight the currently active page.
+ * - Highlight the current page or home page section.
  * - Track scroll position to update header appearance dynamically.
  * ============================================================================
  */
@@ -23,25 +27,27 @@ import { profile } from "../../data/profile";
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  /**
-   * Tracks whether the page has been scrolled.
-   * Used to change the navbar appearance.
-   */
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const scrollProgress = useScrollProgress();
+  const { pathname } = useLocation();
+  const activeSection = useActiveSection(pathname === "/");
+
+  const isActive = ({ path, section }: Navigation) => {
+    if (pathname === "/") {
+      return path === "/" && (section ?? null) === activeSection;
+    }
+    return path !== "/" && pathname.startsWith(path);
+  };
 
   useEffect(() => {
-    const handleScroll = () => {
-      const maxScroll = 200;
-      const raw = Math.min(window.scrollY / maxScroll, 1);
-      const progress = 1 - Math.pow(1 - raw, 3);
-      setScrollProgress(progress);
+    if (!isMenuOpen) return;
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMenuOpen(false);
     };
 
-    window.addEventListener("scroll", handleScroll);
-    handleScroll();
-
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [isMenuOpen]);
 
   const backgroundOpacity = 0.5 + scrollProgress * 0.4;
   const blur = 0.24 + scrollProgress * 24;
@@ -65,12 +71,13 @@ export default function Navbar() {
           aria-label="Main Navigation"
         >
           {/* Clicking the portfolio name always returns the user to the Home page */}
-          <NavLink
+          <Link
             to="/"
+            onClick={() => setIsMenuOpen(false)}
             className="text-xl font-bold text-cyan-300 transition-colors duration-300"
           >
             {profile.hero.name}
-          </NavLink>
+          </Link>
 
           {/* Toggle button for mobile navigation */}
           <button
@@ -93,37 +100,13 @@ export default function Navbar() {
               } absolute left-0 right-0 top-14 flex-col gap-1 border-b border-[var(--border)] bg-[var(--background)] px-4 py-3 md:static md:flex md:h-full md:flex-row md:items-center md:gap-0 md:border-0 md:bg-transparent md:p-0`}
           >
             {navigation.map((link, index) => (
-              <Fragment key={link.path}>
+              <Fragment key={link.name}>
                 <li className="flex h-full items-center">
-                  <NavLink
-                    to={link.path}
-                    onClick={() => setIsMenuOpen(false)}
-                    className={({ isActive }) =>
-                      `relative flex h-full w-full items-center justify-center px-5 py-2.5 text-sm transition-all duration-300 md:py-0 ${isActive
-                        ? "font-semibold text-[var(--secondary)]"
-                        : "text-[var(--muted)] hover:text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,.45)]"
-                      }`
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <span>{link.name}</span>
-                        {/* Bright center glow fading out on both ends */}
-                        <span
-                          aria-hidden="true"
-                          className={`pointer-events-none absolute inset-x-1 bottom-1 h-0.5 bg-gradient-to-r from-transparent via-cyan-300 to-transparent transition-opacity duration-300 ${isActive
-                              ? "opacity-100"
-                              : "opacity-0 group-hover:opacity-70"
-                            }`}
-                        />
-                        <span
-                          aria-hidden="true"
-                          className={`pointer-events-none absolute inset-x-2 top-1/2 -translate-y-1/2 h-7 rounded-md bg-gradient-to-r from-transparent via-cyan-400/15 to-transparent transition-opacity duration-300 ${isActive ? "opacity-100" : "opacity-0 hover:opacity-100"
-                            }`}
-                        />
-                      </>
-                    )}
-                  </NavLink>
+                  <NavItem
+                    link={link}
+                    active={isActive(link)}
+                    onSelect={() => setIsMenuOpen(false)}
+                  />
                 </li>
 
                 {/* Small vertical line divider between desktop nav buttons */}

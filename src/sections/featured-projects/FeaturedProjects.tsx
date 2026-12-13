@@ -1,0 +1,32 @@
+import ProjectCard from "../../components/projects/ProjectCard";
+import { Button, Container, SectionHeader } from "../../components/ui";
+import Section from "../../components/layout/Section";
+import { useProjects } from "../../hooks/useProjects";
+
+export default function FeaturedProjects() {
+  const { featuredProjects } = useProjects();
+
+  if (featuredProjects.length === 0) return null;
+
+  return (
+    <Section label="Featured projects">
+      <Container>
+        <SectionHeader
+          badge="FEATURED"
+          title="Featured Projects"
+          description="Some of my best work."
+        />
+
+        <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2 xl:grid-cols-3">
+          {featuredProjects.map((project) => (
+            <ProjectCard key={project.slug} project={project} />
+          ))}
+        </div>
+
+        <div className="mt-10 text-center">
+          <Button to="/projects">Explore More Projects</Button>
+        </div>
+      </Container>
+    </Section>
+  );
+}

@@ -1,40 +1,26 @@
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import ScrollToTop from "./components/layout/ScrollToTop";
-import MainLayout from "./layouts/MainLayout";
-
-import Home from "./pages/Home";
-import About from "./pages/About";
-import Projects from "./pages/Projects";
-import ProjectDetailsPage from "./pages/ProjectDetails";
-import Resume from "./pages/Resume";
-import Contact from "./pages/Contact";
-import NotFound from "./pages/NotFound";
 import Chatbot from "./components/chatbot/Chatbot";
+import ScrollManager from "./components/layout/ScrollManager";
+import MainLayout from "./layouts/MainLayout";
+import Home from "./pages/Home";
+import NotFound from "./pages/NotFound";
+import ProjectDetails from "./pages/ProjectDetails";
+import Projects from "./pages/Projects";
 
 export default function App() {
   return (
     <BrowserRouter>
-      <ScrollToTop />
-
+      <ScrollManager />
       <Chatbot />
 
       <Routes>
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
           <Route path="/projects" element={<Projects />} />
-
-          <Route
-            path="/projects/:slug"
-            element={<ProjectDetailsPage />}
-          />
-
-          <Route path="/resume" element={<Resume />} />
-          <Route path="/contact" element={<Contact />} />
+          <Route path="/projects/:slug" element={<ProjectDetails />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
-
-        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );

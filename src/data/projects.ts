@@ -1,14 +1,14 @@
 import type { Project } from "../types";
 import { projectCatalog } from "../../shared/projectCatalog";
 
-import portfolioImage from "../assets/images/projects/portfolio.png";
-import attendifyImage from "../assets/images/projects/Smart-Attendance-System.png";
-import videoImage from "../assets/images/projects/video-trimmer-compressor.png";
+import portfolioImage from "../assets/images/projects/portfolio.webp";
+import attendifyImage from "../assets/images/projects/Smart-Attendance-System.webp";
+import videoImage from "../assets/images/projects/video-trimmer-compressor.webp";
 import macroImage from "../assets/images/projects/mouse-keyboard-macro-recorder.png";
 import ragBackendImage from "../assets/images/projects/Multimodal-RAG-Backend.png";
 import loraZimageImage from "../assets/images/projects/lora-training-zimage-turbo.png";
 import ragPdfGeminiImage from "../assets/images/projects/rag-pdf-gemini.png";
-import movieHuntHomeImage from "../assets/images/projects/movie-hunt-home.png";
+import movieHuntHomeImage from "../assets/images/projects/movie-hunt-home.webp";
 import modelOpsImage from "../assets/images/projects/modelops-platform.webp";
 
 /**
