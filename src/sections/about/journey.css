@@ -8,7 +8,7 @@
 .is-active .path-star { transform: scale(1.7); background: #fff; }
 .path-year { font-size: .8rem; color: var(--muted); }
 .is-active .path-year { color: #fff; }
-.path-card { max-width: 46rem; min-height: 17rem; margin: 0 auto; text-align: center; animation: card-in .7s cubic-bezier(.22,1,.36,1) both; }
+.path-card { max-width: 46rem; min-height: 13rem; margin: 0 auto; text-align: center; animation: card-in .7s cubic-bezier(.22,1,.36,1) both; }
 .path-card h3 { font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
 .path-meta, .path-place { color: var(--secondary); font-size: .9rem; }
 .path-text { margin-top: .5rem; line-height: 1.7; color: var(--muted); }
