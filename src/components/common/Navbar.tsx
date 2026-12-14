@@ -1,8 +1,10 @@
 import { Link, useLocation } from "react-router-dom";
-import { useState, useEffect, Fragment } from "react";
+import { useState, useEffect, useRef } from "react";
 
 import Container from "../ui/Container";
 import NavItem from "./NavItem";
+import ShipSelector from "./ShipSelector";
+import "./navbar.css";
 import { navigation } from "../../data/navigation";
 import { profile } from "../../data/profile";
 import { useActiveSection } from "../../hooks/useActiveSection";
@@ -31,12 +33,45 @@ export default function Navbar() {
   const { pathname } = useLocation();
   const activeSection = useActiveSection(pathname === "/");
 
-  const isActive = ({ path, section }: Navigation) => {
+  // A clicked link stays selected while the page scrolls to it,
+  // so the ship flies straight there without stopping at each section.
+  const [pending, setPending] = useState<string | null>(null);
+  const [shipX, setShipX] = useState<number | null>(null);
+  const [docked, setDocked] = useState(true);
+  const listRef = useRef<HTMLUListElement>(null);
+  const timer = useRef<number | undefined>(undefined);
+
+  const select = (name: string) => {
+    setIsMenuOpen(false);
+    setPending(name);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setPending(null), 1000);
+  };
+
+  const matches = ({ path, section }: Navigation) => {
     if (pathname === "/") {
       return path === "/" && (section ?? null) === activeSection;
     }
     return path !== "/" && pathname.startsWith(path);
   };
+
+  const selected = pending ?? navigation.find(matches)?.name;
+  const isActive = (link: Navigation) => link.name === selected;
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const measure = () => {
+      const el = list.querySelector("[aria-current]");
+      if (!el) return setShipX(null);
+      const { left, width } = el.getBoundingClientRect();
+      if (width) setShipX(left + width / 2);
+    };
+    const observer = new ResizeObserver(measure); // also runs once on observe
+    observer.observe(list);
+    observer.observe(document.documentElement);
+    return () => observer.disconnect();
+  }, [selected]);
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -73,8 +108,8 @@ export default function Navbar() {
           {/* Clicking the portfolio name always returns the user to the Home page */}
           <Link
             to="/"
-            onClick={() => setIsMenuOpen(false)}
-            className="text-xl font-bold text-cyan-300 transition-colors duration-300"
+            onClick={() => select(navigation[0].name)}
+            className="nav-logo text-xl font-bold text-cyan-300 transition-colors duration-300"
           >
             {profile.hero.name}
           </Link>
@@ -95,32 +130,25 @@ export default function Navbar() {
 
           {/* Navigation Links */}
           <ul
+            ref={listRef}
             id="primary-navigation"
             className={`${isMenuOpen ? "flex" : "hidden"
-              } absolute left-0 right-0 top-14 flex-col gap-1 border-b border-[var(--border)] bg-[var(--background)] px-4 py-3 md:static md:flex md:h-full md:flex-row md:items-center md:gap-0 md:border-0 md:bg-transparent md:p-0`}
+              } absolute left-0 right-0 top-14 flex-col gap-1 border-b border-[var(--border)] bg-[var(--background)] px-4 py-3 md:static md:flex md:h-full md:flex-row md:items-center md:gap-3 md:border-0 md:bg-transparent md:p-0`}
           >
-            {navigation.map((link, index) => (
-              <Fragment key={link.name}>
-                <li className="flex h-full items-center">
-                  <NavItem
-                    link={link}
-                    active={isActive(link)}
-                    onSelect={() => setIsMenuOpen(false)}
-                  />
-                </li>
-
-                {/* Small vertical line divider between desktop nav buttons */}
-                {index < navigation.length - 1 && (
-                  <li
-                    aria-hidden="true"
-                    className="hidden h-4 w-px bg-gradient-to-b from-transparent via-white/20 to-transparent md:block"
-                  />
-                )}
-              </Fragment>
+            {navigation.map((link) => (
+              <li key={link.name} className="flex items-center">
+                <NavItem
+                  link={link}
+                  active={isActive(link)}
+                  docked={docked}
+                  onSelect={() => select(link.name)}
+                />
+              </li>
             ))}
           </ul>
         </nav>
       </Container>
+      {shipX !== null && <ShipSelector x={shipX} onDock={setDocked} />}
     </header>
   );
 }

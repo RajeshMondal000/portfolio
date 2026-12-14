@@ -1,0 +1,190 @@
+.nav-logo {
+  font-family: Oxanium, sans-serif;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  padding: .2rem .8rem;
+  --b: linear-gradient(#4be3f5, #4be3f5);
+  background: var(--b) left top/8px 2px, var(--b) left top/2px 8px, var(--b) right top/8px 2px, var(--b) right top/2px 8px,
+    var(--b) left bottom/8px 2px, var(--b) left bottom/2px 8px, var(--b) right bottom/8px 2px, var(--b) right bottom/2px 8px;
+  background-repeat: no-repeat;
+}
+
+.nav-btn {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: .45rem 1.1rem;
+  font-size: .875rem;
+  border-radius: 6px;
+  border: 1px solid rgb(120 170 255 / .2);
+  background: rgb(30 60 100 / .3);
+  color: #dbe7ff;
+  transition: all .3s;
+}
+
+.nav-btn:hover,
+.nav-btn:focus-visible {
+  border-color: #4be3f5;
+  color: #4be3f5;
+}
+
+.nav-btn[aria-current] {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Full cyan glow only on mobile where the spaceship is hidden */
+@media (max-width: 767px) {
+  .nav-btn[aria-current] {
+    border-color: #4be3f5;
+    color: #4be3f5;
+    box-shadow: 0 0 14px rgb(75 227 245 / .5);
+  }
+}
+
+/* Heated molten red-orange bottom-only burn when the laser docks */
+@media (min-width: 768px) {
+  .nav-btn.nav-docked {
+    border-color: rgb(120 170 255 / .22);
+    border-bottom-color: #ff4518;
+    color: #fff;
+    background:
+      radial-gradient(90% 70% at 50% 100%, rgb(255 95 25 / .55) 0%, rgb(235 35 15 / .28) 45%, transparent 80%),
+      rgb(22 38 68 / .4);
+    box-shadow:
+      0 5px 14px -2px rgb(255 50 18 / .9),
+      0 10px 24px -4px rgb(255 115 30 / .55),
+      inset 0 -6px 12px -3px rgb(255 85 20 / .85),
+      inset 0 -14px 20px -8px rgb(230 25 10 / .5);
+  }
+
+  /* White-orange hot contact line along the bottom border */
+  .nav-btn.nav-docked::after {
+    content: "";
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #ff3314 20%, #ffb347 50%, #ff3314 80%, transparent);
+    box-shadow:
+      0 0 8px 1px #ff4d1a,
+      0 2px 14px 2px rgb(255 90 20 / .75);
+    pointer-events: none;
+  }
+}
+
+.ship {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .ship {
+    display: block;
+  }
+}
+
+.ship-body {
+  position: absolute;
+  top: 60px;
+  left: -30px;
+  width: 60px;
+}
+
+.ship-body img {
+  position: relative;
+  width: 100%;
+  filter: drop-shadow(0 0 8px rgb(75 227 245 / .6));
+}
+
+/* Trail sits behind the thrusters, so it rotates with the ship */
+.ship-trail {
+  position: absolute;
+  top: 85%;
+  left: 27px;
+  width: 6px;
+  height: 70px;
+  opacity: 0;
+  transition: opacity .2s;
+  background: linear-gradient(#4be3f5, #ff4d24 55%, transparent);
+  filter: blur(2px);
+}
+
+.ship:not(.ship-docked) .ship-trail {
+  opacity: 1;
+}
+
+/* Red-to-blue plasma laser beam (blue at ship emitter -> red-orange at button impact) */
+.ship-beam {
+  position: absolute;
+  top: 52px;
+  left: -1.5px;
+  width: 3px;
+  height: 34px;
+  border-radius: 999px;
+  background: linear-gradient(to top,
+      #8ef8ff 0%,
+      #2596ff 42%,
+      #ff381c 78%,
+      #ffa347 100%);
+  box-shadow:
+    0 -4px 10px 1px rgb(255 60 20 / .85),
+    0 4px 10px 1px rgb(56 189 248 / .85),
+    0 0 12px 2px rgb(255 70 35 / .45);
+  transform-origin: bottom;
+  transform: scaleY(0);
+}
+
+/* Red-orange inner heat ring + electric blue outer shockwave */
+.ship-rings {
+  position: absolute;
+  top: 46px;
+  left: -40px;
+  width: 80px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid #ff4518;
+  box-shadow:
+    0 0 10px rgb(255 69 24 / .85),
+    inset 0 0 8px rgb(56 189 248 / .75);
+  opacity: 0;
+}
+
+.ship-rings::after {
+  content: "";
+  position: absolute;
+  inset: -5px -14px;
+  border-radius: 50%;
+  border: 1px solid rgb(56 189 248 / .65);
+  box-shadow: 0 0 8px rgb(255 85 25 / .45);
+}
+
+.ship-docked .ship-beam {
+  transform: scaleY(1);
+  transition: transform .2s .1s ease-out;
+}
+
+.ship-docked .ship-rings {
+  opacity: 1;
+  transition: opacity .2s .28s;
+  animation: ring-pulse 1.8s ease-in-out .3s infinite;
+}
+
+@keyframes ring-pulse {
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ship-rings {
+    animation: none !important;
+  }
+}
