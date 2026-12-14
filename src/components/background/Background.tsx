@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 
+import { warpSpeed } from "./warp";
+
 type Point = [number, number];
 type Edge = [number, number];
 
@@ -98,12 +100,9 @@ const CONFIG = {
   MOUSE_LINE_MAX_ALPHA: 0.42,
   MOUSE_LINE_WIDTH: 0.75,
 
-  WARP_STAR_COUNT_DESKTOP: 210,
-  WARP_STAR_COUNT_MOBILE: 104,
-  WARP_MAX_STREAK_LENGTH: 116,
-  WARP_MAX_ZOOM: 0.145,
-  WARP_MAX_VERTICAL_STRETCH: 0.065,
-  WARP_NORMAL_STAR_DIMMING: 0.76,
+  WARP_STAR_COUNT_DESKTOP: 620,
+  WARP_STAR_COUNT_MOBILE: 260,
+  WARP_NORMAL_STAR_DIMMING: 0.6,
   WARP_VANISHING_POINT: [0.5, 0.49] as Point,
 } as const;
 
@@ -508,9 +507,6 @@ function smoothstep(edge0: number, edge1: number, value: number) {
   return t * t * (3 - 2 * t);
 }
 
-function easeOutCubic(value: number) {
-  return 1 - Math.pow(1 - clamp01(value), 3);
-}
 
 function createFallbackNebula(width: number, height: number, dpr: number, profile: NebulaProfile) {
   const canvas = document.createElement("canvas");
@@ -785,6 +781,7 @@ export default function Background() {
     let lastTime = performance.now();
     let sceneTransition: SceneDrivenTransition = staticTransition(getInitialEnvironmentId());
     let warpStars: WarpStar[] = [];
+    let arrivedAt = performance.now() / 1000;
 
     const line = (a: Point, b: Point, alpha: number, color = "#bae6fd") => {
       if (alpha <= 0.005) return;
@@ -839,6 +836,27 @@ export default function Background() {
       return texture;
     };
 
+    // Soft-edged copy, so a distant (scaled down) nebula shows no rectangle.
+    const featherCache = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
+    const feather = (source: HTMLCanvasElement) => {
+      let soft = featherCache.get(source);
+      if (soft) return soft;
+      soft = document.createElement("canvas");
+      soft.width = source.width;
+      soft.height = source.height;
+      const c = soft.getContext("2d")!;
+      c.drawImage(source, 0, 0);
+      c.globalCompositeOperation = "destination-in";
+      c.scale(soft.width / 2, soft.height / 2);
+      const g = c.createRadialGradient(1, 1, 0.4, 1, 1, 1);
+      g.addColorStop(0, "#000");
+      g.addColorStop(1, "#0000");
+      c.fillStyle = g;
+      c.fillRect(0, 0, 2, 2);
+      featherCache.set(source, soft);
+      return soft;
+    };
+
     const getStarField = (profileId: string) => {
       const cached = starFields.get(profileId);
       if (cached) return cached;
@@ -853,28 +871,19 @@ export default function Background() {
       profileId: string,
       opacity: number,
       time: number,
-      warpIntensity = 0,
-      destination = false,
+      zoom = 1,
+      soft = false,
     ) => {
       if (opacity <= 0.001) return;
-      const texture = getTexture(profileId);
+      const texture = soft ? feather(getTexture(profileId)) : getTexture(profileId);
       const x = -CONFIG.PAD + shift.x * CONFIG.NEBULA_PARALLAX_RATIO + Math.sin(time * 0.07) * 8;
       const y = -CONFIG.PAD + shift.y * CONFIG.NEBULA_PARALLAX_RATIO + Math.cos(time * 0.05) * 6;
 
-      // A restrained camera push gives the clouds a sense of depth without
-      // replacing their existing procedural texture or changing their palette.
-      const zoom = 1 + warpIntensity * CONFIG.WARP_MAX_ZOOM * (destination ? 0.82 : 1);
-      const verticalStretch = 1 + warpIntensity * CONFIG.WARP_MAX_VERTICAL_STRETCH;
-      const rotation = warpIntensity * (destination ? -0.009 : 0.009);
-
       ctx.save();
       ctx.globalAlpha = opacity;
-      if (warpIntensity > 0.001) {
-        ctx.translate(width * 0.5, height * 0.5);
-        ctx.rotate(rotation);
-        ctx.scale(zoom, zoom * verticalStretch);
-        ctx.translate(-width * 0.5, -height * 0.5);
-      }
+      ctx.translate(width * 0.5, height * 0.5);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-width * 0.5, -height * 0.5);
       ctx.drawImage(texture, x, y, width + CONFIG.PAD * 2, height + CONFIG.PAD * 2);
       ctx.restore();
     };
@@ -885,12 +894,18 @@ export default function Background() {
       time: number,
       dt: number,
       starVisibility = 1,
+      zoom = 1,
+      reveal = 99,
     ) => {
       const layerOpacity = opacity * starVisibility;
       if (layerOpacity <= 0.001) return;
       const field = getStarField(profileId);
       const profile = PROFILE_BY_ID.get(profileId) ?? ENVIRONMENTS[0];
 
+      ctx.save();
+      ctx.translate(width * 0.5, height * 0.5);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-width * 0.5, -height * 0.5);
       ctx.globalCompositeOperation = "lighter";
       for (const star of field.staticStars) {
         const driftX = CONFIG.STATIC_STAR_DRIFT
@@ -951,69 +966,73 @@ export default function Background() {
           px * width + shift.x + Math.sin(time * 0.3 + pointIndex + index) * 3,
           py * height + shift.y + Math.cos(time * 0.25 + pointIndex * 2) * 3,
         ]);
-        for (const [a, b] of constellation.edges) {
-          line(points[a], points[b], 0.26, profile.constellationColor);
-        }
+        // Lines trace themselves from star to star after arrival.
+        constellation.edges.forEach(([a, b], edgeIndex) => {
+          const t = smoothstep(0, 1, (reveal - index * 0.18 - edgeIndex * 0.16) / 0.6);
+          if (t <= 0) return;
+          const [ax, ay] = points[a];
+          const end: Point = [ax + (points[b][0] - ax) * t, ay + (points[b][1] - ay) * t];
+          ctx.lineWidth = 4;
+          line(points[a], end, 0.07, profile.constellationColor);
+          ctx.lineWidth = 0.7;
+          line(points[a], end, 0.42, profile.constellationColor);
+        });
         points.forEach(([x, y], pointIndex) => {
-          ctx.fillStyle = hexToRgba(profile.constellationColor, 0.13);
-          ctx.beginPath();
-          ctx.arc(x, y, 5.5, 0, Math.PI * 2);
-          ctx.fill();
-          dot(x, y, pointIndex % 2 ? 1.5 : 2.1, profile.constellationColor);
+          const pulse = 0.85 + 0.15 * Math.sin(time * 1.7 + pointIndex * 2.3 + index);
+          const major = pointIndex % 3 === 0;
+          ctx.globalAlpha = layerOpacity * pulse;
+          starGlow(x, y, (major ? 2.6 : 1.6) * pulse, "#ffffff");
+          if (major) sparkleCross(x, y, 9 * pulse, hexToRgba(profile.constellationColor, 0.5));
           queueMouseLink(x, y, 0.9, layerOpacity);
         });
       }
 
+      ctx.restore();
       ctx.globalAlpha = 1;
     };
 
-    const drawWarpField = (progress: number, intensity: number, time: number) => {
+    // A real 3D star tunnel: each star has a depth and is projected toward the
+    // camera, so streaks lengthen with speed and shorten on arrival.
+    const drawWarpField = (progress: number, intensity: number) => {
       if (intensity <= 0.004 || warpStars.length === 0) return;
 
-      const centerX = width * CONFIG.WARP_VANISHING_POINT[0];
-      const centerY = height * CONFIG.WARP_VANISHING_POINT[1];
-      const travel = easeOutCubic(progress);
+      const cx = width * CONFIG.WARP_VANISHING_POINT[0];
+      const cy = height * CONFIG.WARP_VANISHING_POINT[1];
+      const reach = Math.hypot(width, height) * 0.09;
 
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       ctx.lineCap = "round";
+      ctx.translate(cx, cy);
+      ctx.rotate(progress * 0.35);
 
       for (const star of warpStars) {
-        // Small per-star phase offsets keep the field organic rather than
-        // making every streak accelerate in perfect synchrony.
-        const localTravel = clamp01(travel + (star.phase - 0.5) * 0.12);
-        const expansion = 1 + localTravel * 0.43 * star.depth;
-        const x = centerX + (star.x - centerX) * expansion;
-        const y = centerY + (star.y - centerY) * expansion;
-        const dx = x - centerX;
-        const dy = y - centerY;
-        const distance = Math.hypot(dx, dy);
-        if (distance < 2) continue;
-
-        const directionX = dx / distance;
-        const directionY = dy / distance;
-        const streakLength = Math.min(
-          CONFIG.WARP_MAX_STREAK_LENGTH,
-          5 + Math.pow(localTravel, 1.55) * (14 + star.depth * CONFIG.WARP_MAX_STREAK_LENGTH),
-        );
-        const trailX = x - directionX * streakLength;
-        const trailY = y - directionY * streakLength;
-        const shimmer = 0.84 + 0.16 * Math.sin(time * 7.5 + star.phase * 19);
-        const alpha = intensity * shimmer * (0.13 + star.depth * 0.45);
-
-        ctx.strokeStyle = hexToRgba(star.color, alpha);
-        ctx.lineWidth = 0.35 + star.depth * 1.15;
+        const angle = star.phase * Math.PI * 2;
+        const radius = (0.25 + (star.x / width) * 1.6) * reach;
+        const z = (((star.depth - progress * 3) % 1) + 1) % 1 * 0.95 + 0.05;
+        const tailZ = z + intensity * 0.22;
+        const near = radius / z;
+        const far = radius / tailZ;
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        ctx.globalAlpha = Math.min(1, intensity * (1 - z) * 1.6);
+        ctx.strokeStyle = star.color;
+        ctx.lineWidth = Math.min(3.2, star.radius * (0.35 / z + 0.4));
         ctx.beginPath();
-        ctx.moveTo(trailX, trailY);
-        ctx.lineTo(x, y);
+        ctx.moveTo(cos * far, sin * far);
+        ctx.lineTo(cos * near + 0.01, sin * near);
         ctx.stroke();
-
-        ctx.fillStyle = hexToRgba("#ffffff", alpha * 0.9);
-        ctx.beginPath();
-        ctx.arc(x, y, star.radius * (0.55 + intensity * 0.55), 0, Math.PI * 2);
-        ctx.fill();
       }
 
+      // Light gathering at the end of the tunnel.
+      const core = Math.min(width, height) * (0.12 + intensity * 0.28);
+      const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, core);
+      glow.addColorStop(0, "rgba(224, 242, 254, 0.55)");
+      glow.addColorStop(0.25, "rgba(125, 150, 252, 0.18)");
+      glow.addColorStop(1, "rgba(125, 150, 252, 0)");
+      ctx.globalAlpha = intensity ** 2;
+      ctx.fillStyle = glow;
+      ctx.fillRect(-core, -core, core * 2, core * 2);
       ctx.restore();
     };
 
@@ -1062,41 +1081,30 @@ export default function Background() {
       const transition = sceneTransition;
       const isTransitioning = transition.isTransitioning && !prefersReducedMotion;
 
-      // Progress is supplied by the full-screen scene navigator. A single
-      // navigation gesture advances the scene transition from 0 to 1.
-      const environmentMix = isTransitioning
-        ? smoothstep(0.34, 0.96, transition.progress)
-        : 1;
-      const acceleration = isTransitioning
-        ? smoothstep(0.025, 0.36, transition.progress)
-        : 0;
-      const deceleration = isTransitioning
-        ? 1 - smoothstep(0.72, 0.995, transition.progress)
-        : 0;
-      const warpIntensity = isTransitioning
-        ? Math.min(1, acceleration * deceleration * 1.08)
-        : 0;
+      // Progress arrives already eased (slow, fast, slow) from the navigator.
+      const p = isTransitioning ? transition.progress : 1;
+      const environmentMix = smoothstep(0.3, 0.75, p);
+      const warpIntensity = isTransitioning ? warpSpeed(p) : 0;
       const starVisibility = 1 - warpIntensity * CONFIG.WARP_NORMAL_STAR_DIMMING;
+      const leaveZoom = 1 + p ** 2 * 2.2;
+      const arriveZoom = 0.45 + 0.55 * smoothstep(0.25, 1, p);
+      const reveal = prefersReducedMotion ? 99 : time - arrivedAt;
 
-      if (isTransitioning && transition.fromId === transition.toId) {
-        // Route changes can begin and end in the same nebula (for example,
-        // Featured Projects -> the full project listing). Keep the destination
-        // sky stable and run the warp field once without double-advancing stars.
-        drawNebula(transition.toId, 1, time, warpIntensity);
-        drawStarField(transition.toId, 1, time, dt, starVisibility);
-      } else if (isTransitioning) {
-        drawNebula(transition.fromId, 1 - environmentMix, time, warpIntensity, false);
-        drawNebula(transition.toId, environmentMix, time, warpIntensity * 0.84, true);
-        drawStarField(transition.fromId, 1 - environmentMix, time, dt, starVisibility);
-        drawStarField(transition.toId, environmentMix, time, dt, starVisibility);
+      if (isTransitioning && transition.fromId !== transition.toId) {
+        drawNebula(transition.fromId, 1 - environmentMix, time, leaveZoom);
+        ctx.globalCompositeOperation = "lighter";
+        drawNebula(transition.toId, environmentMix, time, arriveZoom, p < 0.999);
+        ctx.globalCompositeOperation = "source-over";
+        drawStarField(transition.fromId, 1 - environmentMix, time, dt, starVisibility, leaveZoom);
+        drawStarField(transition.toId, environmentMix, time, dt, starVisibility, arriveZoom, 0);
       } else {
-        drawNebula(transition.toId, 1, time);
-        drawStarField(transition.toId, 1, time, dt);
+        drawNebula(transition.toId, 1, time, 1 + warpIntensity * 0.15);
+        drawStarField(transition.toId, 1, time, dt, starVisibility, 1, reveal);
       }
 
       if (isTransitioning) {
-        drawWarpField(transition.progress, warpIntensity, time);
-        drawArrivalPulse(transition.progress);
+        drawWarpField(p, warpIntensity);
+        drawArrivalPulse(p);
       }
 
       ctx.globalCompositeOperation = "source-over";
@@ -1187,6 +1195,7 @@ export default function Background() {
           preloadId: toId,
         };
       } else {
+        if (sceneTransition.isTransitioning) arrivedAt = performance.now() / 1000;
         sceneTransition = staticTransition(toId);
       }
 

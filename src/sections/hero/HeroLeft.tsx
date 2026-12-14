@@ -1,4 +1,6 @@
 import { ArrowUpRight, BrainCircuit, Cpu, Download } from "lucide-react";
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import AnimatedName from "./AnimatedName";
 import { profile } from "../../data/profile";
@@ -218,14 +220,59 @@ function CyberLetter({ char }: { char: string }) {
   );
 }
 
+const GLITCH = "<>/_#01";
+
+/** Characters scramble, then lock in from left to right. */
+function Decode({ text, delay }: { text: string; delay: number }) {
+  const reduce = useReducedMotion();
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    let id = 0;
+    const wait = window.setTimeout(() => {
+      id = window.setInterval(() => setStep((s) => s + 1), 40);
+    }, delay);
+    return () => {
+      window.clearTimeout(wait);
+      window.clearInterval(id);
+    };
+  }, [delay]);
+
+  const done = reduce ? text.length : Math.floor(step / 2);
+  const shown = [...text]
+    .map((c, i) => (i < done || c === " " ? c : GLITCH[(i + step) % GLITCH.length]))
+    .join("");
+
+  return (
+    <span aria-label={text}>
+      <span aria-hidden="true">{shown}</span>
+    </span>
+  );
+}
+
+/** Each element drifts forward out of deep space. */
+const emerge = (delay: number) => ({
+  initial: { opacity: 0, scale: 0.6, filter: "blur(10px)" },
+  animate: { opacity: 1, scale: 1, filter: "blur(0px)" },
+  transition: { delay, duration: 0.9, ease: [0.22, 1, 0.36, 1] as const },
+});
+
 export default function HeroLeft() {
+  const reduce = useReducedMotion();
   const chips = profile.hero.subtitle.split("•").map((s) => s.trim());
 
   return (
     <div className="hud-left">
       <CyberDefs />
 
-      <p className="hud-box hud-greet">{profile.hero.greeting}</p>
+      <motion.p
+        className="hud-greet"
+        initial={reduce ? false : { opacity: 0, letterSpacing: "0.9em" }}
+        animate={{ opacity: 1, letterSpacing: "0.3em" }}
+        transition={{ duration: 1.4, ease: "easeOut" }}
+      >
+        {profile.hero.greeting}
+      </motion.p>
 
       <h1 className="hud-name" aria-label={profile.hero.name}>
         <span aria-hidden="true">
@@ -233,30 +280,43 @@ export default function HeroLeft() {
         </span>
       </h1>
 
-      <h2 className="hud-box hud-title">// {profile.hero.title}_</h2>
+      <h2 className="hud-title">
+        <Decode text={profile.hero.title} delay={900} />
+      </h2>
 
       <ul className="hud-row">
         {chips.map((chip, i) => {
           const Icon = i === 0 ? Cpu : BrainCircuit;
           return (
-            <li key={chip} className="hud-box hud-chip">
+            <motion.li key={chip} className="hud-chip" {...(reduce ? {} : emerge(1.6 + i * 0.2))}>
               <Icon size={18} aria-hidden="true" />
               {chip}
-            </li>
+            </motion.li>
           );
         })}
       </ul>
 
-      <p className="hud-desc">{profile.hero.description}</p>
+      <p className="hud-desc">
+        {profile.hero.description.split(" ").map((word, i) => (
+          <motion.span
+            key={i}
+            initial={reduce ? false : { opacity: 0, filter: "blur(6px)" }}
+            animate={{ opacity: 1, filter: "blur(0px)" }}
+            transition={{ delay: 2 + i * 0.04, duration: 0.5 }}
+          >
+            {word}{" "}
+          </motion.span>
+        ))}
+      </p>
 
-      <div className="hud-row">
+      <motion.div className="hud-row" {...(reduce ? {} : emerge(2.7))}>
         <Link to={profile.buttons.projects.link} className="hud-btn">
           {profile.buttons.projects.text} <ArrowUpRight size={18} />
         </Link>
         <a href={profile.assets.resume} download="Rajesh-Mondal-Resume.pdf" className="hud-btn">
           {profile.buttons.resume.text} <Download size={18} />
         </a>
-      </div>
+      </motion.div>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 
+import { WARP_DURATION_MS, warpEase } from "../background/warp";
 import type { SectionId } from "../../constants/sections";
 
 type WarpScene = {
@@ -35,7 +36,6 @@ interface WarpProgressDetail {
   isTransitioning: boolean;
 }
 
-const WARP_DURATION_MS = 1480;
 const WHEEL_THRESHOLD = 46;
 const TOUCH_THRESHOLD = 68;
 const WHEEL_RESET_MS = 170;
@@ -92,18 +92,18 @@ function applyForegroundWarp(root: HTMLElement, from: number, to: number, progre
   const incoming = getSceneElement(root, to);
   if (!outgoing || !incoming) return;
 
-  // The foreground follows the same journey as the nebula: it pulls away,
-  // briefly dissolves into the warp, then resolves into the destination scene.
-  const outgoingFade = smoothstep(0.06, 0.53, progress);
-  const incomingFade = smoothstep(0.43, 0.91, progress);
+  // Content lives inside space: the old scene rushes past the camera while
+  // the new one approaches from deep in the distance.
+  const leave = smoothstep(0.04, 0.55, progress);
+  const arrive = smoothstep(0.45, 0.98, progress);
 
-  outgoing.style.opacity = String(1 - outgoingFade);
-  outgoing.style.transform = `scale(${1 + progress * 0.13})`;
-  outgoing.style.filter = `blur(${outgoingFade * 13}px)`;
+  outgoing.style.opacity = String(1 - leave);
+  outgoing.style.transform = `scale(${1 + leave ** 2 * 1.8})`;
+  outgoing.style.filter = `blur(${leave * 10}px)`;
 
-  incoming.style.opacity = String(incomingFade);
-  incoming.style.transform = `scale(${1.105 - incomingFade * 0.105})`;
-  incoming.style.filter = `blur(${(1 - incomingFade) * 13}px)`;
+  incoming.style.opacity = String(arrive);
+  incoming.style.transform = `scale(${0.3 + arrive * 0.7})`;
+  incoming.style.filter = `blur(${(1 - arrive) * 8}px)`;
 }
 
 export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) {
@@ -177,17 +177,18 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
       let startTime = 0;
       const tick = (now: number) => {
         if (!startTime) startTime = now;
-        const progress = clamp01((now - startTime) / WARP_DURATION_MS);
+        const raw = clamp01((now - startTime) / WARP_DURATION_MS);
+        const progress = warpEase(raw);
 
         applyForegroundWarp(root, from, target, progress);
         dispatchWarpProgress({
           fromId: fromScene.environmentId,
           toId: toScene.environmentId,
           progress,
-          isTransitioning: progress < 1,
+          isTransitioning: raw < 1,
         });
 
-        if (progress < 1) {
+        if (raw < 1) {
           transitionFrameRef.current = window.requestAnimationFrame(tick);
           return;
         }
@@ -446,8 +447,8 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
             style={{
               display: isVisible ? "grid" : "none",
               opacity: transitionPair ? (isIncoming ? 0 : 1) : 1,
-              transform: transitionPair && isIncoming ? "scale(1.105)" : "scale(1)",
-              filter: transitionPair && isIncoming ? "blur(13px)" : "blur(0px)",
+              transform: transitionPair && isIncoming ? "scale(0.3)" : "scale(1)",
+              filter: transitionPair && isIncoming ? "blur(8px)" : "blur(0px)",
               pointerEvents: transitionPair ? "none" : isCurrent ? "auto" : "none",
               zIndex: isIncoming ? 2 : 1,
             }}

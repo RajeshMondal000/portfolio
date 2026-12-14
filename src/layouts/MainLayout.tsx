@@ -2,6 +2,8 @@ import { Outlet, useLocation } from "react-router-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import Background from "../components/background/Background";
+import DepthLayer from "../components/background/DepthLayer";
+import { WARP_DURATION_MS, warpEase } from "../components/background/warp";
 import Navbar from "../components/common/Navbar";
 import Footer from "../components/footer/Footer";
 
@@ -16,16 +18,8 @@ type CosmicSceneActiveDetail = {
   environmentId?: string;
 };
 
-const ROUTE_WARP_DURATION_MS = 1480;
-
 function clamp01(value: number) {
   return Math.min(1, Math.max(0, value));
-}
-
-function easeInOutCubic(value: number) {
-  return value < 0.5
-    ? 4 * value * value * value
-    : 1 - Math.pow(-2 * value + 2, 3) / 2;
 }
 
 function isProjectRoute(pathname: string) {
@@ -94,8 +88,8 @@ export default function MainLayout() {
     let startTime = 0;
     const tick = (now: number) => {
       if (!startTime) startTime = now;
-      const rawProgress = clamp01((now - startTime) / ROUTE_WARP_DURATION_MS);
-      const progress = easeInOutCubic(rawProgress);
+      const rawProgress = clamp01((now - startTime) / WARP_DURATION_MS);
+      const progress = warpEase(rawProgress);
 
       dispatchWarpProgress({
         fromId,
@@ -193,6 +187,7 @@ export default function MainLayout() {
           Skip to main content
         </a>
 
+        <DepthLayer />
         <Navbar />
 
         <main
