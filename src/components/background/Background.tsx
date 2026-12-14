@@ -25,70 +25,114 @@ const CONSTELLATIONS: { p: Point[]; e: Point[] }[] = [
 const COLORS = ["#ffffff", "#ffffff", "#a5f3fc", "#e879f9", "#c4b5fd"];
 const PAD = 40; // extra nebula margin so parallax never shows an edge
 
-function hash(x: number, y: number) {
-  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-  return n - Math.floor(n);
-}
+// Nebula is painted on the GPU once per resize, at full screen resolution
+const SHADER = `
+precision highp float;
+uniform vec2 size;
+uniform float dpr;
 
-function noise(x: number, y: number) {
-  const xi = Math.floor(x);
-  const yi = Math.floor(y);
-  const u = (x - xi) ** 2 * (3 - 2 * (x - xi));
-  const v = (y - yi) ** 2 * (3 - 2 * (y - yi));
-  const top = hash(xi, yi) * (1 - u) + hash(xi + 1, yi) * u;
-  const bottom = hash(xi, yi + 1) * (1 - u) + hash(xi + 1, yi + 1) * u;
-  return top * (1 - v) + bottom * v;
+float hash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
 }
-
-function fbm(x: number, y: number) {
-  let value = 0;
-  let amp = 0.5;
-  for (let i = 0; i < 5; i++) {
-    value += amp * noise(x, y);
-    x *= 2.1;
-    y *= 2.1;
-    amp *= 0.5;
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+             mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) {
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < 7; i++) {
+    v += a * noise(p);
+    p = mat2(1.6, 1.2, -1.2, 1.6) * p;
+    a *= 0.52;
   }
-  return value;
+  return v;
+}
+// thin bright creases, used for gas filaments
+float ridge(vec2 p) {
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < 6; i++) {
+    float n = 1.0 - abs(noise(p) * 2.0 - 1.0);
+    v += a * n * n * n;
+    p = mat2(1.6, 1.2, -1.2, 1.6) * p;
+    a *= 0.55;
+  }
+  return v;
 }
 
-// Computed once per resize at low resolution, then scaled up
-function createNebula(width: number, height: number) {
-  const canvas = document.createElement("canvas");
-  const w = (canvas.width = 360);
-  const h = (canvas.height = Math.max(1, Math.round((360 * height) / width)));
-  const ctx = canvas.getContext("2d")!;
-  const img = ctx.createImageData(w, h);
-  const aspect = width / height;
+void main() {
+  vec2 uv = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / size;
+  vec2 p = uv * vec2(size.x / size.y, 1.0) * 3.5;
+  vec2 w = vec2(fbm(p + 1.7), fbm(p + 8.3));
+  float gas = fbm(p + w * 1.6);
+  float fil = ridge(p * 1.4 + w * 2.2);
 
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const nx = (x / w) * aspect * 3;
-      const ny = (y / h) * 3;
-      const warp = fbm(nx + 5.2, ny + 1.3);
-      const gas = fbm(nx + warp * 1.8, ny + warp * 1.8);
-      const dx = x / w - 0.62;
-      const dy = y / h - 0.45;
-      // Diagonal galaxy band rising to the right
-      const across = dx * 0.55 + dy * 0.83;
-      const along = dx * 0.83 - dy * 0.55;
-      const band = Math.exp(-((across / 0.17) ** 2) - (along / 0.6) ** 2);
-      const cloud = Math.max(0, gas - 0.32) * 1.9;
-      const violet = cloud * (0.22 + band);
-      const pink = band * Math.max(0, fbm(nx * 1.7 + 9, ny * 1.7) - 0.4) * 2.4;
-      const cyan = cloud * Math.max(0, fbm(nx + 20, ny + 7) - 0.45) * 2;
-      const core = Math.exp(-((across / 0.05) ** 2) - (along / 0.16) ** 2) * gas;
-      const dust = 1 - band * Math.max(0, fbm(nx * 3, ny * 3 + 4) - 0.5) * 1.8;
+  vec2 d = uv - vec2(0.64, 0.45);
+  float across = dot(d, vec2(0.55, 0.83)) + (w.x - 0.5) * 0.16;
+  float along = dot(d, vec2(0.83, -0.55));
+  float band = exp(-pow(across / 0.19, 2.0) - pow(along / 0.65, 2.0));
 
-      const i = (y * w + x) * 4;
-      img.data[i] = 6 + (violet * 105 + pink * 150 + core * 210) * dust;
-      img.data[i + 1] = 4 + (violet * 45 + pink * 35 + cyan * 150 + core * 170) * dust;
-      img.data[i + 2] = 20 + (violet * 190 + pink * 130 + cyan * 170 + core * 230) * dust;
-      img.data[i + 3] = 255;
-    }
+  float cloud = smoothstep(0.42, 0.82, gas);
+  vec3 col = vec3(0.012, 0.008, 0.045);
+  col += vec3(0.20, 0.07, 0.45) * cloud * (0.35 + band);
+  col += vec3(0.05, 0.28, 0.45) * smoothstep(0.5, 0.8, fbm(p * 1.3 + 20.0)) * cloud * 0.8;
+  col += vec3(0.75, 0.18, 0.70) * band * smoothstep(0.45, 0.75, fbm(p * 2.0 + w + 9.0));
+  col += vec3(0.55, 0.40, 0.95) * pow(fil, 2.0) * (band * 1.3 + cloud * 0.25);
+  col += vec3(0.95, 0.80, 1.0) * exp(-pow(across / 0.05, 2.0) - pow(along / 0.2, 2.0)) * gas * fil;
+
+  // dark dust lanes cut across the bright band
+  float dust = smoothstep(0.48, 0.68, fbm(p * 2.6 + w * 2.5 + 4.0));
+  col *= 1.0 - dust * band * 0.8;
+
+  // pin-sharp distant stars, denser along the band
+  vec2 cell = floor(gl_FragCoord.xy / (3.0 * dpr));
+  vec2 off = fract(gl_FragCoord.xy / (3.0 * dpr)) - 0.5;
+  float star = step(0.993 - band * 0.02, hash(cell));
+  col += star * smoothstep(0.5, 0.1, length(off)) * (0.25 + 0.75 * hash(cell + 7.0));
+
+  // keep the text side calmer
+  col *= mix(0.6, 1.0, smoothstep(0.1, 0.6, uv.x));
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+function createNebula(width: number, height: number, dpr: number) {
+  const source = document.createElement("canvas");
+  const output = document.createElement("canvas");
+  const w = (source.width = output.width = Math.round(width * dpr));
+  const h = (source.height = output.height = Math.round(height * dpr));
+  const out = output.getContext("2d")!;
+  out.fillStyle = "#070314"; // fallback if WebGL is unavailable
+  out.fillRect(0, 0, w, h);
+
+  const gl = source.getContext("webgl");
+  if (!gl) return output;
+  const program = gl.createProgram()!;
+  for (const [type, code] of [
+    [gl.VERTEX_SHADER, "attribute vec2 v;void main(){gl_Position=vec4(v,0,1);}"],
+    [gl.FRAGMENT_SHADER, SHADER],
+  ] as const) {
+    const shader = gl.createShader(type)!;
+    gl.shaderSource(shader, code);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
   }
-  ctx.putImageData(img, 0, 0);
-  return canvas;
+  gl.linkProgram(program);
+  if (gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform2f(gl.getUniformLocation(program, "size"), w, h);
+    gl.uniform1f(gl.getUniformLocation(program, "dpr"), dpr);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    out.drawImage(source, 0, 0);
+  }
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return output;
 }
 
 export default function Background() {
@@ -182,7 +226,7 @@ export default function Background() {
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      nebula = createNebula(w, h);
+      nebula = createNebula(w + PAD * 2, h + PAD * 2, dpr);
       stars = Array.from({ length: Math.min(320, Math.floor((w * h) / 5500)) }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
