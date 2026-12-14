@@ -1,7 +1,6 @@
 import { ArrowUpRight, BrainCircuit, Cpu, Download } from "lucide-react";
 import { Link } from "react-router-dom";
-import letterH from "../../assets/images/hero/letter-h.webp";
-import letterO from "../../assets/images/hero/letter-o.webp";
+import AnimatedName from "./AnimatedName";
 import { profile } from "../../data/profile";
 
 interface GlyphData {
@@ -219,23 +218,6 @@ function CyberLetter({ char }: { char: string }) {
   );
 }
 
-// Swaps every H and O for artwork and renders robotic glyphs for all other letters.
-function Word({ word }: { word: string }) {
-  return (
-    <span className="hud-word">
-      {word.split("").map((char, i) =>
-        char === "H" ? (
-          <img key={i} src={letterH} alt="" className="hud-h" />
-        ) : char === "O" ? (
-          <img key={i} src={letterO} alt="" className="hud-o" />
-        ) : (
-          <CyberLetter key={i} char={char} />
-        ),
-      )}
-    </span>
-  );
-}
-
 export default function HeroLeft() {
   const chips = profile.hero.subtitle.split("•").map((s) => s.trim());
 
@@ -247,9 +229,7 @@ export default function HeroLeft() {
 
       <h1 className="hud-name" aria-label={profile.hero.name}>
         <span aria-hidden="true">
-          {profile.hero.name.toUpperCase().split(" ").map((w, idx) => (
-            <Word key={`${w}-${idx}`} word={w} />
-          ))}
+          <AnimatedName name={profile.hero.name} Letter={CyberLetter} />
         </span>
       </h1>
 

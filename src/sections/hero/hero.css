@@ -189,3 +189,10 @@
     transition: none;
   }
 }
+/* name typing animation */
+.name-cell, .name-slot { display: flex; align-items: center; position: relative; }
+.name-hidden { visibility: hidden; }
+.name-dash { position: absolute; left: 50%; transform: translateX(-50%); }
+.name-cursor::after { content: ""; position: absolute; right: -.08em; width: .06em; height: .8em; background: #4be3f5; animation: blink .7s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.hud-left .hud-name { position: relative; z-index: 2; }

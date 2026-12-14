@@ -44,6 +44,7 @@ export default function Navbar() {
   const select = (name: string) => {
     setIsMenuOpen(false);
     setPending(name);
+    if (name === navigation[0].name) window.dispatchEvent(new Event("replay-name"));
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setPending(null), 1000);
   };

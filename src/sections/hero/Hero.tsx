@@ -5,7 +5,7 @@ import "./hero.css";
 
 export default function Hero() {
   return (
-    <section className="py-8 sm:py-12 lg:py-16">
+    <section className="overflow-x-clip py-8 sm:py-12 lg:py-16">
       <Container>
         <div className="grid items-center gap-12 lg:grid-cols-[1.5fr_1fr] lg:gap-10">
           <HeroLeft />
