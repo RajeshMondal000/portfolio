@@ -49,20 +49,24 @@
   --font-sans: 'Geist Variable', sans-serif;
   --animate-marquee: marquee var(--duration) infinite linear;
   --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+
   @keyframes marquee {
-  from {
-    transform: translateX(0);
+    from {
+      transform: translateX(0);
     }
-  to {
-    transform: translateX(calc(-100% - var(--gap)));
+
+    to {
+      transform: translateX(calc(-100% - var(--gap)));
     }
   }
+
   @keyframes marquee-vertical {
-  from {
-    transform: translateY(0);
+    from {
+      transform: translateY(0);
     }
-  to {
-    transform: translateY(calc(-100% - var(--gap)));
+
+    to {
+      transform: translateY(calc(-100% - var(--gap)));
     }
   }
 }
@@ -140,9 +144,11 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+
   html {
     @apply font-sans;
   }
@@ -178,7 +184,7 @@
 
   /* Border */
 
-  --border: rgba(148,163,184,.15);
+  --border: rgba(148, 163, 184, .15);
 
 }
 
@@ -191,7 +197,7 @@
 body {
   margin: 0;
 
-  background: radial-gradient(circle at top,#000816 0%,#00020c 55%,#000000 100%);
+  background: radial-gradient(circle at top, #000816 0%, #00020c 55%, #000000 100%);
   color: var(--foreground);
 
   font-family: "Inter", sans-serif;
@@ -239,6 +245,7 @@ h6 {
 /* Subtle cyan edge glow for important external links */
 
 @keyframes resource-link-pulse {
+
   0%,
   100% {
     border-color: rgba(34, 211, 238, 0.35);
@@ -274,4 +281,19 @@ h6 {
     border-color: rgba(34, 211, 238, 0.55);
     box-shadow: 0 0 14px rgba(34, 211, 238, 0.12);
   }
+}
+
+/* Hero typography only */
+
+.hero-display {
+  font-family: "Oxanium", sans-serif;
+  letter-spacing: -0.035em;
+}
+
+.hero-body {
+  font-family: "IBM Plex Sans", sans-serif;
+}
+
+.hero-mono {
+  font-family: "IBM Plex Mono", monospace;
 }

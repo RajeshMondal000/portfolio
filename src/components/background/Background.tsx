@@ -1,22 +1,227 @@
-import DotField from "../ui/DotField";
+import { useEffect, useRef } from "react";
+
+type Point = [number, number];
+
+// Constellations as screen fractions, with the edges joining their points
+const CONSTELLATIONS: { p: Point[]; e: Point[] }[] = [
+  {
+    p: [[0.47, 0.2], [0.51, 0.13], [0.57, 0.16], [0.55, 0.25], [0.6, 0.31]],
+    e: [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4]],
+  },
+  {
+    p: [[0.53, 0.68], [0.58, 0.61], [0.61, 0.74], [0.56, 0.83], [0.65, 0.86]],
+    e: [[0, 1], [1, 2], [2, 3], [3, 0], [2, 4]],
+  },
+  {
+    p: [[0.86, 0.1], [0.92, 0.17], [0.96, 0.11], [0.94, 0.28]],
+    e: [[0, 1], [1, 2], [1, 3]],
+  },
+  {
+    p: [[0.04, 0.82], [0.09, 0.9], [0.15, 0.86], [0.19, 0.94]],
+    e: [[0, 1], [1, 2], [2, 3]],
+  },
+];
+
+const COLORS = ["#ffffff", "#ffffff", "#a5f3fc", "#e879f9", "#c4b5fd"];
+const PAD = 40; // extra nebula margin so parallax never shows an edge
+
+function hash(x: number, y: number) {
+  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+function noise(x: number, y: number) {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const u = (x - xi) ** 2 * (3 - 2 * (x - xi));
+  const v = (y - yi) ** 2 * (3 - 2 * (y - yi));
+  const top = hash(xi, yi) * (1 - u) + hash(xi + 1, yi) * u;
+  const bottom = hash(xi, yi + 1) * (1 - u) + hash(xi + 1, yi + 1) * u;
+  return top * (1 - v) + bottom * v;
+}
+
+function fbm(x: number, y: number) {
+  let value = 0;
+  let amp = 0.5;
+  for (let i = 0; i < 5; i++) {
+    value += amp * noise(x, y);
+    x *= 2.1;
+    y *= 2.1;
+    amp *= 0.5;
+  }
+  return value;
+}
+
+// Computed once per resize at low resolution, then scaled up
+function createNebula(width: number, height: number) {
+  const canvas = document.createElement("canvas");
+  const w = (canvas.width = 360);
+  const h = (canvas.height = Math.max(1, Math.round((360 * height) / width)));
+  const ctx = canvas.getContext("2d")!;
+  const img = ctx.createImageData(w, h);
+  const aspect = width / height;
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const nx = (x / w) * aspect * 3;
+      const ny = (y / h) * 3;
+      const warp = fbm(nx + 5.2, ny + 1.3);
+      const gas = fbm(nx + warp * 1.8, ny + warp * 1.8);
+      const dx = x / w - 0.62;
+      const dy = y / h - 0.45;
+      // Diagonal galaxy band rising to the right
+      const across = dx * 0.55 + dy * 0.83;
+      const along = dx * 0.83 - dy * 0.55;
+      const band = Math.exp(-((across / 0.17) ** 2) - (along / 0.6) ** 2);
+      const cloud = Math.max(0, gas - 0.32) * 1.9;
+      const violet = cloud * (0.22 + band);
+      const pink = band * Math.max(0, fbm(nx * 1.7 + 9, ny * 1.7) - 0.4) * 2.4;
+      const cyan = cloud * Math.max(0, fbm(nx + 20, ny + 7) - 0.45) * 2;
+      const core = Math.exp(-((across / 0.05) ** 2) - (along / 0.16) ** 2) * gas;
+      const dust = 1 - band * Math.max(0, fbm(nx * 3, ny * 3 + 4) - 0.5) * 1.8;
+
+      const i = (y * w + x) * 4;
+      img.data[i] = 6 + (violet * 105 + pink * 150 + core * 210) * dust;
+      img.data[i + 1] = 4 + (violet * 45 + pink * 35 + cyan * 150 + core * 170) * dust;
+      img.data[i + 2] = 20 + (violet * 190 + pink * 130 + cyan * 170 + core * 230) * dust;
+      img.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return canvas;
+}
 
 export default function Background() {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mouse = { x: -999, y: -999 };
+    const shift = { x: 0, y: 0 };
+    let width = 0;
+    let height = 0;
+    let frame = 0;
+    let nebula: HTMLCanvasElement;
+    let stars: { x: number; y: number; r: number; d: number; s: number; c: string }[] = [];
+
+    const line = (a: Point, b: Point, alpha: number) => {
+      ctx.strokeStyle = `rgba(186,230,253,${alpha})`;
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.stroke();
+    };
+
+    const dot = (x: number, y: number, r: number, color: string) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    const draw = (time: number) => {
+      const t = time / 1000;
+      const tx = mouse.x < 0 ? 0 : (mouse.x / width - 0.5) * -24;
+      const ty = mouse.y < 0 ? 0 : (mouse.y / height - 0.5) * -24;
+      shift.x += (tx - shift.x) * 0.05;
+      shift.y += (ty - shift.y) * 0.05;
+
+      ctx.globalAlpha = 1;
+      ctx.drawImage(
+        nebula,
+        -PAD + shift.x * 0.5 + Math.sin(t * 0.07) * 10,
+        -PAD + shift.y * 0.5 + Math.cos(t * 0.05) * 8,
+        width + PAD * 2,
+        height + PAD * 2,
+      );
+      ctx.lineWidth = 0.7;
+
+      for (const s of stars) {
+        // slow upward-right drift, wrapping at the edges
+        const x = ((s.x + t * s.d * 3) % width) + shift.x * s.d;
+        const y = ((((s.y - t * s.d * 1.5) % height) + height) % height) + shift.y * s.d;
+        ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * s.s + s.x);
+        dot(x, y, s.r, s.c);
+        const dist = Math.hypot(x - mouse.x, y - mouse.y);
+        if (dist < 140) {
+          ctx.globalAlpha = 1;
+          line([x, y], [mouse.x, mouse.y], (1 - dist / 140) * 0.4);
+        }
+      }
+
+      // Fewer constellations on small screens so text stays readable
+      const shown = width < 768 ? CONSTELLATIONS.slice(2) : CONSTELLATIONS;
+      ctx.globalAlpha = 1;
+      shown.forEach(({ p, e }, c) => {
+        const pts = p.map(([px, py], i): Point => [
+          px * width + shift.x + Math.sin(t * 0.3 + i + c) * 3,
+          py * height + shift.y + Math.cos(t * 0.25 + i * 2) * 3,
+        ]);
+        e.forEach(([a, b]) => line(pts[a], pts[b], 0.28));
+        pts.forEach(([x, y], i) => {
+          dot(x, y, 6, "rgba(125,211,252,.15)");
+          dot(x, y, i % 2 ? 1.6 : 2.2, "#e0f2fe");
+        });
+      });
+
+      if (!still) frame = requestAnimationFrame(draw);
+    };
+
+    const resize = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      // ignore small height changes from mobile address bars
+      if (w === width && Math.abs(h - height) < 120) return;
+      width = w;
+      height = h;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      nebula = createNebula(w, h);
+      stars = Array.from({ length: Math.min(320, Math.floor((w * h) / 5500)) }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() ** 3 * 1.6 + 0.4,
+        d: Math.random() * 0.8 + 0.2,
+        s: Math.random() * 1.5 + 0.5,
+        c: COLORS[Math.floor(Math.random() * COLORS.length)],
+      }));
+      cancelAnimationFrame(frame);
+      draw(performance.now());
+    };
+
+    const move = (e: PointerEvent) => {
+      if (still || e.pointerType === "touch") return;
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    };
+    const leave = () => {
+      mouse.x = mouse.y = -999;
+    };
+
+    resize();
+    window.addEventListener("resize", resize);
+    window.addEventListener("pointermove", move);
+    document.documentElement.addEventListener("pointerleave", leave);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", move);
+      document.documentElement.removeEventListener("pointerleave", leave);
+    };
+  }, []);
+
   return (
-    <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-      <DotField
-        dotRadius={2}
-        dotSpacing={24}
-        bulgeStrength={45}
-        glowRadius={100}
-        sparkle={false}
-        waveAmplitude={5}
-        cursorRadius={500}
-        cursorForce={0.1}
-        bulgeOnly={false}
-        gradientFrom="rgba(34,211,238,.30)"
-        gradientTo="rgba(59,130,246,.18)"
-        glowColor="#000404"
-      />
-    </div>
+    <canvas
+      ref={ref}
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 -z-10 h-full w-full"
+    />
   );
 }

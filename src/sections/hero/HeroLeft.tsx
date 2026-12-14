@@ -4,23 +4,27 @@ import { heroSkills } from "../../data/skills";
 
 export default function HeroLeft() {
   return (
-    <div className="flex w-full max-w-xl flex-col items-center space-y-6 text-center sm:space-y-8 lg:max-w-none lg:items-start lg:text-left">
+
+    <div className="hero-body flex w-full max-w-xl flex-col items-center space-y-6 text-center sm:space-y-8 lg:max-w-none lg:items-start lg:text-left">
+
       <div className="space-y-3 sm:space-y-4">
-        <p className="text-sm text-[var(--muted)] sm:text-lg">
+
+        <p className="hero-mono text-xs tracking-[0.2em] text-[var(--muted)] sm:text-sm">
           {profile.hero.greeting}
         </p>
 
-        <h1 className="text-4xl leading-tight font-bold sm:text-5xl lg:text-6xl">
+        <h1 className="hero-display text-4xl leading-tight font-bold sm:text-5xl lg:text-6xl">
           {profile.hero.name}
         </h1>
 
-        <h2 className="text-2xl font-semibold text-[var(--secondary)] sm:text-3xl">
+        <h2 className="hero-display text-2xl font-semibold text-[var(--secondary)] sm:text-3xl">
           {profile.hero.title}
         </h2>
 
-        <p className="text-base text-[var(--muted)] sm:text-lg">
+        <p className="text-base font-medium text-[var(--muted)] sm:text-lg">
           {profile.hero.subtitle}
         </p>
+
       </div>
 
       <p className="max-w-xl text-sm leading-7 text-[var(--muted)] sm:text-base sm:leading-8">
@@ -53,6 +57,8 @@ export default function HeroLeft() {
           ))}
         </div>
       )}
+
     </div>
+
   );
 }
