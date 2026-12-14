@@ -7,20 +7,27 @@ type Point = [number, number];
  * ============================================================================ */
 const CONFIG = {
   // --- Star Counts ---
-  STATIC_STAR_DENSITY: 8200,      // Lower number = MORE steady background stars (screen area / density)
-  MAX_STATIC_STARS: 420,          // Hard cap on steady background stars for smooth 60fps performance
+  STATIC_STAR_DENSITY: 2050,      // Lower number = MORE steady background stars (screen area / density)
+  MAX_STATIC_STARS: 7020,         // Hard cap on steady background stars for smooth 60fps performance
   TWINKLE_STAR_DENSITY: 18000,    // Lower number = MORE fast-twinkling transient stars
-  MAX_TWINKLE_STARS: 40,          // Hard cap on simultaneous twinkling star slots
+  MAX_TWINKLE_STARS: 10,          // Hard cap on simultaneous twinkling star slots
+
+  // --- Star Brightness & Optical Glow ---
+  STATIC_STAR_BRIGHTNESS: 0.62,   // Master brightness for steady 2D stars (1.0 = default, < 1.0 = dimmer)
+  TWINKLE_STAR_BRIGHTNESS: 0.95,  // Master brightness for fast-twinkling stars & sparkle crosses
+  CONSTELLATION_BRIGHTNESS: 0.75, // Master brightness for constellation lines & anchor nodes
+  STAR_GLOW_SIZE: 3.2,            // Soft halo radius around stars (helps them blend into nebula gas)
+  NEBULA_VEIL_STRENGTH: 0.55,     // How much dense nebula gas dims deep stars behind it (0 = none, 1 = heavy)
 
   // --- Fast Twinkle & Relocation Timing (in seconds) ---
-  TWINKLE_MIN_DURATION: 0.35,     // Fastest flash duration (how quickly a star appears & disappears)
-  TWINKLE_MAX_DURATION: 0.65,     // Longest flash duration
+  TWINKLE_MIN_DURATION: 0.55,     // Fastest flash duration (how quickly a star appears & disappears)
+  TWINKLE_MAX_DURATION: 0.85,     // Longest flash duration
   TWINKLE_MIN_COOLDOWN: 1.5,      // Shortest invisible pause before the star reappears in a new spot
   TWINKLE_MAX_COOLDOWN: 4.5,      // Longest invisible pause before reappearing in a new spot
-  TWINKLE_FLARE_THRESHOLD: 0.55,  // Brightness (0–1) above which a star shows a crisp 4-point sparkle cross
+  TWINKLE_FLARE_THRESHOLD: 0.40,  // Brightness (0–1) above which a star shows a crisp 4-point sparkle cross
 
   // --- Movement & Parallax ---
-  STATIC_STAR_DRIFT: 3.0,           // Drift speed of static stars (0 = completely stationary, 1 = slow drift)
+  STATIC_STAR_DRIFT: 3.0,         // Drift speed of static stars (0 = completely stationary, 1 = slow drift)
   PARALLAX_STRENGTH: 32,          // How far stars & constellations shift when moving the mouse (in px)
   NEBULA_PARALLAX_RATIO: 0.16,    // Nebula shift relative to stars (0 = locked, 1 = same speed as stars)
   PAD: 40,                        // Extra nebula margin (px) so parallax never reveals a canvas edge
@@ -54,7 +61,7 @@ const CONSTELLATIONS: { p: Point[]; e: Point[] }[] = [
 const COLORS = ["#ffffff", "#ffffff", "#a5f3fc", "#e879f9", "#c4b5fd"];
 
 /* ============================================================================
- * WEBGL NEBULA SHADER
+ * WEBGL NEBULA SHADER (Includes distant stars embedded inside/behind the gas)
  * ============================================================================ */
 const SHADER = `
 precision highp float;
@@ -62,11 +69,12 @@ uniform vec2 size;
 uniform float dpr;
 
 // --- SHADER BRIGHTNESS & CONTRAST CONTROLS ---
-const float SKY_DARKNESS      = 0.85; // Base deep-space background brightness (lower = darker sky)
-const float NEBULA_BRIGHTNESS = 0.60; // Master brightness of all nebula clouds (lower = less bright)
-const float CORE_INTENSITY    = 0.52; // Brightness of the bright center-right galaxy core (prevents white blowout)
-const float GAMMA_CONTRAST    = 1.14; // Contrast curve (> 1.0 deepens dark regions & makes text easier to read)
-const float TEXT_SIDE_DIM     = 0.78; // Extra dimming on the left hero-text side (0.0 to 1.0)
+const float SKY_DARKNESS           = 0.85; // Base deep-space background brightness (lower = darker sky)
+const float NEBULA_BRIGHTNESS      = 0.60; // Master brightness of all nebula clouds (lower = less bright)
+const float CORE_INTENSITY         = 0.52; // Brightness of the bright center-right galaxy core
+const float NEBULA_STAR_BRIGHTNESS = 0.75; // Brightness of distant micro-stars baked inside & behind the nebula
+const float GAMMA_CONTRAST         = 1.14; // Contrast curve (> 1.0 deepens dark regions & makes text readable)
+const float TEXT_SIDE_DIM          = 0.78; // Extra dimming on the left hero-text side (0.0 to 1.0)
 
 float hash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -169,6 +177,23 @@ void main() {
   vec3 col = sky + neb * NEBULA_BRIGHTNESS;
   col = pow(max(col, 0.0), vec3(GAMMA_CONTRAST));
 
+  // Distant layer A: Deep-field micro-stars sitting BEHIND the nebula clouds & dust lanes
+  vec2 cell1 = floor(gl_FragCoord.xy / (2.6 * dpr));
+  vec2 off1 = fract(gl_FragCoord.xy / (2.6 * dpr)) - 0.5;
+  float s1 = step(0.9945, hash(cell1));
+  float star1 = s1 * smoothstep(0.48, 0.05, length(off1)) * (0.25 + 0.75 * hash(cell1 + 7.1));
+  star1 *= (1.0 - clamp(nm * 0.75 + dust * m1 * 0.65, 0.0, 0.88));
+
+  // Distant layer B: Star cluster embedded INSIDE the nebula's spiral arms, tinted by gas
+  vec2 cell2 = floor(gl_FragCoord.xy / (2.0 * dpr) + 17.3);
+  vec2 off2 = fract(gl_FragCoord.xy / (2.0 * dpr) + 17.3) - 0.5;
+  float clusterMask = clamp(m1 * 1.15 + m5 * 0.55, 0.0, 1.0) * (1.0 - dust * 0.72);
+  float s2 = step(0.996 - clusterMask * 0.015, hash(cell2));
+  float star2 = s2 * smoothstep(0.46, 0.05, length(off2)) * (0.3 + 0.7 * hash(cell2 + 13.7)) * clusterMask;
+  vec3 clusterTint = mix(vec3(0.72, 0.92, 1.0), vec3(0.96, 0.74, 1.0), hash(cell2 + 3.3));
+
+  col += (vec3(0.88, 0.94, 1.0) * star1 + clusterTint * star2) * NEBULA_STAR_BRIGHTNESS;
+
   // Keep the left text side slightly calmer for readability
   col *= mix(TEXT_SIDE_DIM, 1.0, smoothstep(0.08, 0.52, uv.x));
   gl_FragColor = vec4(col, 1.0);
@@ -211,11 +236,43 @@ function createNebula(width: number, height: number, dpr: number) {
   return output;
 }
 
+// Pre-renders a soft glowing star sprite per color so 2D stars blend naturally into nebula gas
+function createStarSprites(colors: string[]) {
+  const sprites = new Map<string, HTMLCanvasElement>();
+  const size = 32;
+  const half = size / 2;
+
+  for (const color of new Set(colors)) {
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const g = c.getContext("2d")!;
+
+    // Soft atmospheric halo
+    const grad = g.createRadialGradient(half, half, 0, half, half, half);
+    grad.addColorStop(0, color);
+    grad.addColorStop(0.24, color);
+    grad.addColorStop(0.55, `${color}44`);
+    grad.addColorStop(1, `${color}00`);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, size, size);
+
+    // Crisp hot pinpoint center
+    g.fillStyle = "#ffffff";
+    g.beginPath();
+    g.arc(half, half, 2.2, 0, Math.PI * 2);
+    g.fill();
+
+    sprites.set(color, c);
+  }
+  return sprites;
+}
+
 interface StaticStar {
   x: number;
   y: number;
   r: number;
-  d: number;      // Parallax depth (0.15 to 0.95)
+  d: number;      // Parallax depth (0.12 to 1.07)
   alpha: number;  // Steady brightness
   c: string;
 }
@@ -234,6 +291,13 @@ interface TwinkleStar {
 const randBetween = (min: number, max: number) => min + Math.random() * (max - min);
 const pickColor = () => COLORS[Math.floor(Math.random() * COLORS.length)];
 
+// Estimates density of the main center-right nebula so distant stars behind it get softly veiled
+function nebulaDensityAt(nx: number, ny: number) {
+  const dx = (nx - 0.64) / 0.42;
+  const dy = (ny - 0.50) / 0.22;
+  return Math.exp(-(dx * dx + dy * dy));
+}
+
 export default function Background() {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -243,8 +307,10 @@ export default function Background() {
     if (!canvas || !ctx) return;
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const sprites = createStarSprites(COLORS);
     const mouse = { x: -999, y: -999 };
     const shift = { x: 0, y: 0 };
+    const mouseLinks: [number, number, number][] = [];
     let width = 0;
     let height = 0;
     let frame = 0;
@@ -269,6 +335,13 @@ export default function Background() {
       ctx.fill();
     };
 
+    const starGlow = (x: number, y: number, r: number, color: string) => {
+      const sprite = sprites.get(color);
+      if (!sprite) return dot(x, y, r, color);
+      const diameter = r * 2 * CONFIG.STAR_GLOW_SIZE;
+      ctx.drawImage(sprite, x - diameter * 0.5, y - diameter * 0.5, diameter, diameter);
+    };
+
     // Draws a sharp 4-point sparkle flare when a fast-twinkling star peaks
     const sparkleCross = (x: number, y: number, size: number, color: string) => {
       ctx.strokeStyle = color;
@@ -282,14 +355,13 @@ export default function Background() {
       ctx.lineWidth = CONFIG.MOUSE_LINE_WIDTH;
     };
 
-    // Connects the mouse pointer to any star within MOUSE_CONNECT_RADIUS
-    const connectToMouse = (x: number, y: number, starVisibility = 1) => {
+    // Queues a mouse pointer connection if the star is within MOUSE_CONNECT_RADIUS
+    const queueMouseLink = (x: number, y: number, starVisibility = 1) => {
       if (mouse.x < 0 || mouse.y < 0) return;
       const dist = Math.hypot(x - mouse.x, y - mouse.y);
       if (dist < CONFIG.MOUSE_CONNECT_RADIUS) {
         const strength = (1 - dist / CONFIG.MOUSE_CONNECT_RADIUS) * starVisibility;
-        ctx.globalAlpha = 1;
-        line([x, y], [mouse.x, mouse.y], strength * CONFIG.MOUSE_LINE_MAX_ALPHA);
+        mouseLinks.push([x, y, strength * CONFIG.MOUSE_LINE_MAX_ALPHA]);
       }
     };
 
@@ -297,12 +369,14 @@ export default function Background() {
       const t = now / 1000;
       const dt = Math.min((now - lastTime) / 1000, 0.1);
       lastTime = now;
+      mouseLinks.length = 0;
 
       const tx = mouse.x < 0 ? 0 : (mouse.x / width - 0.5) * -CONFIG.PARALLAX_STRENGTH;
       const ty = mouse.y < 0 ? 0 : (mouse.y / height - 0.5) * -CONFIG.PARALLAX_STRENGTH;
       shift.x += (tx - shift.x) * 0.05;
       shift.y += (ty - shift.y) * 0.05;
 
+      ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
       // Snap to device pixels so the nebula is never resampled (keeps it sharp)
       const k = Math.min(window.devicePixelRatio || 1, 2);
@@ -314,19 +388,25 @@ export default function Background() {
         width + CONFIG.PAD * 2,
         height + CONFIG.PAD * 2,
       );
-      ctx.lineWidth = CONFIG.MOUSE_LINE_WIDTH;
 
-      // 1. Static / steady background stars (always visible, all attachable by mouse)
+      // Additive light blending so stars illuminate nebula clouds instead of sitting on top like opaque dots
+      ctx.globalCompositeOperation = "lighter";
+
+      // 1. Static / steady background stars (depth-layered & softly veiled when behind dense nebula gas)
       for (const s of staticStars) {
         const driftX = CONFIG.STATIC_STAR_DRIFT ? (t * s.d * CONFIG.STATIC_STAR_DRIFT) % width : 0;
         const driftY = CONFIG.STATIC_STAR_DRIFT ? (t * s.d * CONFIG.STATIC_STAR_DRIFT * 0.5) % height : 0;
         const x = ((s.x + driftX) % width) + shift.x * s.d;
         const y = (((s.y - driftY) % height + height) % height) + shift.y * s.d;
 
-        ctx.globalAlpha = s.alpha * (0.85 + 0.15 * Math.sin(t * 6 + s.x));
-        ctx.globalAlpha = s.alpha;
-        dot(x, y, s.r, s.c);
-        connectToMouse(x, y, 1);
+        // Deep stars (low s.d) behind the nebula core are softened so they sit inside/behind the cloud
+        const depthFactor = Math.max(0, 1 - s.d * 1.35);
+        const veil = 1 - nebulaDensityAt(x / width, y / height) * depthFactor * CONFIG.NEBULA_VEIL_STRENGTH;
+        const shimmer = 0.86 + 0.14 * Math.sin(t * 6 + s.x);
+
+        ctx.globalAlpha = Math.min(1, s.alpha * shimmer * veil * CONFIG.STATIC_STAR_BRIGHTNESS);
+        starGlow(x, y, s.r, s.c);
+        queueMouseLink(x, y, Math.max(0.35, veil));
       }
 
       // 2. Fast-twinkling transient stars (flash rapidly -> disappear -> relocate to a new spot)
@@ -335,7 +415,6 @@ export default function Background() {
           s.timer += dt;
           const totalCycle = s.flashDur + s.coolDur;
           if (s.timer >= totalCycle) {
-            // Cycle finished: reset timer and move to a brand-new random position
             s.timer %= totalCycle;
             s.x = Math.random() * width;
             s.y = Math.random() * height;
@@ -347,26 +426,29 @@ export default function Background() {
         // Only draw and attach mouse during the brief active flash window
         if (s.timer < s.flashDur) {
           const progress = s.timer / s.flashDur; // 0 -> 1
-          // Sharp spike curve: rockets to peak brightness and vanishes quickly
           const intensity = Math.pow(Math.sin(Math.PI * progress), 2.2);
           const x = s.x + shift.x * s.d;
           const y = s.y + shift.y * s.d;
 
-          ctx.globalAlpha = intensity;
-          dot(x, y, s.r * (0.75 + 0.55 * intensity), s.c);
+          ctx.globalAlpha = Math.min(1, intensity * CONFIG.TWINKLE_STAR_BRIGHTNESS);
+          starGlow(x, y, s.r * (0.75 + 0.55 * intensity), s.c);
 
           if (intensity > CONFIG.TWINKLE_FLARE_THRESHOLD) {
             const flare = (intensity - CONFIG.TWINKLE_FLARE_THRESHOLD) * 14 * s.r;
             sparkleCross(x, y, flare, s.c);
           }
 
-          connectToMouse(x, y, intensity);
+          queueMouseLink(x, y, intensity);
         }
       }
 
+      // Restore normal compositing for crisp constellation & mouse lines
+      ctx.globalCompositeOperation = "source-over";
+      ctx.lineWidth = CONFIG.MOUSE_LINE_WIDTH;
+
       // 3. Constellations (fewer on small screens so text stays readable)
       const shown = width < 768 ? CONSTELLATIONS.slice(2) : CONSTELLATIONS;
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = Math.min(1, CONFIG.CONSTELLATION_BRIGHTNESS);
       shown.forEach(({ p, e }, c) => {
         const pts = p.map(([px, py], i): Point => [
           px * width + shift.x + Math.sin(t * 0.3 + i + c) * 3,
@@ -376,9 +458,16 @@ export default function Background() {
         pts.forEach(([x, y], i) => {
           dot(x, y, 5.5, "rgba(125,211,252,.13)");
           dot(x, y, i % 2 ? 1.5 : 2.1, "#e0f2fe");
-          connectToMouse(x, y, 0.9);
+          queueMouseLink(x, y, 0.9);
         });
       });
+
+      // 4. Draw all queued mouse-to-star connections
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < mouseLinks.length; i++) {
+        const [sx, sy, alpha] = mouseLinks[i];
+        line([sx, sy], [mouse.x, mouse.y], alpha);
+      }
 
       if (!still) frame = requestAnimationFrame(draw);
     };
@@ -421,7 +510,6 @@ export default function Background() {
           r: randBetween(0.9, 1.8),
           d: randBetween(0.25, 1.0),
           c: pickColor(),
-          // Randomize initial timer so stars start out of sync (some flashing, most waiting)
           timer: Math.random() * (flashDur + coolDur),
           flashDur,
           coolDur,
