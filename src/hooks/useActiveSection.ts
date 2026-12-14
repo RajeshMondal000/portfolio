@@ -29,12 +29,7 @@ export function useActiveSection(enabled: boolean): SectionId | null {
   );
 
   useEffect(() => {
-    if (!enabled) {
-      setActive(null);
-      return;
-    }
-
-    setActive(sectionFromHash(window.location.hash));
+    if (!enabled) return;
 
     const handleSceneActive = (event: Event) => {
       const detail = (event as CustomEvent<{ sectionId: SectionId | null }>).detail;

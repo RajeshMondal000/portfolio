@@ -1,4 +1,5 @@
 import ProjectCard from "../../components/projects/ProjectCard";
+import ProjectRail from "../../components/projects/ProjectRail";
 import { Button, Container, SectionHeader } from "../../components/ui";
 import Section from "../../components/layout/Section";
 import { SECTION_IDS } from "../../constants/sections";
@@ -17,14 +18,14 @@ export default function FeaturedProjects() {
           title="Featured Projects"
           description="Some of my best work."
         />
-        <div className="flex flex-wrap justify-center gap-6 sm:gap-8">
+        <ProjectRail>
           {featuredProjects.map((project) => (
-            <div key={project.slug} className="w-full md:w-[calc(50%-1rem)] xl:w-[calc(33.333333%-1.333333rem)]">
+            <div key={project.slug} className="w-[min(23rem,82vw)] shrink-0">
               <ProjectCard project={project} />
             </div>
           ))}
-        </div>
-        <div className="mt-10 text-center">
+        </ProjectRail>
+        <div className="mt-5 text-center">
           <Button to="/projects">Explore More Projects</Button>
         </div>
       </Container>

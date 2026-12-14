@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 
+import FitScene from "../components/layout/FitScene";
 import Footer from "../components/footer/Footer";
 import WarpSceneNavigator, {
   type WarpScene,
@@ -25,14 +26,14 @@ export default function Home() {
         label: "Home",
         environmentId: "origin",
         sectionId: null,
-        content: <Hero />,
+        content: <FitScene><Hero /></FitScene>,
       },
       {
         id: "about-preview",
         label: "About preview",
         environmentId: "discovery",
         sectionId: null,
-        content: <AboutPreview />,
+        content: <FitScene><AboutPreview /></FitScene>,
       },
       {
         id: "featured-projects",
@@ -40,7 +41,7 @@ export default function Home() {
         environmentId: "frontier",
         anchorHash: SECTION_IDS.featuredProjects,
         sectionId: SECTION_IDS.featuredProjects,
-        content: <FeaturedProjects />,
+        content: <FitScene><FeaturedProjects /></FitScene>,
       },
       {
         id: "about",
@@ -48,7 +49,7 @@ export default function Home() {
         environmentId: "wayfinder",
         anchorHash: SECTION_IDS.about,
         sectionId: SECTION_IDS.about,
-        content: <AboutSection />,
+        content: <FitScene><AboutSection /></FitScene>,
       },
       {
         id: "resume",
@@ -73,10 +74,10 @@ export default function Home() {
         anchorHash: SECTION_IDS.contact,
         sectionId: SECTION_IDS.contact,
         content: (
-          <>
+          <FitScene>
             <ContactSection />
             <Footer />
-          </>
+          </FitScene>
         ),
       },
     ],

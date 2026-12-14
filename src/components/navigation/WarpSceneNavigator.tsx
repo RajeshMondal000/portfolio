@@ -120,6 +120,7 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
   const wheelReleaseRef = useRef<number | null>(null);
   const wheelMomentumBlockRef = useRef(false);
   const touchStartRef = useRef<TouchStartState | null>(null);
+  const navigateToSceneRef = useRef<(targetIndex: number) => void>(() => {});
   const [activeIndex, setActiveIndex] = useState(initialSceneIndex);
   const [transitionPair, setTransitionPair] = useState<TransitionPair | null>(null);
 
@@ -216,7 +217,7 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
         const queued = queuedTargetRef.current;
         queuedTargetRef.current = null;
         if (queued !== null && queued !== target) {
-          transitionFrameRef.current = window.requestAnimationFrame(() => navigateToScene(queued));
+          transitionFrameRef.current = window.requestAnimationFrame(() => navigateToSceneRef.current(queued));
         }
       };
 
@@ -226,6 +227,10 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
     // Let React reveal the incoming scene before the first animation frame.
     transitionFrameRef.current = window.requestAnimationFrame(startAnimation);
   }, [scenes]);
+
+  useEffect(() => {
+    navigateToSceneRef.current = navigateToScene;
+  }, [navigateToScene]);
 
   // The page is a viewport, not a long document. Only the active scene may
   // scroll internally when its own content is taller than the available area.

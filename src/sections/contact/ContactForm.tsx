@@ -47,7 +47,7 @@ export default function ContactForm() {
   return (
     <form
           onSubmit={handleSubmit}
-          className="space-y-6"
+          className="grid gap-3 sm:grid-cols-2 [&>*:nth-child(n+4)]:sm:col-span-2"
         >
           {/* Honeypot: hidden from people, ticked only by spam bots. */}
           <input
@@ -60,49 +60,51 @@ export default function ContactForm() {
           />
 
           <div>
-            <label htmlFor="name" className="mb-2 block font-medium">
+            <label htmlFor="name" className="mb-1 block text-sm font-medium">
               Your name
             </label>
             <input
               id="name"
               type="text"
               name="name"
-              className="w-full rounded-lg border border-[var(--border)] bg-transparent p-4 outline-none focus-visible:ring-2 focus-visible:ring-[var(--secondary)]"
+              className="w-full resize-none rounded-lg border border-[var(--border)] bg-transparent p-3 outline-none focus-visible:ring-2 focus-visible:ring-[var(--secondary)]"
               autoComplete="name"
               required
             />
           </div>
 
           <div>
-            <label htmlFor="email" className="mb-2 block font-medium">
+            <label htmlFor="email" className="mb-1 block text-sm font-medium">
               Email address
             </label>
             <input
               id="email"
               type="email"
               name="email"
-              className="w-full rounded-lg border border-[var(--border)] bg-transparent p-4 outline-none focus-visible:ring-2 focus-visible:ring-[var(--secondary)]"
+              className="w-full resize-none rounded-lg border border-[var(--border)] bg-transparent p-3 outline-none focus-visible:ring-2 focus-visible:ring-[var(--secondary)]"
               autoComplete="email"
               required
             />
           </div>
 
           <div>
-            <label htmlFor="message" className="mb-2 block font-medium">
+            <label htmlFor="message" className="mb-1 block text-sm font-medium">
               Message
             </label>
             <textarea
               id="message"
               name="message"
-              rows={6}
-              className="w-full rounded-lg border border-[var(--border)] bg-transparent p-4 outline-none focus-visible:ring-2 focus-visible:ring-[var(--secondary)]"
+              rows={4}
+              className="w-full resize-none rounded-lg border border-[var(--border)] bg-transparent p-3 outline-none focus-visible:ring-2 focus-visible:ring-[var(--secondary)]"
               required
             />
           </div>
 
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Sending..." : "Send Message"}
-          </Button>
+          <div>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Sending..." : "Send Message"}
+            </Button>
+          </div>
 
           <p role="status" className="text-sm text-[var(--muted)]">
             {status}

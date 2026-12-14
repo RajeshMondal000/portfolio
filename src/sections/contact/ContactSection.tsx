@@ -11,11 +11,11 @@ export default function ContactSection() {
   return (
     <Section id={SECTION_IDS.contact} label="Contact">
       <Container>
-        <div className="grid gap-12 lg:grid-cols-2">
+        <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-12">
           <div>
             <h2 className="text-4xl font-bold sm:text-5xl">{contact.title}</h2>
-            <p className="mt-4 max-w-lg leading-8 text-[var(--muted)]">{contact.subtitle}</p>
-            <dl className="mt-8 space-y-4">
+            <p className="mt-3 max-w-lg leading-7 text-[var(--muted)]">{contact.subtitle}</p>
+            <dl className="mt-5 grid grid-cols-2 gap-3">
               {contact.info.map((item) => (
                 <div key={item.title}>
                   <dt className="text-sm text-[var(--muted)]">{item.title}</dt>
@@ -27,7 +27,7 @@ export default function ContactSection() {
                 </div>
               ))}
             </dl>
-            <div className="mt-8 flex gap-6">
+            <div className="mt-5 flex flex-wrap gap-6">
               {socialLinks.map((social) => (
                 <a key={social.name} href={social.url} target={social.url.startsWith("https") ? "_blank" : undefined} rel="noopener noreferrer" className={link}>
                   {social.name}
