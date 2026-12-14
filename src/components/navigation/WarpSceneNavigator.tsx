@@ -66,6 +66,7 @@ function dispatchActiveScene(scene: WarpScene) {
       detail: {
         sceneId: scene.id,
         sectionId: scene.sectionId,
+        environmentId: scene.environmentId,
       },
     }),
   );

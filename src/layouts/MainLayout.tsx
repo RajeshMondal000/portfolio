@@ -1,16 +1,176 @@
 import { Outlet, useLocation } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import Background from "../components/background/Background";
 import Navbar from "../components/common/Navbar";
 import Footer from "../components/footer/Footer";
 
+type CosmicWarpProgressDetail = {
+  fromId: string;
+  toId: string;
+  progress: number;
+  isTransitioning: boolean;
+};
+
+type CosmicSceneActiveDetail = {
+  environmentId?: string;
+};
+
+const ROUTE_WARP_DURATION_MS = 1480;
+
+function clamp01(value: number) {
+  return Math.min(1, Math.max(0, value));
+}
+
+function easeInOutCubic(value: number) {
+  return value < 0.5
+    ? 4 * value * value * value
+    : 1 - Math.pow(-2 * value + 2, 3) / 2;
+}
+
+function isProjectRoute(pathname: string) {
+  return pathname.toLowerCase().startsWith("/projects");
+}
+
+function environmentForLocation(pathname: string, hash: string) {
+  if (isProjectRoute(pathname)) return "frontier";
+
+  switch (hash.replace(/^#/, "").toLowerCase()) {
+    case "featured-projects": return "frontier";
+    case "about": return "wayfinder";
+    case "resume": return "archive";
+    case "skills": return "knowledge";
+    case "contact": return "horizon";
+    default: return "origin";
+  }
+}
+
+function dispatchWarpProgress(detail: CosmicWarpProgressDetail) {
+  window.dispatchEvent(
+    new CustomEvent<CosmicWarpProgressDetail>("cosmic-warp-progress", { detail }),
+  );
+}
+
 /**
- * The home route is a fixed viewport controlled by WarpSceneNavigator.
- * Other routes (project listings/details) retain their regular document flow.
+ * The background canvas stays mounted between routes. This controller uses
+ * that persistent renderer to perform the same warp when leaving the
+ * full-screen homepage for /projects (or returning from a project route).
  */
 export default function MainLayout() {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname, hash } = location;
   const isHomePage = pathname === "/";
+
+  const currentEnvironmentRef = useRef(environmentForLocation(pathname, hash));
+  const previousPathRef = useRef(pathname);
+  const pendingReturnFromRef = useRef<string | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
+  const finishTimerRef = useRef<number | null>(null);
+  const [routeWarping, setRouteWarping] = useState(false);
+
+  const startRouteWarp = useCallback((fromId: string, toId: string) => {
+    if (animationFrameRef.current !== null) {
+      window.cancelAnimationFrame(animationFrameRef.current);
+    }
+    if (finishTimerRef.current !== null) {
+      window.clearTimeout(finishTimerRef.current);
+    }
+
+    currentEnvironmentRef.current = toId;
+
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (reduceMotion) {
+      dispatchWarpProgress({ fromId: toId, toId, progress: 1, isTransitioning: false });
+      setRouteWarping(false);
+      return;
+    }
+
+    setRouteWarping(true);
+    dispatchWarpProgress({ fromId, toId, progress: 0, isTransitioning: true });
+
+    let startTime = 0;
+    const tick = (now: number) => {
+      if (!startTime) startTime = now;
+      const rawProgress = clamp01((now - startTime) / ROUTE_WARP_DURATION_MS);
+      const progress = easeInOutCubic(rawProgress);
+
+      dispatchWarpProgress({
+        fromId,
+        toId,
+        progress,
+        isTransitioning: rawProgress < 1,
+      });
+
+      if (rawProgress < 1) {
+        animationFrameRef.current = window.requestAnimationFrame(tick);
+        return;
+      }
+
+      animationFrameRef.current = null;
+      dispatchWarpProgress({ fromId: toId, toId, progress: 1, isTransitioning: false });
+      finishTimerRef.current = window.setTimeout(() => {
+        setRouteWarping(false);
+        finishTimerRef.current = null;
+      }, 90);
+    };
+
+    animationFrameRef.current = window.requestAnimationFrame(tick);
+  }, []);
+
+  // Track the current homepage environment. When returning from /projects,
+  // the initial scene announces its environment and completes the route warp.
+  useEffect(() => {
+    const handleSceneActive = (event: Event) => {
+      const detail = (event as CustomEvent<CosmicSceneActiveDetail>).detail;
+      const environmentId = detail?.environmentId;
+      if (!environmentId) return;
+
+      currentEnvironmentRef.current = environmentId;
+
+      const pendingFrom = pendingReturnFromRef.current;
+      if (pendingFrom) {
+        pendingReturnFromRef.current = null;
+        startRouteWarp(pendingFrom, environmentId);
+      }
+    };
+
+    window.addEventListener("cosmic-scene-active", handleSceneActive);
+    return () => window.removeEventListener("cosmic-scene-active", handleSceneActive);
+  }, [startRouteWarp]);
+
+  // Only crossing between the homepage and the separate project routes needs
+  // a route-level warp. Project listing <-> project detail stays conventional.
+  useEffect(() => {
+    const previousPath = previousPathRef.current;
+    const wasProjectRoute = isProjectRoute(previousPath);
+    const nowProjectRoute = isProjectRoute(pathname);
+
+    if (wasProjectRoute !== nowProjectRoute) {
+      const fromEnvironment = currentEnvironmentRef.current;
+      if (nowProjectRoute) {
+        startRouteWarp(fromEnvironment, "frontier");
+      } else {
+        // Wait for WarpSceneNavigator's initial scene event to know whether
+        // the destination is Hero, Featured Projects, About, Resume, etc.
+        pendingReturnFromRef.current = fromEnvironment;
+        setRouteWarping(true);
+      }
+    }
+
+    previousPathRef.current = pathname;
+  }, [pathname, startRouteWarp]);
+
+  useEffect(() => () => {
+    if (animationFrameRef.current !== null) {
+      window.cancelAnimationFrame(animationFrameRef.current);
+    }
+    if (finishTimerRef.current !== null) {
+      window.clearTimeout(finishTimerRef.current);
+    }
+  }, []);
 
   return (
     <div
@@ -37,11 +197,12 @@ export default function MainLayout() {
 
         <main
           id="main-content"
-          className={
+          className={[
             isHomePage
               ? "relative h-full min-h-0 overflow-hidden pt-16"
-              : "min-h-screen pt-16"
-          }
+              : "min-h-screen pt-16",
+            routeWarping ? "route-warp-arrival" : "",
+          ].filter(Boolean).join(" ")}
           tabIndex={-1}
         >
           <Outlet />

@@ -38,7 +38,8 @@ export default function Home() {
         id: "featured-projects",
         label: "Featured projects",
         environmentId: "frontier",
-        sectionId: null,
+        anchorHash: SECTION_IDS.featuredProjects,
+        sectionId: SECTION_IDS.featuredProjects,
         content: <FeaturedProjects />,
       },
       {
@@ -61,7 +62,8 @@ export default function Home() {
         id: "skills",
         label: "Skills and technologies",
         environmentId: "knowledge",
-        sectionId: null,
+        // Sentinel: there is no Skills navbar button, so don't leave Home active.
+        sectionId: SECTION_IDS.skills,
         content: <Skills />,
       },
       {

@@ -6,35 +6,20 @@ import NavItem from "./NavItem";
 import ShipSelector from "./ShipSelector";
 import "./navbar.css";
 import { navigation } from "../../data/navigation";
+import { SECTION_IDS } from "../../constants/sections";
 import { profile } from "../../data/profile";
 import { useActiveSection } from "../../hooks/useActiveSection";
 import { useScrollProgress } from "../../hooks/useScrollProgress";
 import type { Navigation } from "../../types/navigation";
 
-/**
- * ============================================================================
- * Component: Navbar
- * ----------------------------------------------------------------------------
- * Purpose:
- * Displays the main navigation for the portfolio.
- *
- * Responsibilities:
- * - Show the portfolio owner's name/logo.
- * - Generate navigation links from the navigation data.
- * - Highlight the current page or home page section.
- * - Track scroll position to update header appearance dynamically.
- * ============================================================================
- */
-
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
   const scrollProgress = useScrollProgress();
   const { pathname } = useLocation();
-  const activeSection = useActiveSection(pathname === "/");
+  const isHomePage = pathname === "/";
+  const isProjectPage = pathname.startsWith("/projects");
+  const activeSection = useActiveSection(isHomePage);
 
-  // A clicked link stays selected while the page scrolls to it,
-  // so the ship flies straight there without stopping at each section.
   const [pending, setPending] = useState<string | null>(null);
   const [shipX, setShipX] = useState<number | null>(null);
   const [docked, setDocked] = useState(true);
@@ -44,46 +29,52 @@ export default function Navbar() {
   const select = (name: string) => {
     setIsMenuOpen(false);
     setPending(name);
-    if (name === navigation[0].name) window.dispatchEvent(new Event("replay-name"));
+    if (name === "Home") window.dispatchEvent(new Event("replay-name"));
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setPending(null), 1000);
+    timer.current = window.setTimeout(() => setPending(null), 1700);
   };
 
-  const matches = ({ path, section }: Navigation) => {
-    if (pathname === "/") {
-      return path === "/" && (section ?? null) === activeSection;
-    }
+  const matches = ({ path, section, name }: Navigation) => {
+    if (isProjectPage) return name === "Projects";
+    if (isHomePage) return path === "/" && (section ?? null) === activeSection;
     return path !== "/" && pathname.startsWith(path);
   };
 
-  const selected = pending ?? navigation.find(matches)?.name;
+  // Skills intentionally has no navbar item. Its sentinel active ID matches
+  // no navigation link, so the ship is hidden rather than pointing at Home.
+  const isSkillsScene = isHomePage && activeSection === SECTION_IDS.skills;
+  const selected = isSkillsScene ? undefined : pending ?? navigation.find(matches)?.name;
   const isActive = (link: Navigation) => link.name === selected;
 
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
     const measure = () => {
-      const el = list.querySelector("[aria-current]");
-      if (!el) return setShipX(null);
-      const { left, width } = el.getBoundingClientRect();
+      const activeElement = list.querySelector("[aria-current]");
+      if (!activeElement) {
+        setShipX(null);
+        return;
+      }
+      const { left, width } = activeElement.getBoundingClientRect();
       if (width) setShipX(left + width / 2);
     };
-    const observer = new ResizeObserver(measure); // also runs once on observe
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(list);
     observer.observe(document.documentElement);
     return () => observer.disconnect();
-  }, [selected]);
+  }, [selected, isMenuOpen]);
 
   useEffect(() => {
     if (!isMenuOpen) return;
-
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setIsMenuOpen(false);
     };
-
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [isMenuOpen]);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const backgroundOpacity = 0.5 + scrollProgress * 0.4;
   const blur = 0.24 + scrollProgress * 24;
@@ -102,20 +93,11 @@ export default function Navbar() {
     >
       <Container>
         <div className="absolute bottom-0 left-0 h-px w-full bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent" />
-        <nav
-          className="flex h-14 items-center justify-between"
-          aria-label="Main Navigation"
-        >
-          {/* Clicking the portfolio name always returns the user to the Home page */}
-          <Link
-            to="/"
-            onClick={() => select(navigation[0].name)}
-            className="nav-logo text-xl font-bold text-cyan-300 transition-colors duration-300"
-          >
+        <nav className="flex h-14 items-center justify-between" aria-label="Main Navigation">
+          <Link to="/" onClick={() => select("Home")} className="nav-logo text-xl font-bold text-cyan-300 transition-colors duration-300">
             {profile.hero.name}
           </Link>
 
-          {/* Toggle button for mobile navigation */}
           <button
             type="button"
             className="rounded p-2 text-[var(--foreground)] hover:bg-[var(--surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--secondary)] md:hidden"
@@ -123,27 +105,18 @@ export default function Navbar() {
             aria-controls="primary-navigation"
             onClick={() => setIsMenuOpen((open) => !open)}
           >
-            <span className="sr-only">
-              {isMenuOpen ? "Close" : "Open"} navigation menu
-            </span>
+            <span className="sr-only">{isMenuOpen ? "Close" : "Open"} navigation menu</span>
             <span aria-hidden="true">{isMenuOpen ? "×" : "☰"}</span>
           </button>
 
-          {/* Navigation Links */}
           <ul
             ref={listRef}
             id="primary-navigation"
-            className={`${isMenuOpen ? "flex" : "hidden"
-              } absolute left-0 right-0 top-14 flex-col gap-1 border-b border-[var(--border)] bg-[var(--background)] px-4 py-3 md:static md:flex md:h-full md:flex-row md:items-center md:gap-3 md:border-0 md:bg-transparent md:p-0`}
+            className={`${isMenuOpen ? "flex" : "hidden"} absolute left-0 right-0 top-14 flex-col gap-1 border-b border-[var(--border)] bg-[var(--background)] px-4 py-3 md:static md:flex md:h-full md:flex-row md:items-center md:gap-3 md:border-0 md:bg-transparent md:p-0`}
           >
             {navigation.map((link) => (
               <li key={link.name} className="flex items-center">
-                <NavItem
-                  link={link}
-                  active={isActive(link)}
-                  docked={docked}
-                  onSelect={() => select(link.name)}
-                />
+                <NavItem link={link} active={isActive(link)} docked={docked} onSelect={() => select(link.name)} />
               </li>
             ))}
           </ul>

@@ -747,10 +747,14 @@ function getInitialEnvironmentId(): string {
   if (path.startsWith("/projects")) return "frontier";
 
   switch (window.location.hash.toLowerCase()) {
+    case "#featured-projects":
+      return "frontier";
     case "#about":
       return "wayfinder";
     case "#resume":
       return "archive";
+    case "#skills":
+      return "knowledge";
     case "#contact":
       return "horizon";
     default:
@@ -1074,7 +1078,13 @@ export default function Background() {
         : 0;
       const starVisibility = 1 - warpIntensity * CONFIG.WARP_NORMAL_STAR_DIMMING;
 
-      if (isTransitioning) {
+      if (isTransitioning && transition.fromId === transition.toId) {
+        // Route changes can begin and end in the same nebula (for example,
+        // Featured Projects -> the full project listing). Keep the destination
+        // sky stable and run the warp field once without double-advancing stars.
+        drawNebula(transition.toId, 1, time, warpIntensity);
+        drawStarField(transition.toId, 1, time, dt, starVisibility);
+      } else if (isTransitioning) {
         drawNebula(transition.fromId, 1 - environmentMix, time, warpIntensity, false);
         drawNebula(transition.toId, environmentMix, time, warpIntensity * 0.84, true);
         drawStarField(transition.fromId, 1 - environmentMix, time, dt, starVisibility);
@@ -1117,7 +1127,10 @@ export default function Background() {
       warpStars = generateWarpStars(width, height);
       // Preserve the current scene across viewport resizes. Only route changes
       // outside the full-screen home navigator select an environment here.
-      if (window.location.pathname.toLowerCase().startsWith("/projects")) {
+      if (
+        !sceneTransition.isTransitioning &&
+        window.location.pathname.toLowerCase().startsWith("/projects")
+      ) {
         sceneTransition = staticTransition("frontier");
       }
       getTexture(sceneTransition.toId);
@@ -1139,8 +1152,12 @@ export default function Background() {
     };
 
     const syncRouteEnvironment = () => {
-      // The homepage scene controller owns the active environment. Other
-      // portfolio routes use a stable route-specific environment.
+      // MainLayout drives cross-route transitions through the same warp event
+      // as the homepage scene navigator. Do not let route observation replace
+      // an in-flight warp with an immediate static environment.
+      if (sceneTransition.isTransitioning) return;
+
+      // Direct refreshes on a project route still need the project environment.
       if (window.location.pathname.toLowerCase().startsWith("/projects")) {
         sceneTransition = staticTransition("frontier");
         prepareEnvironment("frontier");

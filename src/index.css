@@ -263,3 +263,37 @@ h1, h2, h3, h4, h5, h6 {
 @media (prefers-reduced-motion: reduce) {
   .warp-scene { will-change: auto; }
 }
+
+
+/* Cross-route arrival: the persistent cosmic background handles the warp;
+   this brings the incoming page foreground into focus at the same time. */
+@keyframes route-warp-arrival {
+  0% {
+    opacity: 0.12;
+    filter: blur(13px);
+    transform: scale(1.035);
+  }
+  42% {
+    opacity: 0.42;
+    filter: blur(8px);
+    transform: scale(1.018);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
+}
+
+.route-warp-arrival {
+  transform-origin: center center;
+  animation: route-warp-arrival 1.48s cubic-bezier(0.18, 0.72, 0.18, 1) both;
+  will-change: opacity, filter, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-warp-arrival {
+    animation: none;
+    will-change: auto;
+  }
+}

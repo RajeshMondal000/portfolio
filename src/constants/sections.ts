@@ -1,7 +1,9 @@
-/** DOM ids of the home page sections that the navbar and links can point to. */
+/** Stable scene/anchor identifiers used by the homepage navigator and navbar. */
 export const SECTION_IDS = {
+  featuredProjects: "featured-projects",
   about: "about",
   resume: "resume",
+  skills: "skills",
   contact: "contact",
 } as const;
 
