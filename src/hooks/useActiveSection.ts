@@ -1,48 +1,43 @@
 import { useEffect, useState } from "react";
 import { SECTION_IDS, type SectionId } from "../constants/sections";
 
-const ids = Object.values(SECTION_IDS);
+function sectionFromHash(hash: string): SectionId | null {
+  switch (hash.replace(/^#/, "").toLowerCase()) {
+    case SECTION_IDS.about:
+      return SECTION_IDS.about;
+    case SECTION_IDS.resume:
+      return SECTION_IDS.resume;
+    case SECTION_IDS.contact:
+      return SECTION_IDS.contact;
+    default:
+      return null;
+  }
+}
 
 /**
- * Returns the home page section currently being read, or null near the top.
+ * Reads the active full-screen scene on Home. The navigator publishes the
+ * current navbar section as a small custom event after each completed warp.
  */
 export function useActiveSection(enabled: boolean): SectionId | null {
-  const [active, setActive] = useState<SectionId | null>(null);
+  const [active, setActive] = useState<SectionId | null>(() =>
+    enabled ? sectionFromHash(window.location.hash) : null,
+  );
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      setActive(null);
+      return;
+    }
 
-    let frame = 0;
+    setActive(sectionFromHash(window.location.hash));
 
-    const update = () => {
-      frame = 0;
-      const line = window.innerHeight * 0.4;
-      const atBottom =
-        window.scrollY > 0 &&
-        window.innerHeight + window.scrollY >=
-          document.documentElement.scrollHeight - 2;
-
-      const passed = ids.filter((id) => {
-        const element = document.getElementById(id);
-        return element && element.getBoundingClientRect().top <= line;
-      });
-
-      setActive(atBottom ? SECTION_IDS.contact : (passed.at(-1) ?? null));
+    const handleSceneActive = (event: Event) => {
+      const detail = (event as CustomEvent<{ sectionId: SectionId | null }>).detail;
+      setActive(detail?.sectionId ?? null);
     };
 
-    const schedule = () => {
-      frame ||= requestAnimationFrame(update);
-    };
-
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-    };
+    window.addEventListener("cosmic-scene-active", handleSceneActive);
+    return () => window.removeEventListener("cosmic-scene-active", handleSceneActive);
   }, [enabled]);
 
   return enabled ? active : null;

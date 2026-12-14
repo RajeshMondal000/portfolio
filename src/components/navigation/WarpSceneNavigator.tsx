@@ -1,0 +1,470 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { useLocation } from "react-router-dom";
+
+import type { SectionId } from "../../constants/sections";
+
+type WarpScene = {
+  id: string;
+  label: string;
+  environmentId: string;
+  anchorHash?: string;
+  sectionId: SectionId | null;
+  content: ReactNode;
+};
+
+interface WarpSceneNavigatorProps {
+  scenes: WarpScene[];
+}
+
+interface TransitionPair {
+  from: number;
+  to: number;
+}
+
+interface TouchStartState {
+  y: number;
+  scrollTop: number;
+  maxScroll: number;
+}
+
+interface WarpProgressDetail {
+  fromId: string;
+  toId: string;
+  progress: number;
+  isTransitioning: boolean;
+}
+
+const WARP_DURATION_MS = 1480;
+const WHEEL_THRESHOLD = 46;
+const TOUCH_THRESHOLD = 68;
+const WHEEL_RESET_MS = 170;
+
+function clamp01(value: number) {
+  return Math.min(1, Math.max(0, value));
+}
+
+function smoothstep(edge0: number, edge1: number, value: number) {
+  const t = clamp01((value - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
+}
+
+function getInitialSceneIndex(scenes: WarpScene[], hash: string) {
+  const anchor = hash.replace(/^#/, "").toLowerCase();
+  if (!anchor) return 0;
+  const match = scenes.findIndex((scene) => scene.anchorHash?.toLowerCase() === anchor);
+  return match >= 0 ? match : 0;
+}
+
+function dispatchWarpProgress(detail: WarpProgressDetail) {
+  window.dispatchEvent(new CustomEvent<WarpProgressDetail>("cosmic-warp-progress", { detail }));
+}
+
+function dispatchActiveScene(scene: WarpScene) {
+  window.dispatchEvent(
+    new CustomEvent("cosmic-scene-active", {
+      detail: {
+        sceneId: scene.id,
+        sectionId: scene.sectionId,
+      },
+    }),
+  );
+}
+
+function getSceneElement(root: HTMLElement, index: number) {
+  return root.querySelector<HTMLElement>(`[data-warp-scene-index="${index}"]`);
+}
+
+function getScrollport(root: HTMLElement, index: number) {
+  return getSceneElement(root, index)?.querySelector<HTMLElement>("[data-warp-scene-scrollport]") ?? null;
+}
+
+function canScrollInside(scrollport: HTMLElement | null, direction: number) {
+  if (!scrollport) return false;
+  const maxScroll = scrollport.scrollHeight - scrollport.clientHeight;
+  if (maxScroll <= 2) return false;
+  return direction > 0 ? scrollport.scrollTop < maxScroll - 2 : scrollport.scrollTop > 2;
+}
+
+function applyForegroundWarp(root: HTMLElement, from: number, to: number, progress: number) {
+  const outgoing = getSceneElement(root, from);
+  const incoming = getSceneElement(root, to);
+  if (!outgoing || !incoming) return;
+
+  // The foreground follows the same journey as the nebula: it pulls away,
+  // briefly dissolves into the warp, then resolves into the destination scene.
+  const outgoingFade = smoothstep(0.06, 0.53, progress);
+  const incomingFade = smoothstep(0.43, 0.91, progress);
+
+  outgoing.style.opacity = String(1 - outgoingFade);
+  outgoing.style.transform = `scale(${1 + progress * 0.13})`;
+  outgoing.style.filter = `blur(${outgoingFade * 13}px)`;
+
+  incoming.style.opacity = String(incomingFade);
+  incoming.style.transform = `scale(${1.105 - incomingFade * 0.105})`;
+  incoming.style.filter = `blur(${(1 - incomingFade) * 13}px)`;
+}
+
+export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) {
+  const location = useLocation();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const initialSceneIndex = getInitialSceneIndex(scenes, location.hash);
+  const activeIndexRef = useRef(initialSceneIndex);
+  const transitioningRef = useRef(false);
+  const transitionFrameRef = useRef<number | null>(null);
+  const initialFrameRef = useRef<number | null>(null);
+  const queuedTargetRef = useRef<number | null>(null);
+  const wheelDeltaRef = useRef(0);
+  const wheelResetRef = useRef<number | null>(null);
+  const wheelReleaseRef = useRef<number | null>(null);
+  const wheelMomentumBlockRef = useRef(false);
+  const touchStartRef = useRef<TouchStartState | null>(null);
+  const [activeIndex, setActiveIndex] = useState(initialSceneIndex);
+  const [transitionPair, setTransitionPair] = useState<TransitionPair | null>(null);
+
+  const navigateToScene = useCallback((targetIndex: number) => {
+    const target = Math.max(0, Math.min(scenes.length - 1, targetIndex));
+    const from = activeIndexRef.current;
+
+    if (transitioningRef.current) {
+      queuedTargetRef.current = target;
+      return;
+    }
+    if (target === from) return;
+
+    const fromScene = scenes[from];
+    const toScene = scenes[target];
+    if (!fromScene || !toScene) return;
+
+    // A reduced-motion preference skips the cinematic animation but still
+    // performs the same one-scene-at-a-time navigation.
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) {
+      activeIndexRef.current = target;
+      setActiveIndex(target);
+      setTransitionPair(null);
+      dispatchWarpProgress({
+        fromId: toScene.environmentId,
+        toId: toScene.environmentId,
+        progress: 1,
+        isTransitioning: false,
+      });
+      dispatchActiveScene(toScene);
+      return;
+    }
+
+    transitioningRef.current = true;
+    // Prewarm both environments before the visible transition begins. The
+    // background caches their nebula textures and star fields on this event.
+    dispatchWarpProgress({
+      fromId: fromScene.environmentId,
+      toId: toScene.environmentId,
+      progress: 0,
+      isTransitioning: true,
+    });
+    dispatchActiveScene(toScene);
+    setTransitionPair({ from, to: target });
+
+    const startAnimation = () => {
+      const root = rootRef.current;
+      if (!root) {
+        transitioningRef.current = false;
+        setTransitionPair(null);
+        return;
+      }
+
+      let startTime = 0;
+      const tick = (now: number) => {
+        if (!startTime) startTime = now;
+        const progress = clamp01((now - startTime) / WARP_DURATION_MS);
+
+        applyForegroundWarp(root, from, target, progress);
+        dispatchWarpProgress({
+          fromId: fromScene.environmentId,
+          toId: toScene.environmentId,
+          progress,
+          isTransitioning: progress < 1,
+        });
+
+        if (progress < 1) {
+          transitionFrameRef.current = window.requestAnimationFrame(tick);
+          return;
+        }
+
+        const outgoing = getSceneElement(root, from);
+        if (outgoing?.contains(document.activeElement)) {
+          getScrollport(root, target)?.focus({ preventScroll: true });
+        }
+
+        activeIndexRef.current = target;
+        setActiveIndex(target);
+        setTransitionPair(null);
+        transitioningRef.current = false;
+        dispatchActiveScene(toScene);
+
+        // Trackpad/mouse-wheel inertia can continue after the destination lands.
+        // Require a short quiet interval before accepting the next wheel gesture.
+        wheelMomentumBlockRef.current = true;
+        if (wheelReleaseRef.current !== null) window.clearTimeout(wheelReleaseRef.current);
+        wheelReleaseRef.current = window.setTimeout(() => {
+          wheelMomentumBlockRef.current = false;
+          wheelDeltaRef.current = 0;
+        }, 260);
+
+        const queued = queuedTargetRef.current;
+        queuedTargetRef.current = null;
+        if (queued !== null && queued !== target) {
+          transitionFrameRef.current = window.requestAnimationFrame(() => navigateToScene(queued));
+        }
+      };
+
+      transitionFrameRef.current = window.requestAnimationFrame(tick);
+    };
+
+    // Let React reveal the incoming scene before the first animation frame.
+    transitionFrameRef.current = window.requestAnimationFrame(startAnimation);
+  }, [scenes]);
+
+  // The page is a viewport, not a long document. Only the active scene may
+  // scroll internally when its own content is taller than the available area.
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const previous = {
+      htmlOverflow: html.style.overflow,
+      bodyOverflow: body.style.overflow,
+      bodyOverscroll: body.style.overscrollBehavior,
+    };
+
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    body.style.overscrollBehavior = "none";
+    window.scrollTo({ top: 0, behavior: "instant" });
+
+    return () => {
+      html.style.overflow = previous.htmlOverflow;
+      body.style.overflow = previous.bodyOverflow;
+      body.style.overscrollBehavior = previous.bodyOverscroll;
+      if (transitionFrameRef.current !== null) {
+        window.cancelAnimationFrame(transitionFrameRef.current);
+      }
+      if (initialFrameRef.current !== null) {
+        window.cancelAnimationFrame(initialFrameRef.current);
+      }
+      if (wheelResetRef.current !== null) window.clearTimeout(wheelResetRef.current);
+      if (wheelReleaseRef.current !== null) window.clearTimeout(wheelReleaseRef.current);
+    };
+  }, []);
+
+  // Publish the initial scene after Background has subscribed to the event.
+  useEffect(() => {
+    initialFrameRef.current = window.requestAnimationFrame(() => {
+      const scene = scenes[activeIndexRef.current];
+      if (!scene) return;
+      dispatchWarpProgress({
+        fromId: scene.environmentId,
+        toId: scene.environmentId,
+        progress: 1,
+        isTransitioning: false,
+      });
+      dispatchActiveScene(scene);
+    });
+  }, [scenes]);
+
+  // Navbar hash links (About, Resume, Contact) navigate to their corresponding
+  // scene without invoking the browser's native scroll-to-anchor behaviour.
+  useEffect(() => {
+    if (location.pathname !== "/") return;
+    const target = getInitialSceneIndex(scenes, location.hash);
+    if (target !== activeIndexRef.current) {
+      navigateToScene(target);
+    }
+  }, [location.pathname, location.hash, navigateToScene, scenes]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const onWheel = (event: WheelEvent) => {
+      if (!root.contains(event.target as Node)) return;
+      if (event.ctrlKey || Math.abs(event.deltaY) < 0.5) return;
+
+      if (transitioningRef.current) {
+        event.preventDefault();
+        return;
+      }
+
+      if (wheelMomentumBlockRef.current) {
+        event.preventDefault();
+        if (wheelReleaseRef.current !== null) window.clearTimeout(wheelReleaseRef.current);
+        wheelReleaseRef.current = window.setTimeout(() => {
+          wheelMomentumBlockRef.current = false;
+          wheelDeltaRef.current = 0;
+        }, 260);
+        return;
+      }
+
+      const direction = event.deltaY > 0 ? 1 : -1;
+      const scrollport = getScrollport(root, activeIndexRef.current);
+
+      // Long scenes (notably About and Resume) keep their own isolated content
+      // scroll. Once that scene reaches its edge, the same gesture warps away.
+      if (canScrollInside(scrollport, direction)) {
+        wheelDeltaRef.current = 0;
+        return;
+      }
+
+      event.preventDefault();
+      const normalizedDelta = event.deltaMode === WheelEvent.DOM_DELTA_LINE
+        ? event.deltaY * 16
+        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+          ? event.deltaY * window.innerHeight
+          : event.deltaY;
+      wheelDeltaRef.current += normalizedDelta;
+
+      if (wheelResetRef.current !== null) window.clearTimeout(wheelResetRef.current);
+      wheelResetRef.current = window.setTimeout(() => {
+        wheelDeltaRef.current = 0;
+      }, WHEEL_RESET_MS);
+
+      if (Math.abs(wheelDeltaRef.current) >= WHEEL_THRESHOLD) {
+        const nextDirection = wheelDeltaRef.current > 0 ? 1 : -1;
+        wheelDeltaRef.current = 0;
+        navigateToScene(activeIndexRef.current + nextDirection);
+      }
+    };
+
+    const onTouchStart = (event: TouchEvent) => {
+      if (!root.contains(event.target as Node) || event.touches.length !== 1) {
+        touchStartRef.current = null;
+        return;
+      }
+      const scrollport = getScrollport(root, activeIndexRef.current);
+      touchStartRef.current = {
+        y: event.touches[0].clientY,
+        scrollTop: scrollport?.scrollTop ?? 0,
+        maxScroll: scrollport ? Math.max(0, scrollport.scrollHeight - scrollport.clientHeight) : 0,
+      };
+    };
+
+    const onTouchEnd = (event: TouchEvent) => {
+      const start = touchStartRef.current;
+      touchStartRef.current = null;
+      if (!start || !root.contains(event.target as Node) || transitioningRef.current) return;
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+
+      const fingerDelta = start.y - touch.clientY;
+      if (Math.abs(fingerDelta) < TOUCH_THRESHOLD) return;
+      const direction = fingerDelta > 0 ? 1 : -1;
+
+      // If the gesture began before the active scene reached its own edge,
+      // allow the browser to scroll that scene rather than changing scenes.
+      const canScrollAtGestureStart = start.maxScroll > 2 && (
+        direction > 0 ? start.scrollTop < start.maxScroll - 2 : start.scrollTop > 2
+      );
+      if (canScrollAtGestureStart) return;
+
+      navigateToScene(activeIndexRef.current + direction);
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!root.contains(event.target as Node)) return;
+      if (transitioningRef.current) {
+        event.preventDefault();
+        return;
+      }
+      const target = event.target as HTMLElement;
+      if (target.isContentEditable || target.closest("input, textarea, select, button, a, [role='button']")) return;
+
+      let direction = 0;
+      if (event.key === "ArrowDown" || event.key === "PageDown") direction = 1;
+      if (event.key === "ArrowUp" || event.key === "PageUp") direction = -1;
+      if (event.key === "Home") direction = -99;
+      if (event.key === "End") direction = 99;
+      if (event.key === " ") direction = event.shiftKey ? -1 : 1;
+      if (!direction) return;
+
+      event.preventDefault();
+      const scrollport = getScrollport(root, activeIndexRef.current);
+      const pageDirection = direction === 99 || direction === -99 ? direction : direction;
+      if (pageDirection === 99) {
+        navigateToScene(scenes.length - 1);
+        return;
+      }
+      if (pageDirection === -99) {
+        navigateToScene(0);
+        return;
+      }
+
+      if (canScrollInside(scrollport, pageDirection)) {
+        scrollport?.scrollBy({
+          top: pageDirection * Math.max(160, window.innerHeight * 0.72),
+          behavior: "smooth",
+        });
+        return;
+      }
+      navigateToScene(activeIndexRef.current + pageDirection);
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: false });
+    root.addEventListener("touchstart", onTouchStart, { passive: true });
+    root.addEventListener("touchend", onTouchEnd, { passive: true });
+    root.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      root.removeEventListener("touchstart", onTouchStart);
+      root.removeEventListener("touchend", onTouchEnd);
+      root.removeEventListener("keydown", onKeyDown);
+    };
+  }, [navigateToScene, scenes]);
+
+  return (
+    <div
+      ref={rootRef}
+      className="warp-scene-navigator"
+      aria-label="Portfolio sections"
+      tabIndex={0}
+    >
+      {scenes.map((scene, index) => {
+        const isCurrent = index === activeIndex;
+        const isInTransition = transitionPair !== null && (
+          index === transitionPair.from || index === transitionPair.to
+        );
+        const isVisible = isCurrent || isInTransition;
+        const isIncoming = transitionPair?.to === index;
+
+        return (
+          <div
+            key={scene.id}
+            data-warp-scene-index={index}
+            className="warp-scene"
+            aria-label={scene.label}
+            aria-hidden={!isCurrent}
+            style={{
+              display: isVisible ? "grid" : "none",
+              opacity: transitionPair ? (isIncoming ? 0 : 1) : 1,
+              transform: transitionPair && isIncoming ? "scale(1.105)" : "scale(1)",
+              filter: transitionPair && isIncoming ? "blur(13px)" : "blur(0px)",
+              pointerEvents: transitionPair ? "none" : isCurrent ? "auto" : "none",
+              zIndex: isIncoming ? 2 : 1,
+            }}
+          >
+            <div
+              data-warp-scene-scrollport
+              className="warp-scene-scrollport"
+              role="region"
+              aria-label={scene.label}
+              tabIndex={-1}
+            >
+              <div className="warp-scene-content">{scene.content}</div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export type { WarpScene };

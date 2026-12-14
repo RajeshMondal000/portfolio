@@ -1,24 +1,27 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 
 import Background from "../components/background/Background";
 import Navbar from "../components/common/Navbar";
 import Footer from "../components/footer/Footer";
 
 /**
- * MainLayout wraps every page.
- *
- * Navbar
- * ↓
- * Page Content (Outlet)
- * ↓
- * Footer
+ * The home route is a fixed viewport controlled by WarpSceneNavigator.
+ * Other routes (project listings/details) retain their regular document flow.
  */
-
 export default function MainLayout() {
+  const { pathname } = useLocation();
+  const isHomePage = pathname === "/";
+
   return (
-    <div className="relative min-h-screen overflow-x-hidden text-[var(--foreground)]">
+    <div
+      className={`relative text-[var(--foreground)] ${
+        isHomePage
+          ? "h-[100dvh] overflow-hidden"
+          : "min-h-screen overflow-x-hidden"
+      }`}
+    >
       <Background />
-      <div className="relative z-10">
+      <div className="relative z-10 h-full">
         <a
           href="#main-content"
           onClick={(event) => {
@@ -30,23 +33,22 @@ export default function MainLayout() {
           Skip to main content
         </a>
 
-        {/* Sticky Navbar */}
         <Navbar />
 
-        {/* Main Content */}
-        <div className="relative z-10">
-          <main
-            id="main-content"
-            className="min-h-screen pt-16"
-            tabIndex={-1}
-          >
-            <Outlet />
-          </main>
+        <main
+          id="main-content"
+          className={
+            isHomePage
+              ? "relative h-full min-h-0 overflow-hidden pt-16"
+              : "min-h-screen pt-16"
+          }
+          tabIndex={-1}
+        >
+          <Outlet />
+        </main>
 
-          <Footer />
-        </div>
+        {!isHomePage && <Footer />}
       </div>
     </div>
-
-      );
+  );
 }

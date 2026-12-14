@@ -1,3 +1,10 @@
+import { useMemo } from "react";
+
+import Footer from "../components/footer/Footer";
+import WarpSceneNavigator, {
+  type WarpScene,
+} from "../components/navigation/WarpSceneNavigator";
+import { SECTION_IDS } from "../constants/sections";
 import AboutSection from "../sections/about/AboutSection";
 import AboutPreview from "../sections/about-preview/AboutPreview";
 import ContactSection from "../sections/contact/ContactSection";
@@ -6,17 +13,73 @@ import Hero from "../sections/hero/Hero";
 import ResumeSection from "../sections/resume/ResumeSection";
 import Skills from "../sections/skills/Skills";
 
-/** The home page is just the ordered list of its sections. */
+/**
+ * The homepage is a set of isolated destinations, not one continuous document.
+ * The wheel, trackpad, touch and keyboard inputs are handled by the navigator.
+ */
 export default function Home() {
-  return (
-    <>
-      <Hero />
-      <AboutPreview />
-      <FeaturedProjects />
-      <AboutSection />
-      <ResumeSection />
-      <Skills />
-      <ContactSection />
-    </>
+  const scenes = useMemo<WarpScene[]>(
+    () => [
+      {
+        id: "hero",
+        label: "Home",
+        environmentId: "origin",
+        sectionId: null,
+        content: <Hero />,
+      },
+      {
+        id: "about-preview",
+        label: "About preview",
+        environmentId: "discovery",
+        sectionId: null,
+        content: <AboutPreview />,
+      },
+      {
+        id: "featured-projects",
+        label: "Featured projects",
+        environmentId: "frontier",
+        sectionId: null,
+        content: <FeaturedProjects />,
+      },
+      {
+        id: "about",
+        label: "About me",
+        environmentId: "wayfinder",
+        anchorHash: SECTION_IDS.about,
+        sectionId: SECTION_IDS.about,
+        content: <AboutSection />,
+      },
+      {
+        id: "resume",
+        label: "Resume",
+        environmentId: "archive",
+        anchorHash: SECTION_IDS.resume,
+        sectionId: SECTION_IDS.resume,
+        content: <ResumeSection />,
+      },
+      {
+        id: "skills",
+        label: "Skills and technologies",
+        environmentId: "knowledge",
+        sectionId: null,
+        content: <Skills />,
+      },
+      {
+        id: "contact",
+        label: "Contact",
+        environmentId: "horizon",
+        anchorHash: SECTION_IDS.contact,
+        sectionId: SECTION_IDS.contact,
+        content: (
+          <>
+            <ContactSection />
+            <Footer />
+          </>
+        ),
+      },
+    ],
+    [],
   );
+
+  return <WarpSceneNavigator scenes={scenes} />;
 }

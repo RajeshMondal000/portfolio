@@ -98,11 +98,6 @@ const CONFIG = {
   MOUSE_LINE_MAX_ALPHA: 0.42,
   MOUSE_LINE_WIDTH: 0.75,
 
-  // Scroll-distance window used to scrub a warp between adjacent sections.
-  // The values are viewport fractions; section height caps each window.
-  WARP_SCROLL_LEAD_VIEWPORTS: 0.76,
-  WARP_SCROLL_TAIL_VIEWPORTS: 0.12,
-  WARP_PREWARM_VIEWPORTS: 1.15,
   WARP_STAR_COUNT_DESKTOP: 210,
   WARP_STAR_COUNT_MOBILE: 104,
   WARP_MAX_STREAK_LENGTH: 116,
@@ -715,7 +710,7 @@ function generateWarpStars(width: number, height: number): WarpStar[] {
   }));
 }
 
-interface ScrollDrivenTransition {
+interface SceneDrivenTransition {
   fromId: string;
   toId: string;
   progress: number;
@@ -723,28 +718,14 @@ interface ScrollDrivenTransition {
   preloadId: string | null;
 }
 
-interface EnvironmentStop {
-  profileId: string;
-  top: number;
+interface CosmicWarpProgressDetail {
+  fromId: string;
+  toId: string;
+  progress: number;
+  isTransitioning: boolean;
 }
 
-function getEnvironmentIdForSection(section: HTMLElement, index: number): string {
-  // Home is intentionally mapped by its actual rendered order:
-  // Hero -> About Preview -> Featured Projects -> About -> Resume -> Skills -> Contact.
-  if (index === 0) return "origin";
-  if (index === 1) return "discovery";
-
-  const label = (section.getAttribute("aria-label") ?? "").trim().toLowerCase();
-  if (label.includes("featured project")) return "frontier";
-  if (label.includes("about")) return "wayfinder";
-  if (label.includes("resume")) return "archive";
-  if (label.includes("technolog") || label.includes("skill")) return "knowledge";
-  if (label.includes("contact")) return "horizon";
-
-  return "origin";
-}
-
-function staticTransition(profileId: string, preloadId: string | null = null): ScrollDrivenTransition {
+function staticTransition(profileId: string, preloadId: string | null = null): SceneDrivenTransition {
   return {
     fromId: profileId,
     toId: profileId,
@@ -755,87 +736,26 @@ function staticTransition(profileId: string, preloadId: string | null = null): S
 }
 
 /**
- * Returns a transition state derived solely from the current document scroll.
- * The same scroll position always produces the same environment and progress,
- * so reversing direction naturally rewinds the warp rather than starting a
- * second timed animation.
+ * The homepage is now a sequence of isolated full-screen scenes. Its
+ * navigator emits `cosmic-warp-progress` events; the background no longer
+ * derives a transition from document scroll position.
+ *
+ * Non-home routes retain their route-specific destination environment.
  */
-function getScrollDrivenTransition(prefersReducedMotion: boolean): ScrollDrivenTransition {
+function getInitialEnvironmentId(): string {
   const path = window.location.pathname.toLowerCase();
-  if (path.startsWith("/projects")) return staticTransition("frontier");
+  if (path.startsWith("/projects")) return "frontier";
 
-  const main = document.getElementById("main-content");
-  if (!main) return staticTransition("origin");
-
-  const sections = Array.from(main.children).filter(
-    (element): element is HTMLElement =>
-      element instanceof HTMLElement && element.tagName === "SECTION",
-  );
-  if (sections.length === 0) return staticTransition("origin");
-
-  const scrollY = window.scrollY;
-  const viewportHeight = Math.max(1, window.innerHeight);
-  const stops: EnvironmentStop[] = sections.map((section, index) => ({
-    profileId: getEnvironmentIdForSection(section, index),
-    top: section.getBoundingClientRect().top + scrollY,
-  }));
-
-  // Reduced-motion users get a clean environment switch at the midpoint,
-  // without zoom, streaks, pulses, or a crossfade animation.
-  if (prefersReducedMotion) {
-    const activationLine = scrollY + viewportHeight * 0.42;
-    let active = stops[0].profileId;
-    for (let index = 1; index < stops.length; index++) {
-      if (stops[index].top <= activationLine) active = stops[index].profileId;
-      else break;
-    }
-    return staticTransition(active);
+  switch (window.location.hash.toLowerCase()) {
+    case "#about":
+      return "wayfinder";
+    case "#resume":
+      return "archive";
+    case "#contact":
+      return "horizon";
+    default:
+      return "origin";
   }
-
-  let currentProfileId = stops[0].profileId;
-
-  for (let index = 1; index < stops.length; index++) {
-    const current = stops[index];
-    const previous = stops[index - 1];
-    const next = stops[index + 1];
-
-    const previousGap = Math.max(1, current.top - previous.top);
-    const nextGap = Math.max(1, next ? next.top - current.top : viewportHeight * 2);
-
-    // Start while the destination section is entering the viewport and finish
-    // shortly after its top approaches the upper part of the screen. Each side
-    // is capped by its neighboring section gap so adjacent transitions cannot
-    // overlap, even when a section is unusually short.
-    const lead = Math.min(
-      viewportHeight * CONFIG.WARP_SCROLL_LEAD_VIEWPORTS,
-      previousGap * 0.62,
-    );
-    const tail = Math.min(
-      viewportHeight * CONFIG.WARP_SCROLL_TAIL_VIEWPORTS,
-      nextGap * 0.18,
-    );
-    const start = Math.max(0, current.top - lead);
-    const end = Math.max(start + 1, current.top - tail);
-
-    if (scrollY < start) {
-      const shouldPrewarm = scrollY >= start - viewportHeight * CONFIG.WARP_PREWARM_VIEWPORTS;
-      return staticTransition(currentProfileId, shouldPrewarm ? current.profileId : null);
-    }
-
-    if (scrollY <= end) {
-      return {
-        fromId: currentProfileId,
-        toId: current.profileId,
-        progress: clamp01((scrollY - start) / (end - start)),
-        isTransitioning: true,
-        preloadId: current.profileId,
-      };
-    }
-
-    currentProfileId = current.profileId;
-  }
-
-  return staticTransition(stops[stops.length - 1].profileId);
 }
 
 export default function Background() {
@@ -859,7 +779,7 @@ export default function Background() {
     let dpr = 1;
     let frame = 0;
     let lastTime = performance.now();
-    let scrollTransition: ScrollDrivenTransition = staticTransition("origin");
+    let sceneTransition: SceneDrivenTransition = staticTransition(getInitialEnvironmentId());
     let warpStars: WarpStar[] = [];
 
     const line = (a: Point, b: Point, alpha: number, color = "#bae6fd") => {
@@ -1135,11 +1055,11 @@ export default function Background() {
       ctx.fillStyle = "#050311";
       ctx.fillRect(0, 0, width, height);
 
-      const transition = scrollTransition;
+      const transition = sceneTransition;
       const isTransitioning = transition.isTransitioning && !prefersReducedMotion;
 
-      // Progress is scrubbed directly by scroll position. It can move forward
-      // or backward without timers, section-change races, or direction locks.
+      // Progress is supplied by the full-screen scene navigator. A single
+      // navigation gesture advances the scene transition from 0 to 1.
       const environmentMix = isTransitioning
         ? smoothstep(0.34, 0.96, transition.progress)
         : 1;
@@ -1195,43 +1115,66 @@ export default function Background() {
       nebulaCache.clear();
       starFields.clear();
       warpStars = generateWarpStars(width, height);
-      scrollTransition = getScrollDrivenTransition(prefersReducedMotion);
-      getTexture(scrollTransition.toId);
-      getStarField(scrollTransition.toId);
-      if (scrollTransition.isTransitioning) {
-        getTexture(scrollTransition.fromId);
-        getStarField(scrollTransition.fromId);
+      // Preserve the current scene across viewport resizes. Only route changes
+      // outside the full-screen home navigator select an environment here.
+      if (window.location.pathname.toLowerCase().startsWith("/projects")) {
+        sceneTransition = staticTransition("frontier");
       }
-      if (scrollTransition.preloadId) getTexture(scrollTransition.preloadId);
+      getTexture(sceneTransition.toId);
+      getStarField(sceneTransition.toId);
+      if (sceneTransition.isTransitioning) {
+        getTexture(sceneTransition.fromId);
+        getStarField(sceneTransition.fromId);
+      }
 
       cancelAnimationFrame(frame);
       lastTime = performance.now();
       draw(lastTime);
     };
 
-    const updateScrollTransition = () => {
-      const next = getScrollDrivenTransition(prefersReducedMotion);
-      scrollTransition = next;
-
-      // Keep the two visible textures ready. A small look-ahead prewarms the
-      // next destination before the user reaches its transition window.
-      getTexture(next.toId);
-      getStarField(next.toId);
-      if (next.isTransitioning) {
-        getTexture(next.fromId);
-        getStarField(next.fromId);
-      }
-      if (next.preloadId) {
-        getTexture(next.preloadId);
-        getStarField(next.preloadId);
-      }
-
-      // The RAF loop reads the same state continuously. With reduced motion,
-      // no RAF loop runs, so redraw once for each scroll/layout update.
-      if (prefersReducedMotion) draw(performance.now());
+    const prepareEnvironment = (profileId: string) => {
+      if (!PROFILE_BY_ID.has(profileId)) return;
+      getTexture(profileId);
+      getStarField(profileId);
     };
 
-    const scheduleEnvironmentUpdate = () => updateScrollTransition();
+    const syncRouteEnvironment = () => {
+      // The homepage scene controller owns the active environment. Other
+      // portfolio routes use a stable route-specific environment.
+      if (window.location.pathname.toLowerCase().startsWith("/projects")) {
+        sceneTransition = staticTransition("frontier");
+        prepareEnvironment("frontier");
+        if (prefersReducedMotion) draw(performance.now());
+      }
+    };
+
+    const handleWarpProgress = (event: Event) => {
+      const detail = (event as CustomEvent<CosmicWarpProgressDetail>).detail;
+      if (!detail) return;
+
+      const fromId = PROFILE_BY_ID.has(detail.fromId) ? detail.fromId : "origin";
+      const toId = PROFILE_BY_ID.has(detail.toId) ? detail.toId : "origin";
+
+      // Generate/cache both destinations when the navigator first announces
+      // the transition. The existing canvas animation loop then renders the
+      // exact same warp visuals, but its progress comes from the scene journey.
+      prepareEnvironment(fromId);
+      prepareEnvironment(toId);
+
+      if (detail.isTransitioning && !prefersReducedMotion) {
+        sceneTransition = {
+          fromId,
+          toId,
+          progress: clamp01(detail.progress),
+          isTransitioning: true,
+          preloadId: toId,
+        };
+      } else {
+        sceneTransition = staticTransition(toId);
+      }
+
+      if (prefersReducedMotion) draw(performance.now());
+    };
 
     const move = (event: PointerEvent) => {
       if (prefersReducedMotion || event.pointerType === "touch") return;
@@ -1242,15 +1185,13 @@ export default function Background() {
       mouse.x = mouse.y = -999;
     };
 
-    // The home page uses semantic section labels. This keeps the background
-    // independent from the section components and avoids changing their markup.
-    scrollTransition = getScrollDrivenTransition(prefersReducedMotion);
-    resize();
-    updateScrollTransition();
+    // Scene navigation, not window scrolling, drives homepage transitions.
+    window.addEventListener("cosmic-warp-progress", handleWarpProgress as EventListener);
     window.addEventListener("resize", resize);
-    window.addEventListener("scroll", scheduleEnvironmentUpdate, { passive: true });
-    window.addEventListener("hashchange", scheduleEnvironmentUpdate);
-    window.addEventListener("popstate", scheduleEnvironmentUpdate);
+    window.addEventListener("popstate", syncRouteEnvironment);
+    window.addEventListener("hashchange", syncRouteEnvironment);
+    resize();
+    syncRouteEnvironment();
     window.addEventListener("pointermove", move);
     document.documentElement.addEventListener("pointerleave", leave);
 
@@ -1258,17 +1199,16 @@ export default function Background() {
     // navigation. Observe the main content so route changes are picked up too.
     const mainContent = document.getElementById("main-content");
     const contentObserver = mainContent
-      ? new MutationObserver(scheduleEnvironmentUpdate)
+      ? new MutationObserver(syncRouteEnvironment)
       : null;
     contentObserver?.observe(mainContent!, { childList: true, subtree: true });
     const layoutObserver = mainContent && typeof ResizeObserver !== "undefined"
-      ? new ResizeObserver(scheduleEnvironmentUpdate)
+      ? new ResizeObserver(syncRouteEnvironment)
       : null;
     if (mainContent) layoutObserver?.observe(mainContent);
 
-    // Pre-warm the most likely next destination after the first paint. This
-    // keeps the first Home -> About transition from compiling its shader while
-    // the user is already scrolling.
+    // Pre-warm the first destination after the initial paint so the first
+    // Home -> About scene transition is less likely to compile during the warp.
     const warmAboutTimer = window.setTimeout(() => {
       if (width > 0 && !nebulaCache.has("discovery")) getTexture("discovery");
     }, 1200);
@@ -1276,10 +1216,10 @@ export default function Background() {
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(warmAboutTimer);
+      window.removeEventListener("cosmic-warp-progress", handleWarpProgress as EventListener);
       window.removeEventListener("resize", resize);
-      window.removeEventListener("scroll", scheduleEnvironmentUpdate);
-      window.removeEventListener("hashchange", scheduleEnvironmentUpdate);
-      window.removeEventListener("popstate", scheduleEnvironmentUpdate);
+      window.removeEventListener("hashchange", syncRouteEnvironment);
+      window.removeEventListener("popstate", syncRouteEnvironment);
       window.removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("pointerleave", leave);
       contentObserver?.disconnect();

@@ -2,10 +2,10 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 
 /**
- * Controls the scroll position across navigation:
- * - Back / Forward returns to where the visitor was.
- * - A #section link scrolls to that section.
- * - Any other navigation starts at the top.
+ * Controls scroll restoration on regular routes.
+ *
+ * The homepage is deliberately excluded: its hash links select full-screen
+ * scenes through WarpSceneNavigator and must never call scrollIntoView().
  */
 export default function ScrollManager() {
   const { key, pathname, hash } = useLocation();
@@ -28,6 +28,10 @@ export default function ScrollManager() {
   useLayoutEffect(() => {
     const samePage = previousPath.current === pathname;
     previousPath.current = pathname;
+
+    // Home is not a scrolling document. The scene navigator reacts to `hash`
+    // changes and performs a warp to the requested destination instead.
+    if (pathname === "/") return;
 
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
