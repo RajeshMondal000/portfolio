@@ -63,38 +63,77 @@ float ridge(vec2 p) {
   return v;
 }
 
+// soft elliptical patch, rotated and wobbled by noise so edges look like gas
+float patch(vec2 uv, vec2 c, vec2 r, float ang, vec2 w) {
+  vec2 d = uv - c;
+  d.x *= size.x / size.y;
+  d += (w - 0.5) * 0.14;
+  float ca = cos(ang), sa = sin(ang);
+  vec2 q = vec2(dot(d, vec2(ca, sa)), dot(d, vec2(-sa, ca))) / r;
+  return exp(-dot(q, q));
+}
+
 void main() {
   vec2 uv = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / size;
   vec2 p = uv * vec2(size.x / size.y, 1.0) * 3.5;
   vec2 w = vec2(fbm(p + 1.7), fbm(p + 8.3));
   float gas = fbm(p + w * 1.6);
+  float tex = fbm(p * 2.0 + w * 1.5 + 11.0);
   float fil = ridge(p * 1.4 + w * 2.2);
 
-  vec2 d = uv - vec2(0.64, 0.45);
-  float across = dot(d, vec2(0.55, 0.83)) + (w.x - 0.5) * 0.16;
-  float along = dot(d, vec2(0.83, -0.55));
-  float band = exp(-pow(across / 0.19, 2.0) - pow(along / 0.65, 2.0));
+  // mostly dark sky with only a faint distant colour haze
+  vec3 col = vec3(0.014, 0.010, 0.060);
+  col += vec3(0.05, 0.03, 0.14) * smoothstep(0.35, 0.8, fbm(p * 0.6 + 5.0)) * 0.6;
+  col += vec3(0.02, 0.07, 0.16) * smoothstep(0.4, 0.8, fbm(p * 0.8 + 30.0)) * 0.5;
 
-  float cloud = smoothstep(0.42, 0.82, gas);
-  vec3 col = vec3(0.012, 0.008, 0.045);
-  col += vec3(0.20, 0.07, 0.45) * cloud * (0.35 + band);
-  col += vec3(0.05, 0.28, 0.45) * smoothstep(0.5, 0.8, fbm(p * 1.3 + 20.0)) * cloud * 0.8;
-  col += vec3(0.75, 0.18, 0.70) * band * smoothstep(0.45, 0.75, fbm(p * 2.0 + w + 9.0));
-  col += vec3(0.55, 0.40, 0.95) * pow(fil, 2.0) * (band * 1.3 + cloud * 0.25);
-  col += vec3(0.95, 0.80, 1.0) * exp(-pow(across / 0.05, 2.0) - pow(along / 0.2, 2.0)) * gas * fil;
+  // 1. main galaxy-like nebula, centre right, tilted up to the right
+  float m1 = patch(uv, vec2(0.64, 0.50), vec2(0.50, 0.19), -0.5, w);
+  float core = patch(uv, vec2(0.62, 0.52), vec2(0.15, 0.09), -0.5, w);
+  float blue = patch(uv, vec2(0.76, 0.38), vec2(0.26, 0.13), -0.5, w);
+  col += vec3(0.60, 0.22, 0.72) * m1 * (0.25 + 0.9 * tex);
+  col += vec3(0.12, 0.45, 0.85) * blue * (0.3 + tex);
+  col += vec3(0.60, 0.40, 0.95) * pow(fil, 2.0) * m1 * 0.5;
+  col += vec3(1.0, 0.80, 1.0) * core * (0.4 + tex);
+  float dust = smoothstep(0.5, 0.68, fbm(p * 3.0 + w * 2.5 + 4.0));
+  col *= 1.0 - dust * m1 * 0.75;
 
-  // dark dust lanes cut across the bright band
-  float dust = smoothstep(0.48, 0.68, fbm(p * 2.6 + w * 2.5 + 4.0));
-  col *= 1.0 - dust * band * 0.8;
+  // 2. magenta wisp, left
+  float m2 = patch(uv, vec2(0.12, 0.55), vec2(0.20, 0.12), 0.6, w);
+  col += vec3(0.75, 0.20, 0.55) * m2 * pow(fil, 1.5) * 1.3;
+  col += vec3(0.30, 0.12, 0.60) * m2 * tex * 0.7;
 
-  // pin-sharp distant stars, denser along the band
+  // 3. faint blue cloud, upper left-centre
+  float m3 = patch(uv, vec2(0.27, 0.30), vec2(0.12, 0.20), 1.4, w);
+  col += vec3(0.08, 0.20, 0.50) * m3 * gas * 1.1;
+
+  // 4. teal-green streak, top right
+  float m4 = patch(uv, vec2(0.86, 0.10), vec2(0.24, 0.06), -0.6, w);
+  col += vec3(0.05, 0.60, 0.50) * m4 * smoothstep(0.35, 0.7, gas) * 0.8;
+
+  // 5. pink-blue streak, bottom right
+  float m5 = patch(uv, vec2(0.80, 0.86), vec2(0.28, 0.07), -0.5, w);
+  col += mix(vec3(0.70, 0.15, 0.60), vec3(0.20, 0.35, 0.90), tex) * m5 * pow(fil, 1.5) * 1.1;
+
+  // 6. blue cloud, far right
+  float m6 = patch(uv, vec2(0.93, 0.62), vec2(0.10, 0.15), -0.3, w);
+  col += vec3(0.15, 0.45, 0.95) * m6 * tex * 0.8;
+
+  // crisp fine detail: sharp filaments and grain, only inside the nebula patches
+  float nm = clamp(m1 + m2 + m3 + m4 + m5 + m6, 0.0, 1.0);
+  float detail = fbm(p * 6.0 + w * 3.0 + 40.0);
+  float grain = ridge(p * 5.0 + w * 3.0 + 60.0);
+  col *= mix(1.0, 0.5 + 1.2 * detail, nm * 0.85);
+  col += vec3(0.75, 0.55, 1.0) * pow(grain, 3.0) * nm * 0.35;
+  col = pow(max(col, 0.0), vec3(1.1));
+
+  // pin-sharp distant stars, a bit denser inside the main nebula
   vec2 cell = floor(gl_FragCoord.xy / (3.0 * dpr));
   vec2 off = fract(gl_FragCoord.xy / (3.0 * dpr)) - 0.5;
-  float star = step(0.993 - band * 0.02, hash(cell));
+  float star = step(0.993 - m1 * 0.02, hash(cell));
   col += star * smoothstep(0.5, 0.1, length(off)) * (0.25 + 0.75 * hash(cell + 7.0));
 
-  // keep the text side calmer
-  col *= mix(0.6, 1.0, smoothstep(0.1, 0.6, uv.x));
+  // keep the text side calm
+  col *= mix(0.8, 1.0, smoothstep(0.1, 0.5, uv.x));
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -175,10 +214,13 @@ export default function Background() {
       shift.y += (ty - shift.y) * 0.05;
 
       ctx.globalAlpha = 1;
+      // snap to device pixels so the nebula is never resampled (keeps it sharp)
+      const k = Math.min(window.devicePixelRatio || 1, 2);
+      const snap = (v: number) => Math.round(v * k) / k;
       ctx.drawImage(
         nebula,
-        -PAD + shift.x * 0.5 + Math.sin(t * 0.07) * 10,
-        -PAD + shift.y * 0.5 + Math.cos(t * 0.05) * 8,
+        snap(-PAD + shift.x * 0.5 + Math.sin(t * 0.07) * 10),
+        snap(-PAD + shift.y * 0.5 + Math.cos(t * 0.05) * 8),
         width + PAD * 2,
         height + PAD * 2,
       );
