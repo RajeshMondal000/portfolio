@@ -37,7 +37,7 @@ function cardPose(offset: number) {
 }
 
 /** The text of one project (topline + body + buttons). Rendered once normally, twice during a scan. */
-function PanelContent({ project, index }: { project: Project; index: number }) {
+function PanelContent({ project }: { project: Project }) {
   const highlights = project.highlights?.slice(0, 4) ?? [];
   const technologies = project.technologies?.slice(0, 5) ?? [];
   const remainingTechnologyCount = Math.max(0, project.technologies.length - technologies.length);
@@ -48,9 +48,9 @@ function PanelContent({ project, index }: { project: Project; index: number }) {
         <span className="project-panel-kicker">
           <Sparkles size={12} /> MISSION // PROJECT PROFILE
         </span>
-        <span className="project-panel-status project-panel-status--ready">
-          <i /> {project.status.toUpperCase()}
-        </span>
+        <Link className="project-panel-details" to="/projects">
+          All projects <ArrowUpRight size={16} />
+        </Link>
       </div>
 
       <div className="project-panel-body">
@@ -59,7 +59,9 @@ function PanelContent({ project, index }: { project: Project; index: number }) {
             <p className="project-panel-category">{project.category}</p>
             <h3>{project.title}</h3>
           </div>
-          <span className="project-panel-index">{String(index + 1).padStart(2, "0")}</span>
+          <span className={`project-panel-status project-panel-status--${project.status === "Completed" ? "completed" : "active"}`}>
+            <i /> {project.status.toUpperCase()}
+          </span>
         </div>
 
         <p className="project-panel-description">{project.description}</p>
@@ -143,11 +145,11 @@ function ProjectProjection({ project, index }: { project: Project; index: number
         <div className="scan-stack">
           {prev && (
             <div key={`old-${scanKey}`} className="scan-layer scan-layer--old" aria-hidden="true">
-              <PanelContent project={prev.project} index={prev.index} />
+              <PanelContent project={prev.project} />
             </div>
           )}
           <div key={`new-${scanKey}`} className={`scan-layer ${prev ? "scan-layer--new" : ""}`}>
-            <PanelContent project={shown.project} index={shown.index} />
+            <PanelContent project={shown.project} />
           </div>
           {prev && <span key={`beam-${scanKey}`} className="scan-beam" aria-hidden="true" />}
         </div>

@@ -662,6 +662,15 @@
   box-shadow: 0 0 8px #4be8b1;
 }
 
+.project-panel-status--active {
+  color: #8deeff;
+}
+
+.project-panel-status--active i {
+  background: #67e8f9;
+  box-shadow: 0 0 8px #22d3ee;
+}
+
 .project-panel-status--scanning i {
   background: #facc15;
   box-shadow: 0 0 8px #facc15;
