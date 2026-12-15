@@ -1,30 +1,31 @@
-import { useProjects } from "../../hooks/useProjects";
-import { SECTION_IDS } from "../../constants/sections";
-import OrbitalProjectStage from "./OrbitalProjectStage";
 import "./featured-projects.css";
 
-/** Full-screen orbital navigation for the curated featured project set. */
+import Section from "../../components/layout/Section";
+import { SECTION_IDS } from "../../constants/sections";
+import { useProjects } from "../../hooks/useProjects";
+import ProjectScannerStage from "./ProjectScannerStage";
+
 export default function FeaturedProjects() {
   const { featuredProjects } = useProjects();
+
   if (featuredProjects.length === 0) return null;
 
   return (
-    <section
-      id={SECTION_IDS.featuredProjects}
-      aria-label="Featured projects"
-      tabIndex={-1}
-      className="orbital-project-section outline-none"
-    >
-      <header className="orbital-project-heading">
-        <div className="orbital-heading-frame">
-          <span className="orbital-heading-corner orbital-heading-tl" aria-hidden="true" />
-          <span className="orbital-heading-corner orbital-heading-br" aria-hidden="true" />
-          <h2>FEATURED PROJECTS</h2>
-        </div>
-        <p><span /> ORBITAL MISSION DEPLOYMENTS</p>
-      </header>
+    <Section id={SECTION_IDS.featuredProjects} label="Featured projects">
+      <div className="featured-mission-shell">
+        <header className="featured-mission-heading">
+          <div className="featured-mission-title-frame">
+            <span className="featured-mission-corner featured-mission-corner--tl" />
+            <span className="featured-mission-corner featured-mission-corner--tr" />
+            <span className="featured-mission-corner featured-mission-corner--bl" />
+            <span className="featured-mission-corner featured-mission-corner--br" />
+            <h2>Featured Projects</h2>
+          </div>
+          <p><span /> Orbital project scanner <span className="featured-heading-coordinate">SYS // 04</span></p>
+        </header>
 
-      <OrbitalProjectStage projects={featuredProjects} />
-    </section>
+        <ProjectScannerStage projects={featuredProjects} />
+      </div>
+    </Section>
   );
 }

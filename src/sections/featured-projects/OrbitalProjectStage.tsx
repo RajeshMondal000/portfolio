@@ -6,25 +6,15 @@ import type { Project } from "../../types";
 import spacecraft from "../../assets/images/projects/orbital-projector-ship.webp";
 
 
-/**
- * Cylinder geometry. Every card is bent around an imaginary drum: it is cut into
- * K horizontal strips and each strip sits on the drum surface at its own angle,
- * so the focused card itself curves at the top and bottom.
- */
-const ASPECT = 1.65; // card width / height (landscape, nothing is cropped)
-const RADIUS_K = 1.3; // drum radius = card height * RADIUS_K
-const STRIPS = 14;
-const SPAN = (180 / Math.PI) / RADIUS_K; // angle covered by one card (deg)
-const STEP = SPAN + 1.2; // angle between neighbouring cards (deg)
+import { ORBIT } from "./orbitalConfig";
 
-/**
- * Alignment anchors, as fractions of the (trimmed) ship image. The cards are
- * measured from the ship itself every frame, so they stay locked between the
- * two rings at any screen size.
- */
-const GAP = { cx: 0.45, cy: 0.48, width: { desktop: 0.38, mobile: 0.5 } }; // card zone between the rings
-const TILT = -22; // deg: left end of the cylinder goes back, right end comes toward the viewer (same as the ship)
-const LENS_S = 0.3; // card scale while it shrinks into the ship's lens
+const C = ORBIT.cards;
+const SEL = ORBIT.selected;
+const ASPECT = C.aspect;
+const RADIUS_K = C.radiusFactor;
+const STRIPS = C.strips;
+const SPAN = (180 / Math.PI) / RADIUS_K; // angle covered by one card (deg)
+const TILT = C.tiltDeg;
 
 /**
  * Portrait project cards sit on a vertical cylinder in front of the ship: the
@@ -50,6 +40,8 @@ export default function OrbitalProjectStage({ projects }: { projects: Project[] 
   const [orbitIndex, setOrbitIndex] = useState(0);
   const selectedProject = projects.find((p) => p.slug === selectedSlug) ?? null;
   const count = projects.length;
+  // Even spacing round the whole cylinder unless a fixed angle is configured.
+  const step = Math.max(SPAN + 1, C.spacingDeg ?? 360 / Math.max(count, 1));
 
   const rotateOrbit = useCallback((direction: number) => {
     if (selectedRef.current >= 0 || count < 2) return;
@@ -80,7 +72,7 @@ export default function OrbitalProjectStage({ projects }: { projects: Project[] 
       if (!ship) return;
       const mobile = window.innerWidth <= 767;
       // card width = the gap between the rings (offsetWidth ignores CSS transforms)
-      const cardW = ship.offsetWidth * (mobile ? GAP.width.mobile : GAP.width.desktop);
+      const cardW = ship.offsetWidth * (mobile ? C.mobileWidth : C.width);
       size.ch = cardW / ASPECT;
       size.radius = size.ch * RADIUS_K;
       stage.style.setProperty("--cw", `${cardW}px`);
@@ -109,9 +101,11 @@ export default function OrbitalProjectStage({ projects }: { projects: Project[] 
       const er = emitter.getBoundingClientRect();
       const emitX = er.left + er.width / 2 - sr.left;
       const emitY = er.top + er.height / 2 - sr.top;
-      const goal = selected >= 0
-        ? { cx: emitX, cy: emitY, s: LENS_S, side: 0 }
-        : { cx: rr.left - sr.left + rr.width * GAP.cx, cy: rr.top - sr.top + rr.height * GAP.cy, s: 1, side: 1 };
+      const shipScale = ship.offsetWidth ? rr.width / ship.offsetWidth : 1; // follows the ship while it shrinks / moves
+      const atZone = { cx: rr.left - sr.left + rr.width * C.centerX, cy: rr.top - sr.top + rr.height * C.centerY, s: shipScale, side: 1 };
+      const goal = selected < 0 ? atZone
+        : SEL.cardBehavior === "lens" ? { cx: emitX, cy: emitY, s: SEL.lensScale, side: 0 }
+        : { ...atZone, side: 0 };
       if (!cur) cur = { ...goal };
       const ease = 1 - Math.exp(-dt / 200);
       (Object.keys(cur) as Array<keyof typeof cur>).forEach((k) => { cur![k] += (goal[k] - cur![k]) * ease; });
@@ -128,9 +122,10 @@ export default function OrbitalProjectStage({ projects }: { projects: Project[] 
 
       const cx = cur.cx;
       const cy = cur.cy;
+      if (cardsRef.current) cardsRef.current.style.perspective = `${C.perspective}px`;
       if (cardsRef.current) cardsRef.current.style.perspectiveOrigin = `${cx}px ${cy}px`;
       if (drumRef.current) {
-        drumRef.current.style.transform = `translate3d(${cx}px, ${cy}px, 0) rotateY(${TILT}deg) translateZ(${-size.radius * cur.s}px) scale3d(${cur.s}, ${cur.s}, ${cur.s}) rotateX(${pos * STEP}deg)`;
+        drumRef.current.style.transform = `translate3d(${cx}px, ${cy}px, 0) rotateY(${TILT}deg) translateZ(${-size.radius * cur.s}px) scale3d(${cur.s}, ${cur.s}, ${cur.s}) rotateX(${pos * step}deg)`;
       }
 
       for (let i = 0; i < count; i++) {
@@ -138,9 +133,8 @@ export default function OrbitalProjectStage({ projects }: { projects: Project[] 
         if (!card) continue;
         let o = i - pos;
         o -= count * Math.round(o / count); // shortest loop distance
-        const a = Math.abs(o);
-        let opacity = a <= 1 ? 1 - 0.12 * a : Math.max(0, 0.88 - (a - 1) * 0.75);
-        if (selected >= 0 && i !== selected) opacity *= cur!.side;
+        let opacity = 1; // solid cards
+        if (selected >= 0 && (i !== selected || SEL.cardBehavior === "fade")) opacity *= cur!.side;
         card.style.setProperty("--o", String(opacity)); // opacity lives on the strips (keeps 3D intact)
         card.style.pointerEvents = opacity < 0.2 ? "none" : "auto";
       }
@@ -148,7 +142,7 @@ export default function OrbitalProjectStage({ projects }: { projects: Project[] 
     };
     frame = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(frame); observer.disconnect(); };
-  }, [count]);
+  }, [count, step]);
 
   // Wheel / swipe / arrow keys rotate the ring instead of changing scenes.
   useEffect(() => {
@@ -208,6 +202,7 @@ export default function OrbitalProjectStage({ projects }: { projects: Project[] 
       ref={stageRef}
       tabIndex={0}
       aria-label="Orbiting featured project previews"
+      style={{ "--ship-scale": ORBIT.ship.scale, "--sel-shift": `${SEL.shipShiftX}%`, "--sel-scale": SEL.shipScale } as CSSProperties}
       className={`orbital-stage ${selectedProject ? "is-project-selected" : ""}`}
     >
       <div className="orbital-stage-glow" aria-hidden="true" />
@@ -241,7 +236,7 @@ export default function OrbitalProjectStage({ projects }: { projects: Project[] 
                   key={k}
                   className="orbital-strip"
                   aria-hidden="true"
-                  style={{ "--a": `${-index * STEP}deg`, "--psi": `${-((k + 0.5) / STRIPS - 0.5) * SPAN}deg`, "--k": k } as CSSProperties}
+                  style={{ "--a": `${-index * step}deg`, "--psi": `${-((k + 0.5) / STRIPS - 0.5) * SPAN}deg`, "--k": k } as CSSProperties}
                 >
                   <span className="orbital-face">
                     <span className="orbital-module-index">MODULE {String(index + 1).padStart(2, "0")}</span>

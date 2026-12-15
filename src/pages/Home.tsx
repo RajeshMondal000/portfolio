@@ -15,7 +15,8 @@ import ResumeSection from "../sections/resume/ResumeSection";
 
 /**
  * The homepage is a set of isolated destinations, not one continuous document.
- * The wheel, trackpad, touch and keyboard inputs are handled by the navigator.
+ * Featured Projects is deliberately not wrapped in FitScene: its scanner
+ * dashboard needs native dimensions, with an independently scrolling rail.
  */
 export default function Home() {
   const scenes = useMemo<WarpScene[]>(
@@ -40,7 +41,7 @@ export default function Home() {
         environmentId: "frontier",
         anchorHash: SECTION_IDS.featuredProjects,
         sectionId: SECTION_IDS.featuredProjects,
-        content: <FitScene><FeaturedProjects /></FitScene>,
+        content: <FeaturedProjects />,
       },
       {
         id: "about",
