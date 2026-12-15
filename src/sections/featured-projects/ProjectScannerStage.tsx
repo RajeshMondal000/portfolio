@@ -10,6 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import type { Project } from "../../types";
+import StarBoxFormation from "./StarBoxFormation.tsx";
 import {
   CYLINDER_CAROUSEL_CONFIG,
   type SlotTransformConfig,
@@ -18,8 +19,8 @@ import {
 type ScanPhase = "scanning" | "projecting" | "ready";
 type DroneCorner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
-const SCAN_DURATION = 950;
-const PROJECTION_REVEAL_DURATION = 500;
+const SCAN_DURATION = 1500;
+const PROJECTION_REVEAL_DURATION = 800;
 
 function wrapCircularOffset(index: number, scrollPosition: number, total: number): number {
   const raw = (((index - scrollPosition) % total) + total) % total;
@@ -83,7 +84,17 @@ function SupportFleet({ active }: { active: boolean }) {
   );
 }
 
-function ProjectProjection({ project, phase, index }: { project: Project; phase: ScanPhase; index: number }) {
+function ProjectProjection({
+  project,
+  phase,
+  index,
+  runKey,
+}: {
+  project: Project;
+  phase: ScanPhase;
+  index: number;
+  runKey: number;
+}) {
   const highlights = project.highlights?.slice(0, 4) ?? [];
   const technologies = project.technologies?.slice(0, 5) ?? [];
   const remainingTechnologyCount = Math.max(0, project.technologies.length - technologies.length);
@@ -92,6 +103,7 @@ function ProjectProjection({ project, phase, index }: { project: Project; phase:
   return (
     <div className={`project-projection-zone project-projection-zone--${phase}`}>
       <SupportFleet active={panelActive} />
+      <StarBoxFormation phase={phase} runKey={runKey} />
 
       <article
         className={`project-projection-panel ${panelActive ? "is-materializing" : ""} ${phase === "ready" ? "is-stable" : ""}`}
@@ -341,7 +353,11 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
     },
     [realCount],
   );
-
+  // Play the star-to-box animation on first load too
+  useEffect(() => {
+    startScan(initialIndex);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     if (scanRun === 0) return;
     let revealTimer = 0;
@@ -558,7 +574,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
           </header>
 
           <div className="project-projection-column">
-            <ProjectProjection project={selectedProject} phase={phase} index={selectedIndex} />
+            <ProjectProjection project={selectedProject} phase={phase} index={selectedIndex} runKey={scanRun} />
           </div>
         </section>
       </div>
