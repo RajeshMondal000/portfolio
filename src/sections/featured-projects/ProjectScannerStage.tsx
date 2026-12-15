@@ -9,92 +9,41 @@ import {
   ScanLine,
   Sparkles,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import type { Project } from "../../types";
-import scannerMachine from "../../assets/images/projects/project-scanner.webp";
+import "./project-selector-layout.css";
 
 type ScanPhase = "scanning" | "projecting" | "ready";
-type DroneCorner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
-const SCAN_DURATION = 1650;
-const PROJECTION_REVEAL_DURATION = 880;
-
-function ProjectionDrone({ corner }: { corner: DroneCorner }) {
-  return (
-    <div className={`project-support-drone project-support-drone--${corner}`} aria-hidden="true">
-      <svg viewBox="0 0 112 66" role="presentation">
-        <path d="M7 31 31 17 77 17 105 31 77 45 31 45Z" fill="#263a50" stroke="#a8d8e7" strokeWidth="1.5" />
-        <path d="m22 27 17-17 13 9-7 13Z" fill="#6d8799" stroke="#b7e8f2" strokeWidth="1.2" />
-        <path d="m22 35 17 17 13-9-7-13Z" fill="#526b80" stroke="#a8d8e7" strokeWidth="1.2" />
-        <path d="m69 19 17-12 12 7-8 14Z" fill="#415c70" stroke="#a8d8e7" strokeWidth="1.1" />
-        <path d="m69 43 17 12 12-7-8-14Z" fill="#415c70" stroke="#a8d8e7" strokeWidth="1.1" />
-        <path d="M31 31h48l12 0-12 6H31Z" fill="#13283b" stroke="#7cecff" strokeWidth="1" />
-        <path d="M44 25h23l8 6-8 6H44l-7-6Z" fill="#102d43" stroke="#54dff6" strokeWidth="1.2" />
-        <path d="M48 29h17v4H48Z" fill="#7df7ff" />
-        <path d="m8 27-7-5m7 17-7 5M100 26l9-5m-9 19 9 5" stroke="#9defff" strokeWidth="2" strokeLinecap="round" />
-        <path d="M5 31h-4m106 0h4" stroke="#22d3ee" strokeWidth="3" strokeLinecap="round" />
-        <circle cx="14" cy="31" r="3" fill="#4be3f5" />
-        <circle cx="98" cy="31" r="3" fill="#4be3f5" />
-        <path d="M44 17 56 5l12 12M44 45 56 57l12-12" fill="none" stroke="#88a9bf" strokeWidth="1.2" />
-      </svg>
-      <span className="project-support-drone-glow" />
-    </div>
-  );
+interface OrbitalSlotItem {
+  project: Project;
+  realIndex: number;
+  slotKey: string;
 }
 
-function SupportFleet({ active }: { active: boolean }) {
-  return (
-    <div className={`project-support-fleet ${active ? "is-powered" : ""}`} aria-hidden="true">
-      <svg className="project-support-beams" viewBox="0 0 1000 620" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="supportBeamTL" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#a6fbff" stopOpacity=".02" />
-            <stop offset="1" stopColor="#35dff7" stopOpacity=".38" />
-          </linearGradient>
-          <linearGradient id="supportBeamTR" x1="1" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#a6fbff" stopOpacity=".02" />
-            <stop offset="1" stopColor="#35dff7" stopOpacity=".38" />
-          </linearGradient>
-          <linearGradient id="supportBeamBL" x1="0" y1="1" x2="1" y2="0">
-            <stop offset="0" stopColor="#a6fbff" stopOpacity=".02" />
-            <stop offset="1" stopColor="#35dff7" stopOpacity=".38" />
-          </linearGradient>
-          <linearGradient id="supportBeamBR" x1="1" y1="1" x2="0" y2="0">
-            <stop offset="0" stopColor="#a6fbff" stopOpacity=".02" />
-            <stop offset="1" stopColor="#35dff7" stopOpacity=".38" />
-          </linearGradient>
-        </defs>
-        <path d="M110 22 240 112 175 112Z" fill="url(#supportBeamTL)" />
-        <path d="M890 22 825 112 760 112Z" fill="url(#supportBeamTR)" />
-        <path d="M110 598 175 508 240 508Z" fill="url(#supportBeamBL)" />
-        <path d="M890 598 825 508 760 508Z" fill="url(#supportBeamBR)" />
-        <path d="M110 22 175 112M890 22 825 112M110 598 175 508M890 598 825 508" className="project-support-beam-edge" />
-      </svg>
-      <ProjectionDrone corner="top-left" />
-      <ProjectionDrone corner="top-right" />
-      <ProjectionDrone corner="bottom-left" />
-      <ProjectionDrone corner="bottom-right" />
-    </div>
-  );
-}
+const SCAN_DURATION = 950;
+const PROJECTION_REVEAL_DURATION = 550;
+const BUFFER_COUNT = 2; // Keeps top & bottom neighbors populated during infinite wrap
 
 function ProjectProjection({ project, phase, index }: { project: Project; phase: ScanPhase; index: number }) {
   const highlights = project.highlights?.slice(0, 4) ?? [];
-  const technologies = project.technologies?.slice(0, 5) ?? [];
+  const technologies = project.technologies?.slice(0, 6) ?? [];
   const remainingTechnologyCount = Math.max(0, project.technologies.length - technologies.length);
   const panelActive = phase !== "scanning";
 
   return (
     <div className={`project-projection-zone project-projection-zone--${phase}`}>
-      <SupportFleet active={panelActive} />
-
-      <article className={`project-projection-panel ${panelActive ? "is-materializing" : ""} ${phase === "ready" ? "is-stable" : ""}`} aria-live="polite" aria-busy={phase !== "ready"}>
+      <article
+        className={`project-projection-panel ${panelActive ? "is-materializing" : ""} ${phase === "ready" ? "is-stable" : ""}`}
+        aria-live="polite"
+        aria-busy={phase !== "ready"}
+      >
         <div className="project-panel-topline">
           <span className="project-panel-kicker"><Sparkles size={12} /> MISSION // PROJECT PROFILE</span>
           <span className={`project-panel-status project-panel-status--${phase}`}>
-            <i /> {phase === "scanning" ? "SCANNING" : phase === "projecting" ? "PROJECTING" : project.status.toUpperCase()}
+            <i /> {phase === "scanning" ? "SYNCING" : phase === "projecting" ? "PROJECTING" : project.status.toUpperCase()}
           </span>
         </div>
 
@@ -154,127 +103,272 @@ function ProjectProjection({ project, phase, index }: { project: Project; phase:
 }
 
 export default function ProjectScannerStage({ projects }: { projects: Project[] }) {
-  const initialIndex = Math.min(2, Math.max(0, projects.length - 1));
+  const count = projects.length;
+  const initialRealIndex = Math.min(1, Math.max(0, count - 1));
+  const initialVirtualIndex = count > 1 ? initialRealIndex + BUFFER_COUNT : 0;
+
   const railRef = useRef<HTMLDivElement>(null);
-  const selectedIndexRef = useRef(initialIndex);
-  const [selectedIndex, setSelectedIndex] = useState(initialIndex);
+  const rulerMarkerRef = useRef<HTMLSpanElement>(null);
+  const isJumpingRef = useRef(false);
+  const selectedRealIndexRef = useRef(initialRealIndex);
+
+  const [selectedIndex, setSelectedIndex] = useState(initialRealIndex);
   const [phase, setPhase] = useState<ScanPhase>("scanning");
-  const [scanProgress, setScanProgress] = useState(0);
   const [scanRun, setScanRun] = useState(0);
 
-  const startScan = useCallback((index: number) => {
-    const safeIndex = Math.max(0, Math.min(projects.length - 1, index));
-    selectedIndexRef.current = safeIndex;
+  // Build looped virtual list: [tail clones..., real items..., head clones...]
+  const orbitalItems = useMemo<OrbitalSlotItem[]>(() => {
+    if (count <= 1) {
+      return projects.map((project, idx) => ({
+        project,
+        realIndex: idx,
+        slotKey: `single-${project.slug}`,
+      }));
+    }
+
+    const items: OrbitalSlotItem[] = [];
+    for (let i = count - BUFFER_COUNT; i < count; i += 1) {
+      const wrapped = ((i % count) + count) % count;
+      items.push({
+        project: projects[wrapped],
+        realIndex: wrapped,
+        slotKey: `pre-${i}-${projects[wrapped].slug}`,
+      });
+    }
+    for (let i = 0; i < count; i += 1) {
+      items.push({
+        project: projects[i],
+        realIndex: i,
+        slotKey: `main-${i}-${projects[i].slug}`,
+      });
+    }
+    for (let i = 0; i < BUFFER_COUNT; i += 1) {
+      const wrapped = i % count;
+      items.push({
+        project: projects[wrapped],
+        realIndex: wrapped,
+        slotKey: `post-${i}-${projects[wrapped].slug}`,
+      });
+    }
+    return items;
+  }, [count, projects]);
+
+  const startScan = useCallback((realIndex: number) => {
+    const safeIndex = ((realIndex % count) + count) % count;
+    selectedRealIndexRef.current = safeIndex;
     setSelectedIndex(safeIndex);
     setPhase("scanning");
-    setScanProgress(0);
     setScanRun((run) => run + 1);
-  }, [projects.length]);
+  }, [count]);
 
-  const centerCard = useCallback((index: number, behavior: ScrollBehavior = "smooth") => {
+  // Apply orbital 3D curve, scale, opacity, and sync ruler marker based on distance from rail center
+  const updateOrbitalTransforms = useCallback(() => {
     const rail = railRef.current;
     if (!rail) return;
-    const card = rail.querySelector<HTMLElement>(`[data-project-index="${index}"]`);
-    if (!card) return;
+
+    const cards = Array.from(rail.querySelectorAll<HTMLElement>("[data-virtual-index]"));
+    if (cards.length === 0) return;
+
     const railRect = rail.getBoundingClientRect();
-    const cardRect = card.getBoundingClientRect();
-    const target = rail.scrollTop + cardRect.top - railRect.top - (rail.clientHeight - cardRect.height) / 2;
-    rail.scrollTo({ top: Math.max(0, target), behavior });
-  }, []);
+    const railCenter = railRect.top + railRect.height / 2;
+    const slotStep = Math.max(1, railRect.height / 3);
 
-  // Keep the selected mission centered in the vertical list on first render.
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => centerCard(initialIndex, "instant"));
-    return () => window.cancelAnimationFrame(frame);
-  }, [centerCard, initialIndex]);
+    let closestCard: HTMLElement | null = null;
+    let closestDistance = Number.POSITIVE_INFINITY;
 
-  // A real progress animation drives the scan sweep and the scanner status.
-  useEffect(() => {
-    let frame = 0;
-    let startedAt = 0;
-    let revealTimer = 0;
+    for (const card of cards) {
+      const rect = card.getBoundingClientRect();
+      const cardCenter = rect.top + rect.height / 2;
+      const signedOffset = (cardCenter - railCenter) / slotStep; // -1 = top slot, 0 = center slot, +1 = bottom slot
+      const absOffset = Math.abs(signedOffset);
 
-    const tick = (now: number) => {
-      if (!startedAt) startedAt = now;
-      const progress = Math.min(1, (now - startedAt) / SCAN_DURATION);
-      setScanProgress(progress);
-
-      if (progress < 1) {
-        frame = window.requestAnimationFrame(tick);
-        return;
+      if (absOffset < closestDistance) {
+        closestDistance = absOffset;
+        closestCard = card;
       }
 
-      setPhase("projecting");
-      revealTimer = window.setTimeout(() => setPhase("ready"), PROJECTION_REVEAL_DURATION);
-    };
+      // Only 3 items (center, 1 above, 1 below) remain visible; items beyond fade smoothly out
+      const clamped = Math.min(1.65, absOffset);
+      const scale = Math.max(0.76, 1 - clamped * 0.14);
+      const rotateX = Math.max(-24, Math.min(24, -signedOffset * 15));
+      const rotateY = 10 - Math.min(6, clamped * 4); // Subtle inward tilt
+      const translateX = (1 - Math.min(1, clamped)) * 8;
+      const opacity = absOffset <= 1.18 ? Math.max(0.42, 1 - clamped * 0.48) : Math.max(0, 1 - (absOffset - 1.18) * 2.5);
 
-    frame = window.requestAnimationFrame(tick);
+      card.style.transform = `perspective(820px) translateX(${translateX.toFixed(1)}px) rotateY(${rotateY.toFixed(1)}deg) rotateX(${rotateX.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+      card.style.opacity = opacity.toFixed(3);
+      card.style.pointerEvents = opacity > 0.12 ? "auto" : "none";
+      card.classList.toggle("is-center-focus", absOffset < 0.38);
+    }
+
+    const marker = rulerMarkerRef.current;
+    if (marker && closestCard && count > 0) {
+      const realIdx = Number(closestCard.dataset.realIndex ?? 0);
+      marker.style.top = `${((realIdx + 0.5) / count) * 100}%`;
+    }
+  }, [count]);
+
+  const scrollToVirtualIndex = useCallback((virtualIndex: number, behavior: ScrollBehavior = "smooth") => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const card = rail.querySelector<HTMLElement>(`[data-virtual-index="${virtualIndex}"]`);
+    if (!card) return;
+
+    const railRect = rail.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    const targetTop = rail.scrollTop + cardRect.top - railRect.top - (rail.clientHeight - cardRect.height) / 2;
+
+    if (behavior === "instant") {
+      isJumpingRef.current = true;
+      rail.scrollTop = targetTop;
+      updateOrbitalTransforms();
+      window.requestAnimationFrame(() => {
+        isJumpingRef.current = false;
+      });
+    } else {
+      rail.scrollTo({ top: targetTop, behavior });
+    }
+  }, [updateOrbitalTransforms]);
+
+  // Initial centering
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      scrollToVirtualIndex(initialVirtualIndex, "instant");
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [initialVirtualIndex, scrollToVirtualIndex]);
+
+  // Re-calculate orbital geometry on resize
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const observer = new ResizeObserver(() => updateOrbitalTransforms());
+    observer.observe(rail);
+    return () => observer.disconnect();
+  }, [updateOrbitalTransforms]);
+
+  // Projection reveal lifecycle
+  useEffect(() => {
+    let timer1 = 0;
+    let timer2 = 0;
+    timer1 = window.setTimeout(() => {
+      setPhase("projecting");
+      timer2 = window.setTimeout(() => setPhase("ready"), PROJECTION_REVEAL_DURATION);
+    }, SCAN_DURATION);
+
     return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(revealTimer);
+      window.clearTimeout(timer1);
+      window.clearTimeout(timer2);
     };
   }, [scanRun]);
 
-  // A wheel gesture over the mission list scrolls that list, not the full-screen
-  // scene navigator. Touch remains native, but its end event is contained too.
+  // Infinite loop scroll listener & wheel handler
   useEffect(() => {
     const rail = railRef.current;
     if (!rail) return;
 
     let settleTimer = 0;
+
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey) return;
       event.preventDefault();
       event.stopPropagation();
       const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
-      rail.scrollTop += delta;
+      rail.scrollTop += delta * 0.85;
     };
+
     const onTouchEnd = (event: TouchEvent) => event.stopPropagation();
-    const onScroll = () => {
-      window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(() => {
-        const cards = Array.from(rail.querySelectorAll<HTMLElement>("[data-project-index]"));
-        if (cards.length === 0) return;
-        const railCenter = rail.getBoundingClientRect().top + rail.clientHeight / 2;
-        let nearestIndex = selectedIndexRef.current;
-        let nearestDistance = Number.POSITIVE_INFINITY;
-        for (const card of cards) {
-          const rect = card.getBoundingClientRect();
-          const distance = Math.abs(rect.top + rect.height / 2 - railCenter);
-          if (distance < nearestDistance) {
-            nearestDistance = distance;
-            nearestIndex = Number(card.dataset.projectIndex);
-          }
+
+    const handleLoopBoundaryAndSelection = () => {
+      const cards = Array.from(rail.querySelectorAll<HTMLElement>("[data-virtual-index]"));
+      if (cards.length === 0) return;
+
+      const railCenter = rail.getBoundingClientRect().top + rail.clientHeight / 2;
+      let nearestCard = cards[0];
+      let nearestDistance = Number.POSITIVE_INFINITY;
+
+      for (const card of cards) {
+        const rect = card.getBoundingClientRect();
+        const distance = Math.abs(rect.top + rect.height / 2 - railCenter);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestCard = card;
         }
-        if (nearestIndex !== selectedIndexRef.current) startScan(nearestIndex);
-      }, 110);
+      }
+
+      const virtualIdx = Number(nearestCard.dataset.virtualIndex);
+      const realIdx = Number(nearestCard.dataset.realIndex);
+
+      if (realIdx !== selectedRealIndexRef.current) {
+        startScan(realIdx);
+      }
+
+      // Seamlessly wrap cloned edge items back into the primary range
+      if (count > 1) {
+        if (virtualIdx < BUFFER_COUNT) {
+          scrollToVirtualIndex(virtualIdx + count, "instant");
+        } else if (virtualIdx >= BUFFER_COUNT + count) {
+          scrollToVirtualIndex(virtualIdx - count, "instant");
+        }
+      }
+    };
+
+    const onScroll = () => {
+      updateOrbitalTransforms();
+      if (isJumpingRef.current) return;
+
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(handleLoopBoundaryAndSelection, 95);
     };
 
     rail.addEventListener("wheel", onWheel, { passive: false });
     rail.addEventListener("touchend", onTouchEnd, { passive: true });
     rail.addEventListener("scroll", onScroll, { passive: true });
+    updateOrbitalTransforms();
+
     return () => {
       window.clearTimeout(settleTimer);
       rail.removeEventListener("wheel", onWheel);
       rail.removeEventListener("touchend", onTouchEnd);
       rail.removeEventListener("scroll", onScroll);
     };
-  }, [startScan]);
+  }, [count, scrollToVirtualIndex, startScan, updateOrbitalTransforms]);
 
-  const moveSelection = (direction: -1 | 1) => {
-    const nextIndex = (selectedIndex + direction + projects.length) % projects.length;
-    centerCard(nextIndex);
-    startScan(nextIndex);
+  const stepOrbital = (direction: -1 | 1) => {
+    const rail = railRef.current;
+    if (!rail || count <= 1) return;
+
+    const cards = Array.from(rail.querySelectorAll<HTMLElement>("[data-virtual-index]"));
+    const railCenter = rail.getBoundingClientRect().top + rail.clientHeight / 2;
+
+    let currentVirtual = initialVirtualIndex;
+    let bestDist = Number.POSITIVE_INFINITY;
+    for (const card of cards) {
+      const rect = card.getBoundingClientRect();
+      const dist = Math.abs(rect.top + rect.height / 2 - railCenter);
+      if (dist < bestDist) {
+        bestDist = dist;
+        currentVirtual = Number(card.dataset.virtualIndex);
+      }
+    }
+
+    const targetVirtual = currentVirtual + direction;
+    const targetCard = rail.querySelector<HTMLElement>(`[data-virtual-index="${targetVirtual}"]`);
+    if (targetCard) {
+      const nextReal = Number(targetCard.dataset.realIndex);
+      scrollToVirtualIndex(targetVirtual, "smooth");
+      startScan(nextReal);
+    }
   };
 
-  const selectProject = (index: number) => {
-    centerCard(index);
-    startScan(index);
+  const selectVirtualCard = (virtualIndex: number, realIndex: number) => {
+    scrollToVirtualIndex(virtualIndex, "smooth");
+    if (realIndex !== selectedRealIndexRef.current) {
+      startScan(realIndex);
+    }
   };
 
   const selectedProject = projects[selectedIndex];
-  const isProjecting = phase !== "scanning";
-
   if (!selectedProject) return null;
 
   return (
@@ -283,88 +377,103 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
         <aside className="project-selector-column" aria-label="Select a featured project">
           <div className="project-selector-header">
             <div>
-              <span className="project-selector-eyebrow"><ScanLine size={13} /> MISSION ARCHIVE</span>
+              <span className="project-selector-eyebrow"><ScanLine size={13} /> ORBITAL ARCHIVE</span>
               <h3>Project modules</h3>
             </div>
-            <span className="project-selector-count">{String(projects.length).padStart(2, "0")} UNITS</span>
+            <span className="project-selector-count">{String(count).padStart(2, "0")} MODULES</span>
           </div>
 
-          <button type="button" className="project-rail-control project-rail-control--up" aria-label="Previous project" onClick={() => moveSelection(-1)}>
-            <ArrowUp size={15} />
-          </button>
-
-          <div className="project-selector-rail" ref={railRef} tabIndex={0} aria-label="Scrollable project list">
-            {projects.map((project, index) => {
-              const selected = selectedIndex === index;
-              return (
+          <div className="project-selector-list-frame">
+            <div className="project-selector-ruler" aria-hidden="true">
+              <span className="project-selector-ruler-track" />
+              {projects.map((project, index) => (
                 <button
                   type="button"
                   key={project.slug}
-                  data-project-index={index}
-                  className={`project-module-card ${selected ? "is-selected" : ""} ${selected && phase === "scanning" ? "is-scanning" : ""}`}
-                  onClick={() => selectProject(index)}
-                  aria-pressed={selected}
+                  className={`project-selector-ruler-tick ${selectedIndex === index ? "is-active" : ""}`}
+                  style={{ top: `${((index + 0.5) / count) * 100}%` }}
+                  onClick={() => selectVirtualCard(count > 1 ? index + BUFFER_COUNT : index, index)}
+                  tabIndex={-1}
                 >
-                  <span className="project-module-number">{String(index + 1).padStart(2, "0")}</span>
-                  <span className="project-module-image-wrap">
-                    <img src={project.image} alt="" loading="lazy" />
-                    <span className="project-module-image-grid" />
-                    {selected && phase === "scanning" && <span className="project-module-scanline" />}
-                  </span>
-                  <span className="project-module-copy">
-                    <span className="project-module-category">{project.category}</span>
-                    <strong>{project.title}</strong>
-                    <span className="project-module-status">{selected ? (phase === "scanning" ? "ANALYZING MODULE" : "MODULE LOCKED") : project.status.toUpperCase()}</span>
-                  </span>
-                  <span className="project-module-target"><Crosshair size={16} /></span>
+                  <b>{String(index + 1).padStart(2, "0")}</b>
+                  <i />
                 </button>
-              );
-            })}
+              ))}
+              <span
+                ref={rulerMarkerRef}
+                className="project-selector-ruler-marker"
+                style={{ top: `${((initialRealIndex + 0.5) / count) * 100}%` }}
+              />
+            </div>
+
+            <div className="project-selector-rail-wrap">
+              <button
+                type="button"
+                className="project-rail-control project-rail-control--up"
+                aria-label="Previous project"
+                onClick={() => stepOrbital(-1)}
+              >
+                <ArrowUp size={14} />
+              </button>
+
+              <div className="project-selector-rail" ref={railRef} tabIndex={0} aria-label="Orbital looping project list">
+                {orbitalItems.map((item, virtualIndex) => {
+                  const isSelected = selectedIndex === item.realIndex;
+                  return (
+                    <button
+                      type="button"
+                      key={item.slotKey}
+                      data-virtual-index={virtualIndex}
+                      data-real-index={item.realIndex}
+                      className={`project-orbital-card ${isSelected ? "is-selected" : ""} ${isSelected && phase === "scanning" ? "is-scanning" : ""}`}
+                      onClick={() => selectVirtualCard(virtualIndex, item.realIndex)}
+                      aria-pressed={isSelected}
+                    >
+                      <div className="project-orbital-image-box">
+                        <img src={item.project.image} alt={item.project.title} loading="lazy" />
+                        <span className="project-module-image-grid" />
+                        <span className="project-orbital-vignette" />
+                        {isSelected && phase === "scanning" && <span className="project-module-scanline" />}
+
+                        <span className="project-orbital-badge">
+                          {String(item.realIndex + 1).padStart(2, "0")} // {item.project.category}
+                        </span>
+
+                        <div className="project-orbital-center-title">
+                          <strong>{item.project.title}</strong>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                className="project-rail-control project-rail-control--down"
+                aria-label="Next project"
+                onClick={() => stepOrbital(1)}
+              >
+                <ArrowDown size={14} />
+              </button>
+            </div>
           </div>
 
-          <button type="button" className="project-rail-control project-rail-control--down" aria-label="Next project" onClick={() => moveSelection(1)}>
-            <ArrowDown size={15} />
-          </button>
-
           <div className="project-selector-footer">
-            <span><i /> LIVE PROJECT FEED</span>
-            <span>{String(selectedIndex + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}</span>
+            <span><i /> CONTINUOUS ORBITAL LOOP</span>
+            <span>{String(selectedIndex + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</span>
           </div>
         </aside>
 
-        <div className="project-scanner-column" aria-label="Central scanning machine">
-          <div className="project-scanner-orbit project-scanner-orbit--outer" />
-          <div className="project-scanner-orbit project-scanner-orbit--inner" />
-          <div className="project-scanner-scan-ray" />
-          <div className="project-scanner-machine-wrap">
-            <img className="project-scanner-machine" src={scannerMachine} alt="Futuristic cyan energy scanning machine" />
-            <span className="project-scanner-machine-core" />
-          </div>
-          <div className="project-scanner-readout">
-            <div className="project-scanner-readout-top">
-              <span><ActivityIcon /> {phase === "scanning" ? "SCANNING MODULE" : phase === "projecting" ? "BEAM CALIBRATION" : "ANALYSIS COMPLETE"}</span>
-              <strong>{Math.round(scanProgress * 100)}%</strong>
-            </div>
-            <div className="project-scanner-progress"><span style={{ width: `${scanProgress * 100}%` }} /></div>
-            <small>{phase === "scanning" ? "READING PROJECT SIGNATURE" : phase === "projecting" ? "DEPLOYING PROJECTION FLEET" : "PROJECT PROFILE TRANSMITTED"}</small>
-          </div>
-          <div className="project-scanner-coordinates">SCANNER // 01-A</div>
+        <div className="project-beam-bridge" aria-hidden="true">
+          <span className="project-beam-line" />
+          <span className="project-beam-node" />
         </div>
 
         <section className="project-projection-column" aria-label="Selected project description">
           <ProjectProjection project={selectedProject} phase={phase} index={selectedIndex} />
         </section>
       </div>
-
-      <div className="project-scanner-instruction">
-        <span><Sparkles size={12} /> SELECT A PROJECT MODULE TO INITIATE ANALYSIS</span>
-        <span className="project-scanner-instruction-divider" />
-        <span>VERTICAL SCROLL // MODULE NAVIGATION</span>
-      </div>
     </div>
   );
-}
-
-function ActivityIcon() {
-  return <span className="project-scanner-activity-icon" aria-hidden="true"><i /><i /><i /></span>;
 }

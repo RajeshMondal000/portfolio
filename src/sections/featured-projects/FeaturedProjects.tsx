@@ -21,7 +21,7 @@ export default function FeaturedProjects() {
             <span className="featured-mission-corner featured-mission-corner--br" />
             <h2>Featured Projects</h2>
           </div>
-          <p><span /> Orbital project scanner <span className="featured-heading-coordinate">SYS // 04</span></p>
+          <p><span /> Orbital project archive <span className="featured-heading-coordinate">SYS // 04</span></p>
         </header>
 
         <ProjectScannerStage projects={featuredProjects} />
