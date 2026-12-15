@@ -13,17 +13,6 @@ export default function FeaturedProjects() {
   return (
     <Section id={SECTION_IDS.featuredProjects} label="Featured projects">
       <div className="featured-mission-shell">
-        <header className="featured-mission-heading">
-          <div className="featured-mission-title-frame">
-            <span className="featured-mission-corner featured-mission-corner--tl" />
-            <span className="featured-mission-corner featured-mission-corner--tr" />
-            <span className="featured-mission-corner featured-mission-corner--bl" />
-            <span className="featured-mission-corner featured-mission-corner--br" />
-            <h2>Featured Projects</h2>
-          </div>
-          <p><span /> Orbital project archive <span className="featured-heading-coordinate">SYS // 04</span></p>
-        </header>
-
         <ProjectScannerStage projects={featuredProjects} />
       </div>
     </Section>
