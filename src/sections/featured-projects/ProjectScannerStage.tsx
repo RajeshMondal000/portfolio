@@ -122,11 +122,18 @@ function ProjectProjection({ project, index }: { project: Project; index: number
 
   useEffect(() => {
     if (project.slug === shown.project.slug) return;
-    setPrev(shown);
-    setShown({ project, index });
-    setScanKey((k) => k + 1);
+    // Defer the transition update so the effect does not synchronously trigger
+    // a second render. The timeout also gives the outgoing panel a stable frame.
+    const updateTimer = window.setTimeout(() => {
+      setPrev(shown);
+      setShown({ project, index });
+      setScanKey((k) => k + 1);
+    }, 0);
     const timer = window.setTimeout(() => setPrev(null), FEATURED_CONFIG.scan.durationMs + 60);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(updateTimer);
+      window.clearTimeout(timer);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project, index]);
 
@@ -232,8 +239,8 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
 
   const [scrollPos, setScrollPos] = useState<number>(initialIndex);
   const [selectedIndex, setSelectedIndex] = useState<number>(initialIndex);
-  const [phase, setPhase] = useState<ScanPhase>("ready");
-  const [scanRun, setScanRun] = useState<number>(0);
+  const [phase, setPhase] = useState<ScanPhase>("scanning");
+  const [scanRun, setScanRun] = useState<number>(1);
 
   const startScan = useCallback(
     (realIndex: number) => {
@@ -246,12 +253,6 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
     },
     [realCount],
   );
-
-  // Play the star-to-box animation on first load too
-  useEffect(() => {
-    startScan(initialIndex);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // scanning (stars form box) -> projecting (box morphs into text) -> ready
   useEffect(() => {
