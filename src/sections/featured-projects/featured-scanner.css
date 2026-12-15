@@ -2,8 +2,43 @@
    Beam colour / speed / thickness come from featuredCarousel.config.ts (scan block). */
 
 .project-scanner-stage .project-projection-zone .project-projection-panel {
+  top: var(--fp-panel-top);
+  height: calc(100% - var(--fp-panel-top) - var(--fp-panel-bottom));
   clip-path: none;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, 0);
+}
+
+/* Text starts at the top; the buttons sit at the bottom, above the chatbot bubble */
+.project-scanner-stage .project-panel-body {
+  justify-content: flex-start;
+  gap: 1.1rem;
+}
+
+.project-scanner-stage .project-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.9rem;
+}
+
+.project-panel-github {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.7rem 1.1rem;
+  border: 1px solid rgb(103 232 249 / 0.6);
+  border-radius: 10px;
+  color: #d9f7ff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.project-panel-github:hover {
+  border-color: #8cf3ff;
+  background: rgb(34 211 238 / 0.14);
 }
 
 /* Holds the old and new text on top of each other */

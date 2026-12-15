@@ -161,8 +161,7 @@ export const projectCatalog: ProjectCatalogEntry[] = [
             "React",
             "TypeScript",
             "Three.js",
-            "MediaPipe Tasks Vision",
-            "Hugging Face Transformers.js",
+            "MediaPipe",
             "ONNX Runtime Web",
             "Cloudflare Workers",
         ],
@@ -173,7 +172,6 @@ export const projectCatalog: ProjectCatalogEntry[] = [
         highlights: [
             "Real-time hand tracking and gesture-controlled object manipulation",
             "Spatial drawing with multiple 2D drawing tools and 3D primitives",
-            "Two-hand interaction for object movement, rotation and scaling",
             "GLB and self-contained GLTF model importing",
             "Scene management with grouping, duplication, deletion and object locking",
             "Monocular and palm-based calibration with optional experimental depth estimation",

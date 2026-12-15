@@ -93,18 +93,19 @@ function PanelContent({ project, index }: { project: Project; index: number }) {
       </div>
 
       <div className="project-panel-actions">
-        {project.demo ? (
-          <a className="project-panel-live" href={project.demo} target="_blank" rel="noopener noreferrer">
-            Live Website <ExternalLink size={14} />
-          </a>
-        ) : project.github ? (
-          <a className="project-panel-live" href={project.github} target="_blank" rel="noopener noreferrer">
-            GitHub Repository <ExternalLink size={14} />
-          </a>
-        ) : null}
         <Link className="project-panel-details" to={`/projects/${project.slug}`}>
           View details <ArrowUpRight size={16} />
         </Link>
+        {project.demo && (
+          <a className="project-panel-live" href={project.demo} target="_blank" rel="noopener noreferrer">
+            Live Website <ExternalLink size={14} />
+          </a>
+        )}
+        {project.github && (
+          <a className="project-panel-github" href={project.github} target="_blank" rel="noopener noreferrer">
+            GitHub <ExternalLink size={14} />
+          </a>
+        )}
       </div>
     </>
   );
@@ -388,7 +389,8 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
     "--fp-heading-top": `${heading.topPx}px`,
     "--fp-heading-left": `${heading.leftPx}px`,
     "--fp-panel-w": `${panel.widthPercent}%`,
-    "--fp-panel-h": `${panel.heightPercent}%`,
+    "--fp-panel-top": `${panel.topPx}px`,
+    "--fp-panel-bottom": `${panel.bottomClearancePx}px`,
     "--fp-scan-time": `${FEATURED_CONFIG.scan.durationMs}ms`,
     "--fp-scan-color": FEATURED_CONFIG.scan.color,
     "--fp-scan-thick": `${FEATURED_CONFIG.scan.thickness}px`,

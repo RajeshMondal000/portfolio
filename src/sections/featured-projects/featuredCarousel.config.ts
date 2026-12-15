@@ -81,9 +81,12 @@ export const FEATURED_CONFIG = {
 
   /** The text panel. The star box forms first, then morphs into this text. */
   panel: {
-    /** Panel size in % of the right column (96 = almost full height). Star box corners in StarBoxFormation.tsx match 96 x 96. */
+    /** Panel width in % of the right column. Star box corners in StarBoxFormation.tsx match 96 x 96. */
     widthPercent: 96,
-    heightPercent: 96,
+    /** Moves the panel up (negative) or down (positive) in px. Negative values slide it under the navbar. */
+    topPx: -10,
+    /** Empty space kept below the panel (px) so the buttons stay clear of the chatbot bubble. */
+    bottomClearancePx: 30,
     /** Visible frame line, 0 = invisible (text only), 1 = solid. */
     borderOpacity: 0,
     /** Dark backing behind the text for readability, 0 to 1. */

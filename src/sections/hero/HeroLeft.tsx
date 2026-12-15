@@ -2,6 +2,7 @@ import { ArrowUpRight, BrainCircuit, Cpu, Download } from "lucide-react";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { SECTION_IDS } from "../../constants/sections";
 import AnimatedName from "./AnimatedName";
 import { profile } from "../../data/profile";
 
@@ -310,7 +311,7 @@ export default function HeroLeft() {
       </p>
 
       <motion.div className="hud-row" {...(reduce ? {} : emerge(2.7))}>
-        <Link to={profile.buttons.projects.link} className="hud-btn">
+        <Link to={{ pathname: "/", hash: SECTION_IDS.featuredProjects }} className="hud-btn">
           {profile.buttons.projects.text} <ArrowUpRight size={18} />
         </Link>
         <a href={profile.assets.resume} download="Rajesh-Mondal-Resume.pdf" className="hud-btn">

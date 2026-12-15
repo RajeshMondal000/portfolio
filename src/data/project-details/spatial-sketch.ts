@@ -93,7 +93,6 @@ export const spatialSketch: ProjectCaseStudy = {
                 "Experimental depth estimation",
                 "Foreground segmentation",
                 "Experimental stereo calibration",
-                "Hugging Face Transformers.js",
                 "ONNX Runtime Web",
             ],
         },

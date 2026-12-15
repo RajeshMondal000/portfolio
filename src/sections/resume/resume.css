@@ -313,3 +313,23 @@
         transform: rotate(calc(var(--a) * -1));
     }
 }
+
+/* Resume fits the window exactly: no inner scrolling (same approach as Featured Projects) */
+.warp-scene-scrollport:has(#resume) {
+    overflow: hidden;
+}
+
+.warp-scene-content:has(#resume) {
+    height: 100%;
+    min-height: 100%;
+    padding-block: 0;
+    justify-content: stretch;
+}
+
+#resume {
+    height: 100%;
+}
+
+#resume .giant-stage {
+    height: 100%;
+}
