@@ -44,8 +44,8 @@ export const FEATURED_CONFIG = {
     /** Vertical position of the centre screen, % from the top of the left column. */
     centerYPercent: 39,
     /** Centre (focused) screen size in px. */
-    cardWidth: 340,
-    cardHeight: 205,
+    cardWidth: 500,
+    cardHeight: 270,
     /** Screen corner radius in px. */
     borderRadius: 12,
     /** Camera depth in px. Lower = stronger 3D distortion on the side screens. */
@@ -58,7 +58,7 @@ export const FEATURED_CONFIG = {
    */
   ring: {
     /** Ring radius in px. Bigger = flatter curve, smaller = tighter circle. */
-    radius: 430,
+    radius: 530,
     /** Angle between neighbouring screens in degrees. Bigger = more curvature / more spread. */
     stepDeg: 36,
     /** Blur (px) applied to non-front screens (out of focus). 0 = sharp. */
