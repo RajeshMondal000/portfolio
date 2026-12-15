@@ -1,173 +1,683 @@
 /* --------------------------------------------------------------------------
-   Featured Projects — image-first rail (driven by ProjectRail, one scroll per step)
-
-   Browsing : a focused image in the middle, a partial image on each side.
-   Scroll 1 : side cards fade out; image tilts inward while a zig-zag line is
-              drawn from it; the portrait description appears at the line's end.
-   Scroll 2 : everything rewinds, the rail swipes, the next image is in focus.
-
-   Only transform/opacity are animated (no layout properties) to stay smooth.
-   Stage = full composition width; the rail item = the browsing image width.
+   ORBITAL MISSION CONTROL
+   The project thumbnails travel around a vertical elliptical path. Selecting
+   one moves the spacecraft back/left, draws a beam from its emitter and
+   projects the project profile on the right.
    -------------------------------------------------------------------------- */
-.project-rail {
-  --stage: min(94vw, 90rem);
+
+.orbital-project-section {
+  width: 100%;
+  min-width: 0;
+  padding: clamp(.35rem, 1vh, .75rem) clamp(.75rem, 2.7vw, 3rem) .5rem;
+}
+
+.orbital-project-heading {
   position: relative;
+  z-index: 40;
   display: flex;
   align-items: center;
-  gap: 1.5rem;
-  width: min(100%, 100rem);
-  height: clamp(34rem, 70vh, 38rem);
-  margin-inline: auto;
-  padding: 0.5rem 0 1.25rem;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-  touch-action: pan-x;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.6rem;
+  margin-bottom: .2rem;
 }
-.project-rail::-webkit-scrollbar { display: none; }
 
-.rail-item {
+.orbital-heading-frame {
   position: relative;
-  width: calc(var(--stage) * 0.62);
-  height: 100%;
-  flex: 0 0 auto;
-  opacity: 1 !important;
-  will-change: transform;
-  transition: opacity 0.35s ease 0.15s;
-}
-.rail-item:has(.rail-archive) { width: min(21rem, 84vw); height: auto; }
-.rail-item.is-center { z-index: 5; }
-
-/* Side cards disappear while the detail animation is on. */
-.project-rail.has-detail .rail-item:not(.is-center) {
-  opacity: 0 !important;
-  pointer-events: none;
-  transition: opacity 0.2s ease 0s;
+  display: inline-flex;
+  align-items: center;
+  padding: .1rem .75rem;
 }
 
-/* Stage is wider than the item and centred on it, so the description has room. */
-.proj {
+.orbital-heading-frame h2 {
+  margin: 0;
+  background: linear-gradient(95deg, #f8fdff 0%, #c9f7ff 52%, #bca7ff 100%);
+  background-clip: text;
+  color: transparent;
+  font-family: "Oxanium", "Space Grotesk", sans-serif;
+  font-size: clamp(1.5rem, 2.6vw, 2.55rem);
+  font-weight: 800;
+  letter-spacing: .105em;
+  line-height: 1.1;
+  text-shadow: 0 0 22px rgb(34 211 238 / .2);
+}
+
+.orbital-heading-corner {
   position: absolute;
-  top: 0;
-  left: 50%;
-  width: var(--stage);
-  height: 100%;
-  transform: translateX(-50%);
-  pointer-events: none;
+  width: .7rem;
+  height: .7rem;
+  border-color: #4be3f5;
+  opacity: .85;
+}
+.orbital-heading-tl { top: -.22rem; left: 0; border-top: 1.5px solid; border-left: 1.5px solid; }
+.orbital-heading-br { right: 0; bottom: -.22rem; border-right: 1.5px solid; border-bottom: 1.5px solid; }
+
+.orbital-project-heading > p {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin: 0 .8rem 0 auto;
+  color: rgb(190 230 244 / .76);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: .64rem;
+  font-weight: 600;
+  letter-spacing: .2em;
+  white-space: nowrap;
+}
+.orbital-project-heading > p span {
+  width: .42rem;
+  height: .42rem;
+  border-radius: 50%;
+  background: #4be3f5;
+  box-shadow: 0 0 10px #22d3ee;
 }
 
-/* Image: same box in both states, only transformed (GPU-smooth). */
-.project-rail .proj-img {
+.orbital-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(440px, 68vh, 610px);
+  min-height: 440px;
+  overflow: hidden;
+  isolation: isolate;
+  perspective: 1400px;
+  transform-style: preserve-3d;
+  border-radius: 1.2rem;
+  --orbital-cyan: #67e8f9;
+}
+
+.orbital-stage-glow {
   position: absolute;
+  z-index: 0;
+  inset: 3% 5%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 47% 48%, rgb(34 211 238 / .105), transparent 36%),
+    radial-gradient(ellipse at 30% 55%, rgb(99 102 241 / .09), transparent 48%),
+    radial-gradient(ellipse at 76% 50%, rgb(14 165 233 / .055), transparent 32%);
+  filter: blur(20px);
+  transition: opacity .8s ease;
+}
+
+.orbital-track {
+  position: absolute;
+  z-index: 1;
   top: 50%;
-  left: 19%;
-  width: 62%;
-  pointer-events: auto;
-  transform: perspective(1700px) translate(0, -50%) rotateY(0deg) scale(1);
-  transform-origin: 0 50%;
-  filter: drop-shadow(0 26px 34px rgb(0 0 0 / 0.55));
-  transition: transform 0.6s cubic-bezier(.3, .8, .25, 1);
-  will-change: transform;
-}
-.project-rail .rail-item.is-center .proj-img {
-  transform: perspective(1700px) translate(-30.65%, -50%) rotateY(16deg) scale(0.9);
-}
-
-/* Zig-zag connector, % of the stage. Starts on the tilted image's right edge. */
-.proj-seg {
-  position: absolute;
-  z-index: 4;
-  background: #67e8f9;
-  box-shadow: 0 0 8px rgb(34 211 238 / 0.95);
-  pointer-events: none;
-  transition: transform 0.15s ease;
-}
-.proj-seg-a { left: 47.7%; top: 50%; width: 8.3%; height: 2px; margin-top: -1px; transform: scaleX(0); transform-origin: left; }
-.proj-seg-b { left: 56%; top: 36%; width: 2px; height: 14%; margin-left: -1px; transform: scaleY(0); transform-origin: bottom; }
-.proj-seg-c { left: 56%; top: 36%; width: 12.7%; height: 2px; margin-top: -1px; transform: scaleX(0); transform-origin: left; }
-
-.proj-ring {
-  position: absolute;
-  z-index: 5;
-  width: 24px;
-  height: 24px;
-  border: 2px solid #a5f3fc;
+  left: 50%;
+  width: 75%;
+  height: 88%;
+  border: 1px solid rgb(103 232 249 / .2);
   border-radius: 50%;
-  background: rgb(8 47 73 / 0.7);
-  box-shadow: 0 0 10px rgb(34 211 238 / 0.9), inset 0 0 6px rgb(34 211 238 / 0.6);
-  opacity: 0;
   pointer-events: none;
-  transform: translate(-50%, -50%) scale(0.4);
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transform: translate(-50%, -50%) rotateY(13deg) rotateZ(-8deg);
+  box-shadow: 0 0 18px rgb(34 211 238 / .055), inset 0 0 18px rgb(34 211 238 / .045);
+  transition: left 1.1s cubic-bezier(.18,.78,.22,1), width 1.1s cubic-bezier(.18,.78,.22,1), height 1.1s cubic-bezier(.18,.78,.22,1), opacity .6s;
 }
-.proj-ring::after {
+.orbital-track::before,
+.orbital-track::after {
   position: absolute;
-  inset: 6px;
+  inset: 7%;
+  border: 1px dashed rgb(103 232 249 / .13);
   border-radius: 50%;
-  background: #e0f2fe;
-  box-shadow: 0 0 6px #67e8f9;
   content: "";
 }
-.proj-ring-start { left: 47.7%; top: 50%; }
-.proj-ring-end { left: 68.7%; top: 36%; }
+.orbital-track::after {
+  inset: 17%;
+  border-style: dotted;
+  opacity: .8;
+}
+.orbital-track-inner {
+  width: 58%;
+  height: 72%;
+  border-color: rgb(167 139 250 / .13);
+  transform: translate(-50%, -50%) rotateY(-18deg) rotateZ(13deg);
+}
 
-/* Fixed slot, portrait (height > width). */
-.project-rail .proj-desc {
+/* The interaction field captures scroll/swipe gestures so the homepage scene
+   navigator does not interpret them as a request to leave Featured Projects. */
+.orbital-project-field {
   position: absolute;
-  z-index: 6;
+  z-index: auto;
+  inset: 0;
+  outline: none;
+  touch-action: none;
+  transform-style: preserve-3d;
+}
+
+.orbital-project-module {
+  position: absolute;
   top: 50%;
-  left: 69%;
+  left: 50%;
   display: flex;
-  width: 30%;
-  height: 92%;
+  width: clamp(112px, 11.5vw, 166px);
   flex-direction: column;
-  padding: clamp(1.1rem, 1.6vw, 1.6rem);
+  align-items: stretch;
+  padding: .34rem;
   overflow: hidden;
-  border: 1px solid rgb(103 232 249 / 0.45);
-  border-radius: 1.2rem;
-  background: linear-gradient(145deg, rgb(11 29 49 / 0.98), rgb(5 13 27 / 0.99));
-  box-shadow: 0 24px 50px -16px rgb(0 0 0 / 0.95), 0 0 32px -8px rgb(34 211 238 / 0.5);
+  border: 1px solid rgb(103 232 249 / .55);
+  border-radius: .72rem;
+  background: linear-gradient(150deg, rgb(8 24 43 / .97), rgb(4 12 27 / .96));
+  box-shadow: 0 9px 28px rgb(0 0 0 / .58), 0 0 19px rgb(34 211 238 / .22), inset 0 0 14px rgb(34 211 238 / .07);
+  color: #effbff;
+  text-align: left;
+  cursor: pointer;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  transition: border-color .35s ease, box-shadow .35s ease, opacity .4s ease, filter .4s ease;
+  will-change: left, top, transform;
+}
+.orbital-project-module:hover,
+.orbital-project-module:focus-visible,
+.orbital-project-module.is-selected {
+  border-color: #a5f3fc;
+  box-shadow: 0 0 0 1px rgb(103 232 249 / .32), 0 0 27px rgb(34 211 238 / .55), 0 16px 36px rgb(0 0 0 / .7);
+}
+.orbital-project-module:focus-visible { outline: 2px solid #a5f3fc; outline-offset: 4px; }
+
+.orbital-module-index {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .05rem .18rem .28rem;
+  color: #9ebbc9;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: .48rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+}
+.orbital-module-screen {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid rgb(103 232 249 / .25);
+  border-radius: .4rem;
+  background: #020916;
+}
+.orbital-module-screen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .94;
+  transition: transform .6s ease, opacity .4s ease;
+}
+.orbital-project-module:hover .orbital-module-screen img { transform: scale(1.06); opacity: 1; }
+.orbital-module-scan {
+  position: absolute;
+  inset: -100% 0 auto;
+  height: 45%;
+  background: linear-gradient(transparent, rgb(103 232 249 / .2), transparent);
   opacity: 0;
   pointer-events: none;
-  transform: translate(1rem, -50%);
-  transition: opacity 0.12s ease, transform 0.12s ease;
 }
-.proj-description {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 9;
-}
-
-/* Reveal: tilt + line start together (0s); description lands as the line ends. */
-.rail-item.is-center .proj-seg-a { transform: scaleX(1); transition: transform 0.2s ease-out 0s; }
-.rail-item.is-center .proj-seg-b { transform: scaleY(1); transition: transform 0.15s linear 0.2s; }
-.rail-item.is-center .proj-seg-c { transform: scaleX(1); transition: transform 0.2s ease-out 0.35s; }
-.rail-item.is-center .proj-ring { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-.rail-item.is-center .proj-ring-start { transition-delay: 0s; }
-.rail-item.is-center .proj-ring-end { transition-delay: 0.5s; }
-.project-rail .rail-item.is-center .proj-desc {
+.orbital-project-module.is-selected .orbital-module-scan {
   opacity: 1;
-  pointer-events: auto;
-  transform: translate(0, -50%);
-  transition: opacity 0.25s ease 0.5s, transform 0.3s cubic-bezier(.2, .8, .3, 1) 0.5s;
+  animation: orbital-module-scan .75s ease-out both;
+}
+.orbital-module-title {
+  display: -webkit-box;
+  min-height: 2.25em;
+  margin: .34rem .1rem .12rem;
+  overflow: hidden;
+  color: #eefaff;
+  font-size: .61rem;
+  font-weight: 700;
+  line-height: 1.12;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.orbital-module-status {
+  display: flex;
+  align-items: center;
+  gap: .32rem;
+  padding: 0 .1rem .08rem;
+  color: #7dd3c7;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: .45rem;
+  letter-spacing: .1em;
+}
+.orbital-module-status span {
+  width: .32rem;
+  height: .32rem;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 7px rgb(52 211 153 / .8);
 }
 
+.orbital-spacecraft {
+  position: absolute;
+  z-index: 13;
+  top: 51%;
+  left: 50%;
+  width: min(76%, 1120px);
+  pointer-events: none;
+  transform: translate3d(-50%, -50%, 0);
+  transform-origin: 50% 50%;
+  transition: left 1.05s cubic-bezier(.18,.78,.22,1), width 1.05s cubic-bezier(.18,.78,.22,1), transform 1.15s cubic-bezier(.18,.78,.22,1), filter 1s ease;
+  filter: drop-shadow(0 22px 36px rgb(0 0 0 / .55));
+  will-change: left, transform;
+}
+.orbital-spacecraft > img {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 18px rgb(34 211 238 / .22));
+  animation: spacecraft-hover 6s ease-in-out infinite;
+}
+.orbital-spacecraft-aura {
+  position: absolute;
+  z-index: 0;
+  top: 27%;
+  right: -2%;
+  width: 26%;
+  height: 46%;
+  border-radius: 50%;
+  background: rgb(34 211 238 / .24);
+  filter: blur(35px);
+  opacity: .35;
+  transition: opacity .7s ease, filter .7s ease;
+}
+.orbital-emitter-core {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  right: 1.5%;
+  width: 3.2%;
+  aspect-ratio: 1;
+  border: 1px solid rgb(207 250 254 / .8);
+  border-radius: 50%;
+  background: radial-gradient(circle, #efffff 0 12%, #67e8f9 25%, rgb(34 211 238 / .35) 56%, transparent 72%);
+  box-shadow: 0 0 12px #67e8f9, 0 0 28px rgb(34 211 238 / .8);
+  opacity: 0;
+  transform: translate(50%, -50%) scale(.55);
+  transition: opacity .35s ease .15s, transform .5s ease;
+}
+
+/* The selected ship moves left and recedes in depth to make projection space. */
+.orbital-stage.is-project-selected .orbital-spacecraft {
+  left: 30.8%;
+  width: min(70%, 1200px);
+  transform: translate3d(-50%, -50%, -115px) rotateY(-8deg) scale(.96);
+  filter: drop-shadow(0 28px 46px rgb(0 0 0 / .7));
+}
+.orbital-stage.is-project-selected .orbital-spacecraft-aura { opacity: .85; filter: blur(45px); }
+.orbital-stage.is-project-selected .orbital-emitter-core { opacity: 1; transform: translate(50%, -50%) scale(1.2); }
+.orbital-stage.is-project-selected .orbital-track-outer { left: 31%; width: 57%; height: 76%; opacity: .8; }
+.orbital-stage.is-project-selected .orbital-track-inner { left: 31%; width: 45%; height: 62%; opacity: .65; }
+
+.orbital-projection-beam {
+  position: absolute;
+  z-index: 19;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease;
+}
+.orbital-stage.is-project-selected .orbital-projection-beam { opacity: 1; }
+.orbital-beam-cone {
+  fill: url(#orbital-beam-gradient);
+  opacity: 0;
+  transform-origin: 620px 300px;
+  animation: orbital-beam-cone .55s ease-out .68s both;
+}
+.orbital-beam-halo {
+  fill: none;
+  stroke: #22d3ee;
+  stroke-width: 19;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: orbital-beam-halo .55s ease-out .68s both;
+}
+.orbital-beam-line,
+.orbital-beam-core {
+  fill: none;
+  stroke: url(#orbital-beam-gradient);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: orbital-beam-draw .52s cubic-bezier(.2,.85,.2,1) .68s forwards;
+}
+.orbital-beam-line { stroke-width: 7; filter: drop-shadow(0 0 9px #22d3ee); }
+.orbital-beam-core { stroke-width: 2; stroke: #e8fdff; animation-delay: .78s; }
+.orbital-beam-pulse {
+  fill: #eaffff;
+  filter: drop-shadow(0 0 5px #67e8f9) drop-shadow(0 0 12px #22d3ee);
+  opacity: 0;
+  animation: orbital-pulse-appear .15s ease 1.18s forwards;
+}
+.orbital-beam-target {
+  fill: rgb(8 47 73 / .35);
+  stroke: #a5f3fc;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 8px #22d3ee);
+  opacity: 0;
+  transform-origin: 692px 300px;
+  animation: orbital-target-arrive .36s cubic-bezier(.2,.85,.2,1) 1.1s forwards;
+}
+
+.project-projection-panel {
+  position: absolute;
+  z-index: 32;
+  top: 8%;
+  right: 2.5%;
+  display: flex;
+  width: 28.5%;
+  height: 84%;
+  flex-direction: column;
+  padding: clamp(1rem, 1.65vw, 1.65rem);
+  overflow: hidden;
+  border: 1px solid rgb(103 232 249 / .55);
+  border-radius: 1.05rem;
+  background:
+    linear-gradient(145deg, rgb(10 29 50 / .985), rgb(4 12 27 / .99)),
+    #061224;
+  box-shadow: 0 24px 65px rgb(0 0 0 / .62), 0 0 34px rgb(34 211 238 / .18), inset 0 0 28px rgb(34 211 238 / .045);
+  color: #f0f9ff;
+  opacity: 0;
+  visibility: hidden;
+  clip-path: inset(0 100% 0 0);
+  transform: perspective(900px) rotateY(-18deg) translateX(-18px) scale(.97);
+  transform-origin: left center;
+  animation: none;
+}
+.orbital-stage.is-project-selected .project-projection-panel {
+  visibility: visible;
+  animation: orbital-panel-project .72s cubic-bezier(.16,.86,.22,1) 1.13s both;
+}
+
+.projection-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding-bottom: .72rem;
+  border-bottom: 1px solid rgb(103 232 249 / .16);
+}
+.projection-kicker,
+.projection-online {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  color: #a8c9d8;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: .54rem;
+  font-weight: 600;
+  letter-spacing: .11em;
+}
+.projection-online { color: #71e3c0; font-size: .5rem; }
+.projection-online i { width: .38rem; height: .38rem; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; }
+
+.projection-panel-body {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: .85rem .05rem .55rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(103 232 249 / .3) transparent;
+}
+.projection-category {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  max-width: 100%;
+  padding: .35rem .55rem;
+  border: 1px solid rgb(103 232 249 / .35);
+  border-radius: .42rem;
+  background: rgb(34 211 238 / .085);
+  color: #c7f6ff;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: .56rem;
+  font-weight: 600;
+  letter-spacing: .065em;
+}
+.projection-panel-body h3 {
+  margin: .78rem 0 0;
+  color: #f8fcff;
+  font-family: "Oxanium", "Space Grotesk", sans-serif;
+  font-size: clamp(1.05rem, 1.48vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.12;
+  text-wrap: balance;
+  text-shadow: 0 0 18px rgb(34 211 238 / .12);
+}
+.projection-description {
+  margin: .72rem 0 0;
+  color: #c1d0dc;
+  font-size: clamp(.69rem, .76vw, .82rem);
+  line-height: 1.62;
+}
+.projection-highlights { margin-top: .9rem; }
+.projection-section-label {
+  display: block;
+  margin-bottom: .42rem;
+  color: #80dce9;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: .53rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+.projection-highlight {
+  display: flex;
+  align-items: flex-start;
+  gap: .48rem;
+  margin-top: .38rem;
+  color: #d2e2eb;
+  font-size: .66rem;
+  line-height: 1.4;
+}
+.projection-highlight > span { flex: 0 0 auto; color: #67e8f9; font-size: .63rem; }
+.projection-highlight p { margin: 0; }
+.projection-technologies { margin-top: .9rem; }
+.projection-tech-list { display: flex; flex-wrap: wrap; gap: .34rem; }
+.projection-tech-list > span {
+  padding: .24rem .48rem;
+  border: 1px solid rgb(103 232 249 / .25);
+  border-radius: 999px;
+  background: rgb(34 211 238 / .075);
+  color: #d9f5fb;
+  font-size: .58rem;
+  line-height: 1.2;
+}
+
+.projection-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .9rem;
+  padding-top: .8rem;
+  border-top: 1px solid rgb(103 232 249 / .14);
+}
+.projection-live-link,
+.projection-details-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .42rem;
+  min-height: 2.25rem;
+  font-size: .68rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform .2s ease, filter .2s ease, color .2s ease;
+}
+.projection-live-link {
+  padding: .45rem .78rem;
+  border-radius: .55rem;
+  background: linear-gradient(105deg, #22d3ee, #8beafa);
+  box-shadow: 0 0 22px rgb(34 211 238 / .32);
+  color: #032235;
+}
+.projection-details-link { color: #bcecf5; }
+.projection-live-link:hover,
+.projection-details-link:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.projection-close {
+  position: absolute;
+  z-index: 3;
+  top: .55rem;
+  right: .55rem;
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border: 1px solid rgb(103 232 249 / .25);
+  border-radius: 50%;
+  background: rgb(4 15 29 / .82);
+  color: #9bdce8;
+  cursor: pointer;
+}
+.projection-corner {
+  position: absolute;
+  width: .9rem;
+  height: .9rem;
+  pointer-events: none;
+}
+.projection-corner-tl { top: -.5px; left: -.5px; border-top: 2px solid #a5f3fc; border-left: 2px solid #a5f3fc; border-top-left-radius: 1rem; }
+.projection-corner-br { right: -.5px; bottom: -.5px; border-right: 2px solid #a5f3fc; border-bottom: 2px solid #a5f3fc; border-bottom-right-radius: 1rem; }
+
+.orbital-stage-footer {
+  position: absolute;
+  z-index: 38;
+  right: 1.2%;
+  bottom: .3rem;
+  left: 1.2%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 2rem;
+  pointer-events: none;
+}
+.orbital-stage-footer > * { pointer-events: auto; }
+.orbital-rotation-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  color: #c4e4ec;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: .58rem;
+}
+.orbital-rotation-controls i { color: #628394; font-style: normal; }
+.orbital-rotation-controls button,
+.orbital-return-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  min-width: 1.8rem;
+  min-height: 1.8rem;
+  border: 1px solid rgb(103 232 249 / .28);
+  border-radius: .45rem;
+  background: rgb(5 18 34 / .76);
+  color: #a5f3fc;
+  cursor: pointer;
+}
+.orbital-return-button { padding: .35rem .65rem; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .55rem; letter-spacing: .08em; }
+.orbital-instruction {
+  color: rgb(176 215 229 / .72);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: .52rem;
+  letter-spacing: .13em;
+  text-align: center;
+}
+.orbital-archive-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .32rem;
+  color: #a5e9f4;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: .55rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-decoration: none;
+}
+.orbital-archive-link:hover { color: #fff; }
+
+@keyframes spacecraft-hover {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes orbital-module-scan {
+  from { transform: translateY(-180%); }
+  to { transform: translateY(350%); }
+}
+@keyframes orbital-beam-draw { to { stroke-dashoffset: 0; } }
+@keyframes orbital-beam-halo { 0% { opacity: 0; } 30% { opacity: .75; } 100% { opacity: .32; } }
+@keyframes orbital-beam-cone { 0% { opacity: 0; transform: scaleX(.1); } 100% { opacity: .48; transform: scaleX(1); } }
+@keyframes orbital-pulse-appear { to { opacity: 1; } }
+@keyframes orbital-target-arrive { from { opacity: 0; transform: scale(.15); } to { opacity: 1; transform: scale(1); } }
+@keyframes orbital-panel-project {
+  0% { opacity: 0; clip-path: inset(0 100% 0 0); transform: perspective(900px) rotateY(-18deg) translateX(-18px) scale(.97); }
+  65% { opacity: 1; clip-path: inset(0 0 0 0); transform: perspective(900px) rotateY(3deg) translateX(0) scale(1.01); }
+  100% { opacity: 1; clip-path: inset(0 0 0 0); transform: perspective(900px) rotateY(0) translateX(0) scale(1); }
+}
+
+/* Medium screens keep the emitter-to-panel line but give the panel a little more width. */
 @media (min-width: 768px) and (max-width: 1100px) {
-  .project-rail { height: clamp(32rem, 66vh, 36rem); }
+  .orbital-project-module { width: 124px; }
+  .project-projection-panel { width: 32%; right: 1.5%; padding: .9rem; }
+  .orbital-stage.is-project-selected .orbital-spacecraft { left: 29%; width: 68%; transform: translate3d(-50%, -50%, -100px) rotateY(-7deg) scale(.98); }
+  .orbital-stage.is-project-selected .orbital-track-outer,
+  .orbital-stage.is-project-selected .orbital-track-inner { left: 29%; }
+  .projection-panel-body h3 { font-size: 1.05rem; }
+  .projection-description { font-size: .68rem; }
+  .projection-highlight { font-size: .61rem; }
 }
 
-/* Phones: image first, description below once revealed; no connector. */
+/* Mobile: the ship and orbit occupy the upper half, with the projection below. */
 @media (max-width: 767px) {
-  .project-rail { height: auto; align-items: flex-start; padding: 1rem 0 2rem; }
-  .rail-item { width: 86vw; height: auto; }
-  .proj { position: relative; left: auto; width: 100%; height: auto; transform: none; pointer-events: auto; display: flex; flex-direction: column; gap: 0.9rem; }
-  .project-rail .proj-img { position: relative; top: auto; left: auto; width: 100%; transform: none !important; }
-  .proj-seg, .proj-ring { display: none; }
-  .project-rail .proj-desc { position: relative; top: auto; left: auto; display: none; width: 100%; height: auto; transform: none; }
-  .project-rail .rail-item.is-center .proj-desc { display: flex; transform: none; transition-delay: 0s; }
+  .orbital-project-section { padding: .25rem .65rem .35rem; }
+  .orbital-project-heading { min-height: 2.9rem; margin-bottom: .1rem; }
+  .orbital-heading-frame h2 { font-size: clamp(1.25rem, 6vw, 1.8rem); letter-spacing: .07em; }
+  .orbital-project-heading > p { margin-right: .2rem; font-size: .43rem; letter-spacing: .09em; }
+  .orbital-stage { height: 690px; min-height: 690px; border-radius: .8rem; perspective: 900px; }
+  .orbital-track-outer { top: 29%; width: 92%; height: 47%; }
+  .orbital-track-inner { top: 29%; width: 70%; height: 39%; }
+  .orbital-project-field { inset: 0; }
+  .orbital-project-module { width: clamp(84px, 23vw, 112px); padding: .25rem; border-radius: .55rem; }
+  .orbital-module-index { font-size: .38rem; }
+  .orbital-module-title { font-size: .49rem; min-height: 2.2em; }
+  .orbital-module-status { font-size: .37rem; }
+  .orbital-spacecraft { top: 29%; width: 91%; }
+  .orbital-spacecraft > img { animation-duration: 7s; }
+  .orbital-stage.is-project-selected .orbital-spacecraft { top: 25%; left: 50%; width: 77%; transform: translate3d(-50%, -50%, -85px) rotateY(-5deg) scale(.96); }
+  .orbital-stage.is-project-selected .orbital-track-outer { top: 25%; left: 50%; width: 82%; height: 43%; }
+  .orbital-stage.is-project-selected .orbital-track-inner { top: 25%; left: 50%; width: 66%; height: 36%; }
+  .project-projection-panel { top: 52%; right: 3%; left: 3%; width: auto; height: 44%; padding: .85rem; border-radius: .85rem; }
+  .projection-panel-header { padding-bottom: .48rem; }
+  .projection-kicker, .projection-online { font-size: .45rem; }
+  .projection-panel-body { padding-top: .55rem; }
+  .projection-category { font-size: .48rem; }
+  .projection-panel-body h3 { margin-top: .52rem; font-size: 1.12rem; }
+  .projection-description { margin-top: .45rem; font-size: .67rem; line-height: 1.42; }
+  .projection-highlights { margin-top: .55rem; }
+  .projection-highlight { margin-top: .25rem; font-size: .57rem; }
+  .projection-technologies { margin-top: .6rem; }
+  .projection-tech-list > span { padding: .2rem .38rem; font-size: .5rem; }
+  .projection-actions { padding-top: .5rem; gap: .65rem; }
+  .projection-live-link, .projection-details-link { min-height: 1.9rem; font-size: .6rem; }
+  .orbital-stage-footer { right: 2%; bottom: .22rem; left: 2%; min-height: 1.8rem; }
+  .orbital-rotation-controls { gap: .35rem; }
+  .orbital-rotation-controls button { min-width: 1.65rem; min-height: 1.65rem; }
+  .orbital-instruction { display: none; }
+  .orbital-archive-link { font-size: .48rem; }
+  .orbital-stage.is-project-selected .orbital-project-field { inset: 0; }
+  .orbital-projection-beam { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .proj-img, .proj-desc, .proj-seg, .proj-ring, .rail-item { transition: none !important; }
+  .orbital-spacecraft > img { animation: none; }
+  .orbital-track { transition: none; }
+  .orbital-module-scan { animation: none !important; }
+  .orbital-beam-cone,
+  .orbital-beam-halo,
+  .orbital-beam-line,
+  .orbital-beam-core,
+  .orbital-beam-pulse,
+  .orbital-beam-target,
+  .project-projection-panel { animation: none !important; }
+  .project-projection-panel { visibility: visible; opacity: 1; clip-path: none; transform: none; }
 }
