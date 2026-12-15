@@ -194,7 +194,6 @@ function ProjectScreen({
   isSelected,
   isScanning,
   onSelect,
-  cardRef,
   scale,
 }: {
   project: Project;
@@ -203,14 +202,12 @@ function ProjectScreen({
   isSelected: boolean;
   isScanning: boolean;
   onSelect: (offset: number) => void;
-  cardRef: (el: HTMLButtonElement | null) => void;
   scale: number;
 }) {
   const { carousel } = FEATURED_CONFIG;
 
   return (
     <button
-      ref={cardRef}
       type="button"
       className={`fc-card ${Math.abs(offset) < 0.35 ? "is-center-focus" : ""} ${isScanning ? "is-scanning" : ""}`}
       style={{
@@ -263,7 +260,9 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
 
   const [scale, setScale] = useState(getCarouselScale);
   const scaleRef = useRef(scale);
-  scaleRef.current = scale;
+  useEffect(() => {
+    scaleRef.current = scale;
+  }, [scale]);
   useEffect(() => {
     const onResize = () => {
       const next = getCarouselScale();
@@ -272,12 +271,10 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
-  const cardEls = useRef<(HTMLButtonElement | null)[]>([]);
   const kickRef = useRef<() => void>(() => {});
   // Card poses are written straight to the DOM while spinning; React only
   // re-renders when the selection or phase changes.
-  // eslint-disable-next-line react-hooks/refs
-  const scrollPos = scrollPosRef.current;
+  const [scrollPos, setScrollPos] = useState<number>(initialIndex);
   const [selectedIndex, setSelectedIndex] = useState<number>(initialIndex);
   const [phase, setPhase] = useState<ScanPhase>("scanning");
   const [scanRun, setScanRun] = useState<number>(1);
@@ -312,13 +309,15 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
   useEffect(() => {
     if (slotCount === 0) return;
     let rafId = 0;
-    let lastTime = performance.now();
+    let lastTime = 0;
     let running = false;
     let visible = true;
 
     const applyPoses = (pos: number) => {
+      const cards = viewportRef.current?.querySelectorAll<HTMLButtonElement>(".fc-card");
+      if (!cards) return;
       for (let i = 0; i < slotCount; i++) {
-        const el = cardEls.current[i];
+        const el = cards[i];
         if (!el) continue;
         const offset = wrapCircularOffset(i, pos, slotCount);
         Object.assign(el.style, poseStyle(offset, scaleRef.current));
@@ -354,8 +353,12 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
         && velocityRef.current === 0
         && Math.abs(targetPosRef.current - scrollPosRef.current) <= 0.0004
         && Math.abs(Math.round(targetPosRef.current) - targetPosRef.current) <= 0.0004;
-      if (visible && !settled) rafId = window.requestAnimationFrame(tick);
-      else running = false;
+      if (visible && !settled) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        running = false;
+        if (settled) setScrollPos(scrollPosRef.current);
+      }
     };
 
     const kick = () => {
@@ -544,9 +547,6 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
                   isScanning={isSelected && phase === "scanning"}
                   onSelect={rotateByOffset}
                   scale={scale}
-                  cardRef={(el) => {
-                    cardEls.current[slotIndex] = el;
-                  }}
                 />
               );
             })}
