@@ -452,3 +452,108 @@
     animation: none;
   }
 }
+
+/* ---- Phones: one card at a time, compact ---------------------------------- */
+@media (max-width: 900px) {
+  .project-scanner-stage--mobile {
+    padding: 0.25rem 0 4rem;
+  }
+
+  .project-scanner-stage--mobile > .fc-heading {
+    margin: 0 0 0.5rem 0.5rem;
+  }
+
+  .fcm-track {
+    gap: 1rem;
+    padding: 0.25rem 0.5rem 0.4rem;
+    scroll-padding-inline: 0.5rem;
+  }
+
+  .fcm-card {
+    flex: 0 0 100%;
+    scroll-snap-stop: normal;
+  }
+
+  .fcm-image {
+    aspect-ratio: 2 / 1;
+  }
+
+  .fcm-body {
+    gap: 0.4rem;
+    padding: 0.55rem 0.65rem 0.65rem;
+  }
+
+  .project-scanner-stage--mobile .fcm-body .project-panel-body {
+    gap: 0.5rem;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .project-scanner-stage--mobile .fcm-body .project-panel-title-row {
+    gap: 0.4rem;
+  }
+
+  .project-scanner-stage--mobile .fcm-body .project-panel-category {
+    margin: 0 0 0.1rem;
+    font-size: 0.55rem;
+  }
+
+  .project-scanner-stage--mobile .fcm-body .project-panel-title-row h3 {
+    max-width: 100%;
+    font-size: 1.1rem;
+    line-height: 1.2;
+  }
+
+  .project-scanner-stage--mobile .fcm-body .project-panel-description {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  .project-scanner-stage--mobile .fcm-body .project-panel-capabilities,
+  .project-scanner-stage--mobile .fcm-body .project-panel-tech {
+    padding-top: 0.35rem;
+  }
+
+  .project-scanner-stage--mobile .fcm-body .project-panel-section-label {
+    margin-bottom: 0.25rem;
+    font-size: 0.55rem;
+  }
+
+  .project-scanner-stage--mobile .fcm-body .project-panel-capabilities ul {
+    gap: 0.2rem;
+  }
+
+  .project-scanner-stage--mobile .fcm-body .project-panel-capabilities li {
+    gap: 0.35rem;
+    font-size: 0.72rem;
+    line-height: 1.35;
+  }
+
+  .project-scanner-stage--mobile .fcm-body .project-tech-list {
+    gap: 0.25rem;
+  }
+
+  .project-scanner-stage--mobile .fcm-body .project-tech-list span {
+    padding: 0.15rem 0.45rem;
+    font-size: 0.6rem;
+  }
+
+  .project-scanner-stage--mobile .fcm-body .project-panel-actions {
+    gap: 0.4rem;
+    padding: 0.3rem 0 0;
+  }
+
+  .project-scanner-stage--mobile .fcm-body .project-panel-actions a {
+    gap: 0.25rem;
+    padding: 0.35rem 0.65rem;
+    border-radius: 8px;
+    font-size: 0.7rem;
+    line-height: 1.2;
+  }
+
+  .project-scanner-stage--mobile .fcm-body .project-panel-actions a svg {
+    width: 12px;
+    height: 12px;
+  }
+}

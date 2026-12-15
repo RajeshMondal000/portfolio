@@ -259,6 +259,50 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
   const selectedRealIndexRef = useRef<number>(initialIndex);
 
   const [isPhone, setIsPhone] = useState(() => typeof window !== "undefined" && window.innerWidth <= MOBILE_MAX);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const loopCount = projects.length > 1 ? 3 : 1;
+  // Infinite circular swipe on phones: three copies of the list; whenever the
+  // scroll goes idle it is silently moved back to the middle copy.
+  useEffect(() => {
+    const track = trackRef.current;
+    const n = projects.length;
+    if (!isPhone || !track || loopCount === 1) return;
+
+    const geometry = () => {
+      const first = track.children[0] as HTMLElement | undefined;
+      const middle = track.children[n] as HTMLElement | undefined;
+      if (!first || !middle) return null;
+      const set = middle.offsetLeft - first.offsetLeft;
+      return { set, pitch: set / n };
+    };
+    const recenter = () => {
+      const g = geometry();
+      if (!g || g.set <= 0) return;
+      const index = Math.round(track.scrollLeft / g.pitch);
+      if (index < n) track.scrollLeft += g.set;
+      else if (index >= 2 * n) track.scrollLeft -= g.set;
+    };
+
+    recenter();
+    const start = geometry();
+    if (start) track.scrollLeft = start.set; // begin on project 1 of the middle copy
+
+    let timer = 0;
+    const onScroll = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(recenter, 140);
+    };
+    track.addEventListener("scroll", onScroll, { passive: true });
+    track.addEventListener("scrollend", recenter);
+    window.addEventListener("resize", recenter);
+    return () => {
+      window.clearTimeout(timer);
+      track.removeEventListener("scroll", onScroll);
+      track.removeEventListener("scrollend", recenter);
+      window.removeEventListener("resize", recenter);
+    };
+  }, [isPhone, loopCount, projects.length]);
+
   const [scale, setScale] = useState(getCarouselScale);
   const scaleRef = useRef(scale);
   useEffect(() => {
@@ -508,18 +552,23 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
         </header>
 
         <div className="fcm-wrap">
-          <div className="fcm-track" role="region" aria-label="Featured projects, swipe sideways" tabIndex={0}>
-            {projects.map((project, index) => (
-              <article className="fcm-card" key={project.slug}>
+          <div ref={trackRef} className="fcm-track" role="region" aria-label="Featured projects, swipe sideways" tabIndex={0}>
+            {Array.from({ length: loopCount }, (_, copy) => projects.map((project, index) => (
+              <article
+                className="fcm-card"
+                key={`${copy}-${project.slug}`}
+                inert={loopCount > 1 && copy !== 1}
+                aria-hidden={loopCount > 1 && copy !== 1 ? true : undefined}
+              >
                 <div className="fcm-image">
                   <span className="fc-card-module">MODULE {String(index + 1).padStart(2, "0")}</span>
-                  <img src={project.image} alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" draggable={false} />
+                  <img src={project.image} alt="" loading={copy === 1 && index === 0 ? "eager" : "lazy"} decoding="async" draggable={false} />
                 </div>
                 <div className="fcm-body">
                   <PanelContent project={project} />
                 </div>
               </article>
-            ))}
+            ))).flat()}
           </div>
 
           <div className="fc-ship fcm-ship" aria-hidden="true">
