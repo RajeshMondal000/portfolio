@@ -2,7 +2,7 @@ import { SECTION_IDS } from "../constants/sections";
 import type { Navigation } from "../types/navigation";
 
 /**
- * Primary navigation order. Projects scrolls to the Featured Projects section.
+ * Primary navigation order. Projects jumps to the featured projects section.
  */
 export const navigation: Navigation[] = [
   { name: "Home", path: "/" },

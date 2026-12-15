@@ -8,13 +8,15 @@ import { socialLinks } from "./social";
 import { buildSystemInstruction } from "../../functions/api/_knowledge";
 
 describe("portfolio data", () => {
-  it("gives sections to the home page and keeps one separate route", () => {
+  it("gives sections to the home page and links Projects to Featured Projects", () => {
     const targets = navigation.map(({ path, section }) => `${path}#${section ?? ""}`);
 
     expect(new Set(targets).size).toBe(targets.length);
-    expect(navigation.filter(({ path }) => path !== "/")).toEqual([
-      { name: "Projects", path: "/projects" },
-    ]);
+    expect(navigation.find(({ name }) => name === "Projects")).toEqual({
+      name: "Projects",
+      path: "/",
+      section: "featured-projects",
+    });
   });
 
   it("has the required profile details", () => {
