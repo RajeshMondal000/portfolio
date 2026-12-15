@@ -17,11 +17,14 @@ const STRIPS = 14;
 const SPAN = (180 / Math.PI) / RADIUS_K; // angle covered by one card (deg)
 const STEP = SPAN + 1.2; // angle between neighbouring cards (deg)
 
-/** Cylinder placement per state, % of the stage (s = card scale, side = neighbour opacity). */
-const SHAPES = {
-  desktop: { idle: { cx: 50, cy: 52, s: 1, side: 1 }, selected: { cx: 51.6, cy: 53, s: 0.36, side: 0 } }, // chosen card shrinks into the ship's lens
-  mobile: { idle: { cx: 50, cy: 40, s: 0.85, side: 1 }, selected: { cx: 50, cy: 19, s: 0.55, side: 0 } },
-};
+/**
+ * Alignment anchors, as fractions of the (trimmed) ship image. The cards are
+ * measured from the ship itself every frame, so they stay locked between the
+ * two rings at any screen size.
+ */
+const GAP = { cx: 0.45, cy: 0.48, width: { desktop: 0.38, mobile: 0.5 } }; // card zone between the rings
+const TILT = -22; // deg: left end of the cylinder goes back, right end comes toward the viewer (same as the ship)
+const LENS_S = 0.3; // card scale while it shrinks into the ship's lens
 
 /**
  * Portrait project cards sit on a vertical cylinder in front of the ship: the
@@ -32,6 +35,9 @@ const SHAPES = {
  */
 export default function OrbitalProjectStage({ projects }: { projects: Project[] }) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const shipRef = useRef<HTMLDivElement>(null);
+  const emitterRef = useRef<HTMLSpanElement>(null);
+  const beamRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
   const drumRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
@@ -68,21 +74,23 @@ export default function OrbitalProjectStage({ projects }: { projects: Project[] 
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
-    const size = { w: 0, h: 0, ch: 0, radius: 0 };
+    const size = { ch: 0, radius: 0 };
     const measure = () => {
-      size.w = stage.clientWidth;
-      size.h = stage.clientHeight;
+      const ship = shipRef.current;
+      if (!ship) return;
       const mobile = window.innerWidth <= 767;
-      size.ch = Math.min(size.h * 0.7, (size.w * (mobile ? 0.86 : 0.46)) / ASPECT);
+      // card width = the gap between the rings (offsetWidth ignores CSS transforms)
+      const cardW = ship.offsetWidth * (mobile ? GAP.width.mobile : GAP.width.desktop);
+      size.ch = cardW / ASPECT;
       size.radius = size.ch * RADIUS_K;
-      stage.style.setProperty("--cw", `${size.ch * ASPECT}px`);
+      stage.style.setProperty("--cw", `${cardW}px`);
       stage.style.setProperty("--ch", `${size.ch}px`);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(stage);
 
-    const cur = { ...SHAPES.desktop.idle };
+    let cur: { cx: number; cy: number; s: number; side: number } | null = null;
     let pos = posTarget.current;
     let frame = 0;
     let previous = 0;
@@ -91,17 +99,38 @@ export default function OrbitalProjectStage({ projects }: { projects: Project[] 
       const dt = Math.min(40, previous ? now - previous : 16);
       previous = now;
       const selected = selectedRef.current;
-      const shapes = window.innerWidth <= 767 ? SHAPES.mobile : SHAPES.desktop;
-      const goal = selected >= 0 ? shapes.selected : shapes.idle;
+      const ship = shipRef.current;
+      const emitter = emitterRef.current;
+      if (!ship || !emitter) { frame = requestAnimationFrame(tick); return; }
+
+      // Where things really are on screen right now (relative to the stage).
+      const sr = stage.getBoundingClientRect();
+      const rr = ship.getBoundingClientRect();
+      const er = emitter.getBoundingClientRect();
+      const emitX = er.left + er.width / 2 - sr.left;
+      const emitY = er.top + er.height / 2 - sr.top;
+      const goal = selected >= 0
+        ? { cx: emitX, cy: emitY, s: LENS_S, side: 0 }
+        : { cx: rr.left - sr.left + rr.width * GAP.cx, cy: rr.top - sr.top + rr.height * GAP.cy, s: 1, side: 1 };
+      if (!cur) cur = { ...goal };
       const ease = 1 - Math.exp(-dt / 200);
-      (Object.keys(cur) as Array<keyof typeof cur>).forEach((k) => { cur[k] += (goal[k] - cur[k]) * ease; });
+      (Object.keys(cur) as Array<keyof typeof cur>).forEach((k) => { cur![k] += (goal[k] - cur![k]) * ease; });
       pos += (posTarget.current - pos) * (1 - Math.exp(-dt / 130));
 
-      const cx = (size.w * cur.cx) / 100;
-      const cy = (size.h * cur.cy) / 100;
+      // Beam starts at the ship's lens and ends at the project panel.
+      if (beamRef.current) {
+        beamRef.current.style.left = `${emitX}px`;
+        beamRef.current.style.top = `${emitY}px`;
+        const panel = stage.querySelector<HTMLElement>(".project-projection-panel");
+        const endX = panel ? panel.getBoundingClientRect().left - sr.left : sr.width * 0.705;
+        beamRef.current.style.width = `${Math.max(0, endX - emitX)}px`;
+      }
+
+      const cx = cur.cx;
+      const cy = cur.cy;
       if (cardsRef.current) cardsRef.current.style.perspectiveOrigin = `${cx}px ${cy}px`;
       if (drumRef.current) {
-        drumRef.current.style.transform = `translate3d(${cx}px, ${cy}px, 0) translateZ(${-size.radius * cur.s}px) scale3d(${cur.s}, ${cur.s}, ${cur.s}) rotateX(${pos * STEP}deg)`;
+        drumRef.current.style.transform = `translate3d(${cx}px, ${cy}px, 0) rotateY(${TILT}deg) translateZ(${-size.radius * cur.s}px) scale3d(${cur.s}, ${cur.s}, ${cur.s}) rotateX(${pos * STEP}deg)`;
       }
 
       for (let i = 0; i < count; i++) {
@@ -111,7 +140,7 @@ export default function OrbitalProjectStage({ projects }: { projects: Project[] 
         o -= count * Math.round(o / count); // shortest loop distance
         const a = Math.abs(o);
         let opacity = a <= 1 ? 1 - 0.12 * a : Math.max(0, 0.88 - (a - 1) * 0.75);
-        if (selected >= 0 && i !== selected) opacity *= cur.side;
+        if (selected >= 0 && i !== selected) opacity *= cur!.side;
         card.style.setProperty("--o", String(opacity)); // opacity lives on the strips (keeps 3D intact)
         card.style.pointerEvents = opacity < 0.2 ? "none" : "auto";
       }
@@ -182,12 +211,12 @@ export default function OrbitalProjectStage({ projects }: { projects: Project[] 
       className={`orbital-stage ${selectedProject ? "is-project-selected" : ""}`}
     >
       <div className="orbital-stage-glow" aria-hidden="true" />
-      <div className="orbital-spacecraft" aria-hidden="true">
+      <div ref={shipRef} className="orbital-spacecraft" aria-hidden="true">
         <img src={spacecraft} alt="" />
-        <span className="orbital-emitter-core" />
+        <span ref={emitterRef} className="orbital-emitter-core" />
       </div>
 
-      <div className="orbital-beam" aria-hidden="true">
+      <div ref={beamRef} className="orbital-beam" aria-hidden="true">
         <span className="orbital-beam-cone" />
         <span className="orbital-beam-core" />
         <span className="orbital-beam-target" />
