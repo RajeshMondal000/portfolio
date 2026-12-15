@@ -184,7 +184,6 @@ function ProjectScreen({
   isSelected,
   isScanning,
   onSelect,
-  cardRef,
 }: {
   project: Project;
   realIndex: number;
@@ -192,13 +191,11 @@ function ProjectScreen({
   isSelected: boolean;
   isScanning: boolean;
   onSelect: (offset: number) => void;
-  cardRef: (el: HTMLButtonElement | null) => void;
 }) {
   const { carousel } = FEATURED_CONFIG;
 
   return (
     <button
-      ref={cardRef}
       type="button"
       className={`fc-card ${Math.abs(offset) < 0.35 ? "is-center-focus" : ""} ${isScanning ? "is-scanning" : ""}`}
       style={{
@@ -249,12 +246,9 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
   const dragMovedRef = useRef<boolean>(false);
   const selectedRealIndexRef = useRef<number>(initialIndex);
 
-  const cardEls = useRef<(HTMLButtonElement | null)[]>([]);
   const kickRef = useRef<() => void>(() => {});
   // Card poses are written straight to the DOM while spinning; React only
   // re-renders when the selection or phase changes.
-  // eslint-disable-next-line react-hooks/refs
-  const scrollPos = scrollPosRef.current;
   const [selectedIndex, setSelectedIndex] = useState<number>(initialIndex);
   const [phase, setPhase] = useState<ScanPhase>("scanning");
   const [scanRun, setScanRun] = useState<number>(1);
@@ -289,13 +283,15 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
   useEffect(() => {
     if (slotCount === 0) return;
     let rafId = 0;
-    let lastTime = performance.now();
+    let lastTime = 0;
     let running = false;
     let visible = true;
 
     const applyPoses = (pos: number) => {
+      const cards = viewportRef.current?.querySelectorAll<HTMLButtonElement>(".fc-card");
+      if (!cards) return;
       for (let i = 0; i < slotCount; i++) {
-        const el = cardEls.current[i];
+        const el = cards[i];
         if (!el) continue;
         const offset = wrapCircularOffset(i, pos, slotCount);
         Object.assign(el.style, poseStyle(offset));
@@ -519,9 +515,6 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
                   isSelected={isSelected}
                   isScanning={isSelected && phase === "scanning"}
                   onSelect={rotateByOffset}
-                  cardRef={(el) => {
-                    cardEls.current[slotIndex] = el;
-                  }}
                 />
               );
             })}
