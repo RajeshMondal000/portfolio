@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import Background from "../components/background/Background";
 import DepthLayer from "../components/background/DepthLayer";
+import CosmicAudioController from "../components/audio/CosmicAudioController";
 import { WARP_DURATION_MS, warpEase } from "../components/background/warp";
 import Navbar from "../components/common/Navbar";
 import Footer from "../components/footer/Footer";
@@ -188,6 +189,7 @@ export default function MainLayout() {
 
         <DepthLayer />
         <Navbar />
+        <CosmicAudioController />
 
         <main
           id="main-content"
