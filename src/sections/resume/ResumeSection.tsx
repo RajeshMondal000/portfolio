@@ -99,16 +99,34 @@ export default function ResumeSection() {
     // Phones have no warp events (all sections are one scroll), so the reveal
     // starts when the section scrolls into view and pauses when it leaves.
     const phone = window.matchMedia("(max-width: 767px)");
+    // Cooldown: after leaving, coming back within 10 s does not replay the
+    // animation (a finished giant stays as it was; an unfinished one resumes).
+    const COOLDOWN_MS = 10000;
+    let leftAt = -Infinity;
+    let elapsedMs = 0;
     const viewObserver = new IntersectionObserver(([entry]) => {
       if (!phone.matches || reduce) return;
       if (entry.isIntersecting) {
-        if (!frame) {
+        if (frame) return;
+        const cooling = performance.now() - leftAt < COOLDOWN_MS;
+        if (cooling && time > 3.4) return;
+        if (cooling && elapsedMs > 0) {
+          frame = requestAnimationFrame((now) => {
+            start = now - elapsedMs;
+            tick(now);
+          });
+        } else {
           visits += 1;
           start = 0;
+          elapsedMs = 0;
           frame = requestAnimationFrame(tick);
         }
-      } else {
+      } else if (frame) {
+        elapsedMs = start ? performance.now() - start : 0;
+        leftAt = performance.now();
         stop();
+      } else {
+        leftAt = performance.now();
       }
     }, { threshold: 0.15 });
     viewObserver.observe(stage);

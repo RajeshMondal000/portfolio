@@ -258,6 +258,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
   const dragMovedRef = useRef<boolean>(false);
   const selectedRealIndexRef = useRef<number>(initialIndex);
 
+  const [isPhone, setIsPhone] = useState(() => typeof window !== "undefined" && window.innerWidth <= MOBILE_MAX);
   const [scale, setScale] = useState(getCarouselScale);
   const scaleRef = useRef(scale);
   useEffect(() => {
@@ -266,6 +267,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
   useEffect(() => {
     const onResize = () => {
       const next = getCarouselScale();
+      setIsPhone(window.innerWidth <= MOBILE_MAX);
       setScale((prev) => (Math.abs(prev - next) > 0.02 ? next : prev));
     };
     window.addEventListener("resize", onResize);
@@ -489,6 +491,45 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
     "--fp-panel-bg": panel.backgroundOpacity,
     "--fp-panel-blur": `${panel.backdropBlur}px`,
   } as CSSProperties;
+
+  // Phones: each project is ONE card (image on top, description attached below),
+  // and the cards form a normal, fast, native horizontal swipe above the spaceship.
+  if (isPhone) {
+    return (
+      <div className="project-scanner-stage project-scanner-stage--mobile" style={stageVars}>
+        <header className="featured-mission-heading fc-heading">
+          <div className="featured-mission-title-frame">
+            <span className="featured-mission-corner featured-mission-corner--tl" />
+            <span className="featured-mission-corner featured-mission-corner--tr" />
+            <span className="featured-mission-corner featured-mission-corner--bl" />
+            <span className="featured-mission-corner featured-mission-corner--br" />
+            <h2>Featured Projects</h2>
+          </div>
+        </header>
+
+        <div className="fcm-wrap">
+          <div className="fcm-track" role="region" aria-label="Featured projects, swipe sideways" tabIndex={0}>
+            {projects.map((project, index) => (
+              <article className="fcm-card" key={project.slug}>
+                <div className="fcm-image">
+                  <span className="fc-card-module">MODULE {String(index + 1).padStart(2, "0")}</span>
+                  <img src={project.image} alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" draggable={false} />
+                </div>
+                <div className="fcm-body">
+                  <PanelContent project={project} />
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="fc-ship fcm-ship" aria-hidden="true">
+            <span className="fc-beam" />
+            <img className="fc-ship-img" src={shipImage} alt="" draggable={false} />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
