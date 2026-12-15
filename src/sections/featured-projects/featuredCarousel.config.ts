@@ -109,4 +109,16 @@ export const FEATURED_CONFIG = {
     /** How fast the visuals follow the target (bigger = snappier). */
     followSpeed: 10,
   },
+
+  /** Blue scanner beam that sweeps the description (top to bottom) when the project changes */
+  scan: {
+    /** Sweep time in ms. Lower = faster (300 is very quick, 700 is relaxed). */
+    durationMs: 520,
+    /** Beam colour (any CSS colour). */
+    color: "#5ee7ff",
+    /** Beam line thickness in px. */
+    thickness: 3,
+    /** Height in px of the soft glow trailing behind the beam. */
+    trailPx: 70,
+  },
 };

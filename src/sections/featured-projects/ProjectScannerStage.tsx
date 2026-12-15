@@ -4,9 +4,9 @@ import { Link } from "react-router-dom";
 
 import shipImage from "../../assets/images/featured/spaceship.webp";
 import type { Project } from "../../types";
-import StarBoxFormation from "./StarBoxFormation.tsx";
 import { FEATURED_CONFIG } from "./featuredCarousel.config.ts";
 import "./featured-carousel.css";
+import "./featured-scanner.css";
 
 type ScanPhase = "scanning" | "projecting" | "ready";
 
@@ -36,94 +36,112 @@ function cardPose(offset: number) {
   };
 }
 
-function ProjectProjection({
-  project,
-  phase,
-  index,
-  runKey,
-}: {
-  project: Project;
-  phase: ScanPhase;
-  index: number;
-  runKey: number;
-}) {
+/** The text of one project (topline + body + buttons). Rendered once normally, twice during a scan. */
+function PanelContent({ project, index }: { project: Project; index: number }) {
   const highlights = project.highlights?.slice(0, 4) ?? [];
   const technologies = project.technologies?.slice(0, 5) ?? [];
   const remainingTechnologyCount = Math.max(0, project.technologies.length - technologies.length);
-  const panelActive = phase !== "scanning";
 
   return (
-    <div className={`project-projection-zone project-projection-zone--${phase}`}>
-      <StarBoxFormation phase={phase} runKey={runKey} />
+    <>
+      <div className="project-panel-topline">
+        <span className="project-panel-kicker">
+          <Sparkles size={12} /> MISSION // PROJECT PROFILE
+        </span>
+        <span className="project-panel-status project-panel-status--ready">
+          <i /> {project.status.toUpperCase()}
+        </span>
+      </div>
 
-      <article
-        className={`project-projection-panel ${panelActive ? "is-materializing" : ""} ${phase === "ready" ? "is-stable" : ""}`}
-        aria-live="polite"
-        aria-busy={phase !== "ready"}
-      >
-        <div className="project-panel-topline">
-          <span className="project-panel-kicker">
-            <Sparkles size={12} /> MISSION // PROJECT PROFILE
-          </span>
-          <span className={`project-panel-status project-panel-status--${phase}`}>
-            <i /> {phase === "scanning" ? "SCANNING" : phase === "projecting" ? "PROJECTING" : project.status.toUpperCase()}
-          </span>
+      <div className="project-panel-body">
+        <div className="project-panel-title-row">
+          <div>
+            <p className="project-panel-category">{project.category}</p>
+            <h3>{project.title}</h3>
+          </div>
+          <span className="project-panel-index">{String(index + 1).padStart(2, "0")}</span>
         </div>
 
-        <div className="project-panel-body">
-          <div className="project-panel-title-row">
-            <div>
-              <p className="project-panel-category">{project.category}</p>
-              <h3>{project.title}</h3>
+        <p className="project-panel-description">{project.description}</p>
+
+        {highlights.length > 0 && (
+          <div className="project-panel-capabilities">
+            <div className="project-panel-section-label">
+              <Crosshair size={13} /> KEY CAPABILITIES
             </div>
-            <span className="project-panel-index">{String(index + 1).padStart(2, "0")}</span>
+            <ul>
+              {highlights.map((highlight) => (
+                <li key={highlight}>
+                  <Check size={13} /> <span>{highlight}</span>
+                </li>
+              ))}
+            </ul>
           </div>
+        )}
 
-          <p className="project-panel-description">{project.description}</p>
+        <div className="project-panel-tech">
+          <div className="project-panel-section-label">
+            <Radio size={13} /> TECH STACK
+          </div>
+          <div className="project-tech-list">
+            {technologies.map((technology) => (
+              <span key={technology}>{technology}</span>
+            ))}
+            {remainingTechnologyCount > 0 && <span className="project-tech-more">+{remainingTechnologyCount} more</span>}
+          </div>
+        </div>
+      </div>
 
-          {highlights.length > 0 && (
-            <div className="project-panel-capabilities">
-              <div className="project-panel-section-label">
-                <Crosshair size={13} /> KEY CAPABILITIES
-              </div>
-              <ul>
-                {highlights.map((highlight) => (
-                  <li key={highlight}>
-                    <Check size={13} /> <span>{highlight}</span>
-                  </li>
-                ))}
-              </ul>
+      <div className="project-panel-actions">
+        {project.demo ? (
+          <a className="project-panel-live" href={project.demo} target="_blank" rel="noopener noreferrer">
+            Live Website <ExternalLink size={14} />
+          </a>
+        ) : project.github ? (
+          <a className="project-panel-live" href={project.github} target="_blank" rel="noopener noreferrer">
+            GitHub Repository <ExternalLink size={14} />
+          </a>
+        ) : null}
+        <Link className="project-panel-details" to={`/projects/${project.slug}`}>
+          View details <ArrowUpRight size={16} />
+        </Link>
+      </div>
+    </>
+  );
+}
+
+/**
+ * Description panel. When the project changes, a blue beam sweeps top to bottom:
+ * the new text is revealed above the beam while the old text is wiped away below it.
+ */
+function ProjectProjection({ project, index }: { project: Project; index: number }) {
+  const [shown, setShown] = useState({ project, index });
+  const [prev, setPrev] = useState<{ project: Project; index: number } | null>(null);
+  const [scanKey, setScanKey] = useState(0);
+
+  useEffect(() => {
+    if (project.slug === shown.project.slug) return;
+    setPrev(shown);
+    setShown({ project, index });
+    setScanKey((k) => k + 1);
+    const timer = window.setTimeout(() => setPrev(null), FEATURED_CONFIG.scan.durationMs + 60);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project, index]);
+
+  return (
+    <div className="project-projection-zone">
+      <article className="project-projection-panel is-materializing is-stable" aria-live="polite">
+        <div className="scan-stack">
+          {prev && (
+            <div key={`old-${scanKey}`} className="scan-layer scan-layer--old" aria-hidden="true">
+              <PanelContent project={prev.project} index={prev.index} />
             </div>
           )}
-
-          <div className="project-panel-tech">
-            <div className="project-panel-section-label">
-              <Radio size={13} /> TECH STACK
-            </div>
-            <div className="project-tech-list">
-              {technologies.map((technology) => (
-                <span key={technology}>{technology}</span>
-              ))}
-              {remainingTechnologyCount > 0 && (
-                <span className="project-tech-more">+{remainingTechnologyCount} more</span>
-              )}
-            </div>
+          <div key={`new-${scanKey}`} className={`scan-layer ${prev ? "scan-layer--new" : ""}`}>
+            <PanelContent project={shown.project} index={shown.index} />
           </div>
-        </div>
-
-        <div className="project-panel-actions">
-          {project.demo ? (
-            <a className="project-panel-live" href={project.demo} target="_blank" rel="noopener noreferrer">
-              Live Website <ExternalLink size={14} />
-            </a>
-          ) : project.github ? (
-            <a className="project-panel-live" href={project.github} target="_blank" rel="noopener noreferrer">
-              GitHub Repository <ExternalLink size={14} />
-            </a>
-          ) : null}
-          <Link className="project-panel-details" to={`/projects/${project.slug}`}>
-            View details <ArrowUpRight size={16} />
-          </Link>
+          {prev && <span key={`beam-${scanKey}`} className="scan-beam" aria-hidden="true" />}
         </div>
 
         <span className="project-panel-corner project-panel-corner--tl" />
@@ -293,6 +311,8 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
     if (!viewport || slotCount === 0) return;
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey) return;
+      // Only react when the pointer is directly over a project screen; elsewhere the page scrolls normally
+      if (!(event.target as Element | null)?.closest?.(".fc-card")) return;
       event.preventDefault();
       event.stopPropagation();
       const now = performance.now();
@@ -315,6 +335,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
   }, [physics.stepCooldownMs, physics.wheelStepThreshold, slotCount]);
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!(event.target as Element | null)?.closest?.(".fc-card")) return;
     isDraggingRef.current = true;
     dragLastXRef.current = event.clientX;
     dragMovedRef.current = false;
@@ -368,6 +389,10 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
     "--fp-heading-left": `${heading.leftPx}px`,
     "--fp-panel-w": `${panel.widthPercent}%`,
     "--fp-panel-h": `${panel.heightPercent}%`,
+    "--fp-scan-time": `${FEATURED_CONFIG.scan.durationMs}ms`,
+    "--fp-scan-color": FEATURED_CONFIG.scan.color,
+    "--fp-scan-thick": `${FEATURED_CONFIG.scan.thickness}px`,
+    "--fp-scan-trail": `${FEATURED_CONFIG.scan.trailPx}px`,
     "--fp-panel-border": panel.borderOpacity,
     "--fp-panel-bg": panel.backgroundOpacity,
     "--fp-panel-blur": `${panel.backdropBlur}px`,
@@ -438,7 +463,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
         {/* RIGHT (40%): description only */}
         <section className="project-right-workspace" aria-label="Selected project details">
           <div className="project-projection-column">
-            <ProjectProjection project={selectedProject} phase={phase} index={selectedIndex} runKey={scanRun} />
+            <ProjectProjection project={selectedProject} index={selectedIndex} />
           </div>
         </section>
       </div>

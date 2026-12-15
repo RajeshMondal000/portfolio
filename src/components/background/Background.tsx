@@ -100,6 +100,13 @@ const CONFIG = {
   MOUSE_LINE_MAX_ALPHA: 0.42,
   MOUSE_LINE_WIDTH: 0.75,
 
+  /* Featured-projects star mesh: real background stars behind the description link up like the cursor links do */
+  MESH_NEIGHBORS: 3, // each star links to this many nearest stars (2-4)
+  MESH_MAX_DISTANCE: 170, // px: stars further apart than this are never linked
+  MESH_LINE_MAX_ALPHA: 0.2, // brightness of the mesh (0 to 1), keep low for a light mesh
+  MESH_LINE_WIDTH: 0.7, // line thickness in px
+  MESH_BUILD_SECONDS: 1.3, // time for the mesh to connect up
+
   WARP_STAR_COUNT_DESKTOP: 620,
   WARP_STAR_COUNT_MOBILE: 260,
   WARP_NORMAL_STAR_DIMMING: 0.6,
@@ -737,6 +744,14 @@ export default function Background() {
     const mouse = { x: -999, y: -999 };
     const shift = { x: 0, y: 0 };
     const mouseLinks: [number, number, number][] = [];
+    // Stars inside the description area (set by the Featured Projects section via the "star-mesh" event)
+    const meshStars: [number, number, number][] = [];
+    const mesh = { rect: null as null | { l: number; t: number; r: number; b: number }, progress: 0 };
+    const onMesh = (event: Event) => {
+      const detail = (event as CustomEvent).detail ?? {};
+      mesh.rect = detail.rect ?? null;
+      if (detail.restart) mesh.progress = 0;
+    };
     const nebulaCache = new Map<string, HTMLCanvasElement>();
     const starFields = new Map<string, StarField>();
 
@@ -785,6 +800,10 @@ export default function Background() {
     };
 
     const queueMouseLink = (x: number, y: number, visibility: number, layerOpacity: number) => {
+      const area = mesh.rect;
+      if (area && x >= area.l && x <= area.r && y >= area.t && y <= area.b) {
+        meshStars.push([x, y, Math.min(1, visibility) * layerOpacity]);
+      }
       if (mouse.x < 0 || mouse.y < 0 || layerOpacity <= 0.005) return;
       const distance = Math.hypot(x - mouse.x, y - mouse.y);
       if (distance < CONFIG.MOUSE_CONNECT_RADIUS) {
@@ -1028,11 +1047,52 @@ export default function Background() {
       ctx.restore();
     };
 
+    /** Links every star in the description area to its nearest neighbours (light mesh) */
+    const drawMesh = (dt: number) => {
+      mesh.progress = mesh.rect
+        ? Math.min(1, mesh.progress + dt / CONFIG.MESH_BUILD_SECONDS)
+        : Math.max(0, mesh.progress - dt * 3);
+      if (mesh.progress <= 0.002 || meshStars.length < 2) return;
+
+      const links: { a: number; b: number; dist: number; order: number }[] = [];
+      const seen = new Set<number>();
+      const n = meshStars.length;
+      for (let i = 0; i < n; i++) {
+        const near: { j: number; dist: number }[] = [];
+        for (let j = 0; j < n; j++) {
+          if (j === i) continue;
+          const dist = Math.hypot(meshStars[i][0] - meshStars[j][0], meshStars[i][1] - meshStars[j][1]);
+          if (dist > 1 && dist < CONFIG.MESH_MAX_DISTANCE) near.push({ j, dist });
+        }
+        near.sort((p, q) => p.dist - q.dist);
+        for (const { j, dist } of near.slice(0, CONFIG.MESH_NEIGHBORS)) {
+          const key = i < j ? i * 100000 + j : j * 100000 + i;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          links.push({ a: i, b: j, dist, order: (meshStars[i][0] + meshStars[j][0]) / 2 });
+        }
+      }
+      // Connect from left to right so the mesh "spreads" across the area
+      links.sort((p, q) => p.order - q.order);
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = CONFIG.MESH_LINE_WIDTH;
+      links.forEach((link, index) => {
+        const reveal = Math.max(0, Math.min(1, mesh.progress * 1.8 - (index / links.length) * 0.8));
+        const sa = meshStars[link.a];
+        const sb = meshStars[link.b];
+        const falloff = 1 - (link.dist / CONFIG.MESH_MAX_DISTANCE) * 0.5;
+        line([sa[0], sa[1]], [sb[0], sb[1]], reveal * CONFIG.MESH_LINE_MAX_ALPHA * Math.min(sa[2], sb[2]) * falloff);
+      });
+    };
+
     const draw = (now: number) => {
       const time = now / 1000;
       const dt = Math.min((now - lastTime) / 1000, 0.1);
       lastTime = now;
       mouseLinks.length = 0;
+      meshStars.length = 0;
 
       const targetX = mouse.x < 0 ? 0 : (mouse.x / width - 0.5) * -CONFIG.PARALLAX_STRENGTH;
       const targetY = mouse.y < 0 ? 0 : (mouse.y / height - 0.5) * -CONFIG.PARALLAX_STRENGTH;
@@ -1079,6 +1139,7 @@ export default function Background() {
       for (const [starX, starY, alpha] of mouseLinks) {
         line([starX, starY], [mouse.x, mouse.y], alpha);
       }
+      drawMesh(dt);
 
       if (!prefersReducedMotion) frame = requestAnimationFrame(draw);
     };
@@ -1185,6 +1246,7 @@ export default function Background() {
     resize();
     syncRouteEnvironment();
     window.addEventListener("pointermove", move);
+    window.addEventListener("star-mesh", onMesh);
     document.documentElement.addEventListener("pointerleave", leave);
 
     // React Router swaps page content without a native popstate event on every
@@ -1213,6 +1275,7 @@ export default function Background() {
       window.removeEventListener("hashchange", syncRouteEnvironment);
       window.removeEventListener("popstate", syncRouteEnvironment);
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("star-mesh", onMesh);
       document.documentElement.removeEventListener("pointerleave", leave);
       contentObserver?.disconnect();
       layoutObserver?.disconnect();

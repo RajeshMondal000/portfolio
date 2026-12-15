@@ -1,0 +1,82 @@
+/* Panel is always visible; project changes are shown by the scanner beam below.
+   Beam colour / speed / thickness come from featuredCarousel.config.ts (scan block). */
+
+.project-scanner-stage .project-projection-zone .project-projection-panel {
+  clip-path: none;
+  transform: translate(-50%, -50%);
+}
+
+/* Holds the old and new text on top of each other */
+.scan-stack {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.scan-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.scan-layer--old {
+  pointer-events: none;
+  animation: fc-scan-hide var(--fp-scan-time) linear both;
+}
+
+.scan-layer--new {
+  animation: fc-scan-reveal var(--fp-scan-time) linear both;
+}
+
+/* The beam: a bright line with a soft glow trailing above it */
+.scan-beam {
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  top: 0;
+  z-index: 5;
+  height: var(--fp-scan-thick);
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--fp-scan-color) 12%, #fff 50%, var(--fp-scan-color) 88%, transparent);
+  box-shadow: 0 0 14px 4px color-mix(in srgb, var(--fp-scan-color) 80%, transparent);
+  animation: fc-scan-beam var(--fp-scan-time) linear both;
+}
+
+.scan-beam::before {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: var(--fp-scan-trail);
+  background: linear-gradient(to top, color-mix(in srgb, var(--fp-scan-color) 30%, transparent), transparent);
+  content: "";
+}
+
+@keyframes fc-scan-beam {
+  from { top: 0; }
+  to { top: 100%; }
+}
+
+@keyframes fc-scan-reveal {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes fc-scan-hide {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(100% 0 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-layer--old,
+  .scan-layer--new,
+  .scan-beam {
+    animation: none;
+  }
+
+  .scan-layer--old,
+  .scan-beam {
+    display: none;
+  }
+}
