@@ -4,7 +4,6 @@ export * from "./experience";
 export * from "./navigation";
 export * from "./profile";
 export * from "./project";
-export * from "./skill";
 export * from "./social";
 export * from "./journey";
 export * from "./resume";

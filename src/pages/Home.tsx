@@ -12,7 +12,6 @@ import ContactSection from "../sections/contact/ContactSection";
 import FeaturedProjects from "../sections/featured-projects/FeaturedProjects";
 import Hero from "../sections/hero/Hero";
 import ResumeSection from "../sections/resume/ResumeSection";
-import Skills from "../sections/skills/Skills";
 
 /**
  * The homepage is a set of isolated destinations, not one continuous document.
@@ -58,14 +57,6 @@ export default function Home() {
         anchorHash: SECTION_IDS.resume,
         sectionId: SECTION_IDS.resume,
         content: <ResumeSection />,
-      },
-      {
-        id: "skills",
-        label: "Skills and technologies",
-        environmentId: "knowledge",
-        // Sentinel: there is no Skills navbar button, so don't leave Home active.
-        sectionId: SECTION_IDS.skills,
-        content: <Skills />,
       },
       {
         id: "contact",

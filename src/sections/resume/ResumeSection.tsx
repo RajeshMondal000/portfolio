@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-import { Button } from "../../components/ui";
+import { Download, Eye } from "lucide-react";
 import { SECTION_IDS } from "../../constants/sections";
 import { resume } from "../../data/resume";
 import art from "../../assets/images/resume/giant.webp";
 import artTall from "../../assets/images/resume/giant-portrait.webp";
 import page from "../../assets/images/resume/resume.webp";
 import { artReveal, createGiant, TALL, WIDE } from "./giantCanvas";
+import SkillRings from "./SkillRings";
 import ResumeViewer from "./ResumeViewer";
 import "./resume.css";
 
@@ -111,22 +112,28 @@ export default function ResumeSection() {
   return (
     <section id={SECTION_IDS.resume} aria-label="Resume" tabIndex={-1} className="outline-none">
       <div ref={stageRef} className="giant-stage">
+        <h2 className="giant-heading">Resume</h2>
         <div ref={boxRef} className="giant-box" data-mode={tall ? "tall" : "wide"}>
+          <SkillRings visible={shown} />
           <canvas ref={canvasRef} aria-hidden="true" />
           <div className="giant-art">
             <img ref={artRef} src={tall ? artTall : art} alt="" aria-hidden="true" style={{ opacity: 0 }} />
           </div>
-          <h2>Resume &amp; Professional Experience</h2>
-          <p className="giant-sub">Document overview // system log</p>
           <div className={`giant-card ${shown ? "is-shown" : ""}`}>
             <button type="button" onClick={() => setReading(true)} aria-label="Read the full resume">
               <img src={page} alt="Preview of Rajesh Mondal's resume" />
             </button>
           </div>
-          <div className={`giant-actions ${shown ? "is-shown" : ""}`}>
-            <Button href={resume.pdf} download="Rajesh-Mondal-Resume.pdf">Download Resume</Button>
-            <Button onClick={() => setReading(true)} variant="secondary">View Full PDF</Button>
-          </div>
+          <a
+            className={`giant-pill pill-red ${shown ? "is-shown" : ""}`}
+            href={resume.pdf}
+            download="Rajesh-Mondal-Resume.pdf"
+          >
+            <Download size="1.1em" aria-hidden="true" /> Download
+          </a>
+          <button type="button" className={`giant-pill pill-blue ${shown ? "is-shown" : ""}`} onClick={() => setReading(true)}>
+            <Eye size="1.1em" aria-hidden="true" /> View
+          </button>
         </div>
       </div>
 

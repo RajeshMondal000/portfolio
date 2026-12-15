@@ -33,7 +33,6 @@ function environmentForLocation(pathname: string, hash: string) {
     case "featured-projects": return "frontier";
     case "about": return "wayfinder";
     case "resume": return "archive";
-    case "skills": return "knowledge";
     case "contact": return "horizon";
     default: return "origin";
   }

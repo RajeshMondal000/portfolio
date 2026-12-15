@@ -276,38 +276,6 @@ const ENVIRONMENTS: NebulaProfile[] = [
     ],
   },
   {
-    id: "knowledge",
-    label: "Skills",
-    seed: 89,
-    primary: "#236e82",
-    secondary: "#256da9",
-    accent: "#367b91",
-    core: "#c8f7ff",
-    constellationColor: "#67e8f9",
-    mainCenter: [0.57, 0.56],
-    mainScale: [0.47, 0.18],
-    mainAngle: -0.72,
-    blueCenter: [0.28, 0.27],
-    secondaryCenter: [0.84, 0.58],
-    accentCenter: [0.25, 0.87],
-    starDensity: 1.18,
-    starColors: ["#ffffff", "#a5f3fc", "#67e8f9", "#93c5fd", "#c4b5fd"],
-    constellations: [
-      {
-        points: [[0.1, 0.25], [0.17, 0.17], [0.24, 0.22], [0.28, 0.31], [0.36, 0.29], [0.4, 0.38]],
-        edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [2, 4]],
-      },
-      {
-        points: [[0.61, 0.17], [0.67, 0.11], [0.75, 0.15], [0.79, 0.24], [0.72, 0.31]],
-        edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]],
-      },
-      {
-        points: [[0.58, 0.69], [0.64, 0.62], [0.71, 0.66], [0.77, 0.75], [0.71, 0.84]],
-        edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]],
-      },
-    ],
-  },
-  {
     id: "horizon",
     label: "Contact",
     seed: 113,
@@ -749,8 +717,6 @@ function getInitialEnvironmentId(): string {
       return "wayfinder";
     case "#resume":
       return "archive";
-    case "#skills":
-      return "knowledge";
     case "#contact":
       return "horizon";
     default:

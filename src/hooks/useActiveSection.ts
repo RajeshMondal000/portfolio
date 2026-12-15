@@ -9,8 +9,6 @@ function sectionFromHash(hash: string): SectionId | null {
       return SECTION_IDS.about;
     case SECTION_IDS.resume:
       return SECTION_IDS.resume;
-    case SECTION_IDS.skills:
-      return SECTION_IDS.skills;
     case SECTION_IDS.contact:
       return SECTION_IDS.contact;
     default:
@@ -20,8 +18,6 @@ function sectionFromHash(hash: string): SectionId | null {
 
 /**
  * Reads the active full-screen scene from the navigator's scene-active event.
- * Skills intentionally has no navbar button, so its sentinel ID prevents the
- * spaceship from incorrectly docking on Home while the Skills scene is open.
  */
 export function useActiveSection(enabled: boolean): SectionId | null {
   const [active, setActive] = useState<SectionId | null>(() =>

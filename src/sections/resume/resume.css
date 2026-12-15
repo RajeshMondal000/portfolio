@@ -1,24 +1,43 @@
-.giant-stage { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: calc(100dvh - 7.25rem); }
-.giant-box { position: relative; container-type: inline-size; }
+.giant-stage { position: relative; display: flex; align-items: flex-end; justify-content: center; width: 100%; height: calc(100dvh - 7.25rem); }
+.giant-heading { position: absolute; top: 0; left: clamp(1rem, 6vw, 7rem); z-index: 2; padding-left: .8rem; font-size: clamp(1.6rem, 2.6vw, 2.4rem); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; border-left: 4px solid var(--secondary); }
+.giant-box { position: relative; container-type: inline-size; --cy: 48%; --ro: 19cqw; --ri: 13.2cqw; --chip: 3.8cqw; }
 .giant-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(#000 85%, transparent 99%); mask-image: linear-gradient(#000 85%, transparent 99%); }
 .giant-art { position: absolute; left: -0.05%; top: -1.2%; width: 99.6%; pointer-events: none; -webkit-mask-image: linear-gradient(#000 76%, transparent 90%); mask-image: linear-gradient(#000 76%, transparent 90%); }
 .giant-art img { display: block; width: 100%; height: auto; }
-.giant-box h2 { position: absolute; top: 3.6%; left: 0; width: 100%; text-align: center; font-size: 1.55cqw; font-weight: 700; }
-.giant-sub { position: absolute; top: 8.6%; left: 0; width: 100%; text-align: center; font-size: 1.1cqw; letter-spacing: .04em; text-transform: uppercase; color: var(--secondary); }
-.giant-card, .giant-actions { opacity: 0; visibility: hidden; transform: translateY(12%) scale(.6); filter: brightness(2.5) blur(8px); transition: opacity .8s, transform 1s cubic-bezier(.2,.9,.2,1), filter 1s, visibility 1s; }
-.giant-card { position: absolute; left: 42.6%; top: 40.6%; width: 13.4%; }
-.giant-actions { position: absolute; top: 88%; left: 0; display: flex; width: 100%; justify-content: center; gap: .8rem; }
-.giant-card.is-shown, .giant-actions.is-shown { opacity: 1; visibility: visible; transform: none; filter: none; }
+
+/* technology rings, behind the giant */
+.skill-rings { position: absolute; left: 50%; top: var(--cy); width: 0; height: 0; opacity: 0; transition: opacity 1.4s; pointer-events: none; }
+.skill-rings.is-shown { opacity: 1; }
+.skill-ring { position: absolute; border: 1px solid rgb(75 227 245 / .45); border-radius: 50%; box-shadow: 0 0 22px rgb(75 227 245 / .12), inset 0 0 22px rgb(75 227 245 / .08); animation: ring-spin 80s linear infinite; }
+.skill-ring-outer { width: calc(var(--ro) * 2); height: calc(var(--ro) * 2); margin: calc(var(--ro) * -1) 0 0 calc(var(--ro) * -1); }
+.skill-ring-inner { width: calc(var(--ri) * 2); height: calc(var(--ri) * 2); margin: calc(var(--ri) * -1) 0 0 calc(var(--ri) * -1); animation-direction: reverse; animation-duration: 60s; }
+.skill-slot { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--a)) translateX(calc(var(--r) * 1)); }
+.skill-ring-outer .skill-slot { --r: var(--ro); }
+.skill-ring-inner .skill-slot { --r: var(--ri); }
+.skill-chip { position: absolute; display: grid; place-items: center; width: var(--chip); height: var(--chip); margin: calc(var(--chip) / -2) 0 0 calc(var(--chip) / -2); font-size: calc(var(--chip) * .52); color: #4be3f5; border: 1px solid rgb(75 227 245 / .6); border-radius: 50%; background: rgb(8 18 44 / .88); box-shadow: 0 0 16px rgb(75 227 245 / .28); animation: chip-upright 80s linear infinite; }
+.skill-ring-inner .skill-chip { animation-direction: reverse; animation-duration: 60s; }
+@keyframes ring-spin { to { transform: rotate(360deg); } }
+@keyframes chip-upright { from { transform: rotate(calc(var(--a) * -1)); } to { transform: rotate(calc(var(--a) * -1 - 360deg)); } }
+
+.giant-card, .giant-pill { opacity: 0; visibility: hidden; filter: brightness(2.5) blur(8px); transition: opacity .8s, transform 1s cubic-bezier(.2,.9,.2,1), filter 1s, visibility 1s; }
+.giant-card { position: absolute; left: 44.1%; top: 46%; width: 11.8%; transform: translateY(12%) scale(.5); }
+.giant-card.is-shown, .giant-pill.is-shown { opacity: 1; visibility: visible; transform: none; filter: none; }
 .giant-card > button { display: block; width: 100%; padding: .4cqw; cursor: zoom-in; border: 1px solid rgb(125 230 255 / .8); border-radius: 8px; background: rgb(75 227 245 / .15); box-shadow: 0 0 30px rgb(75 227 245 / .45); }
 .giant-card img { width: 100%; height: auto; border-radius: 5px; }
+
+/* Matrix-style pills held in each palm */
+.giant-pill { position: absolute; top: 78%; display: inline-flex; align-items: center; gap: .45em; padding: .5em 1.3em; border-radius: 999px; font-size: clamp(12px, 1.25cqw, 18px); font-weight: 600; color: #fff; white-space: nowrap; cursor: pointer; translate: -50% -50%; }
+.pill-red { left: 15.4%; background: linear-gradient(#d9363e, #a61b22); border: 1px solid rgb(255 130 130 / .65); box-shadow: 0 0 24px rgb(239 68 68 / .55); }
+.pill-blue { left: 83.9%; background: linear-gradient(#2d8fe8, #175aa8); border: 1px solid rgb(130 205 255 / .65); box-shadow: 0 0 24px rgb(56 160 255 / .55); }
+
+/* Portrait screens: the tall giant holds the resume above its cupped hands. */
+.giant-box[data-mode="tall"] { align-self: center; --cy: 33.5%; --ro: 41.5cqw; --ri: 29cqw; --chip: 9.5cqw; }
+.giant-box[data-mode="tall"] .giant-art { left: 0; top: 0; width: 100%; -webkit-mask-image: linear-gradient(#000 82%, transparent 96%); mask-image: linear-gradient(#000 82%, transparent 96%); }
+.giant-box[data-mode="tall"] .giant-card { left: 33%; top: 32.5%; width: 34%; }
+.giant-box[data-mode="tall"] .giant-pill { top: 69%; min-width: 34cqw; justify-content: center; font-size: 3.7cqw; }
+.giant-box[data-mode="tall"] .pill-red { left: 29%; }
+.giant-box[data-mode="tall"] .pill-blue { left: 71%; }
+
 .resume-reader { position: fixed; inset: 0; z-index: 100; overflow-y: auto; overscroll-behavior: contain; padding: 1rem; background: rgb(5 3 17 / .95); }
 .resume-reader > button { position: sticky; top: 0; z-index: 1; display: block; margin-left: auto; padding: .5rem 1.2rem; border: 1px solid rgb(125 230 255 / .6); border-radius: 999px; background: #0b1030; cursor: pointer; }
-/* Portrait screens: the tall giant holds the resume above its cupped hands. */
-.giant-box[data-mode="tall"] { align-self: center; }
-.giant-box[data-mode="tall"] .giant-art { left: 0; top: 0; width: 100%; }
-.giant-box[data-mode="tall"] h2 { top: 1.5%; font-size: 5.4cqw; }
-.giant-box[data-mode="tall"] .giant-sub { top: 6.4%; font-size: 3.3cqw; }
-.giant-box[data-mode="tall"] .giant-card { left: 31%; top: 30.5%; width: 38%; }
-.giant-box[data-mode="tall"] .giant-actions { top: 85%; gap: .5rem; }
-@media (prefers-reduced-motion: reduce) { .giant-card { transition: none; } }
-.giant-box[data-mode="tall"] .giant-art { -webkit-mask-image: linear-gradient(#000 82%, transparent 96%); mask-image: linear-gradient(#000 82%, transparent 96%); }
+@media (prefers-reduced-motion: reduce) { .giant-card, .giant-pill, .skill-ring, .skill-chip { transition: none; animation: none; } .skill-chip { transform: rotate(calc(var(--a) * -1)); } }

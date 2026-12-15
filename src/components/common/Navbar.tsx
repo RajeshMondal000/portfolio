@@ -6,7 +6,6 @@ import NavItem from "./NavItem";
 import ShipSelector from "./ShipSelector";
 import "./navbar.css";
 import { navigation } from "../../data/navigation";
-import { SECTION_IDS } from "../../constants/sections";
 import { profile } from "../../data/profile";
 import { useActiveSection } from "../../hooks/useActiveSection";
 import { useScrollProgress } from "../../hooks/useScrollProgress";
@@ -40,10 +39,7 @@ export default function Navbar() {
     return path !== "/" && pathname.startsWith(path);
   };
 
-  // Skills intentionally has no navbar item. Its sentinel active ID matches
-  // no navigation link, so the ship is hidden rather than pointing at Home.
-  const isSkillsScene = isHomePage && activeSection === SECTION_IDS.skills;
-  const selected = isSkillsScene ? undefined : pending ?? navigation.find(matches)?.name;
+  const selected = pending ?? navigation.find(matches)?.name;
   const isActive = (link: Navigation) => link.name === selected;
 
   useEffect(() => {
