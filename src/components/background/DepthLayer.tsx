@@ -6,7 +6,7 @@ import { warpSpeed } from "./warp";
  * The near star layer (in front of the content) plus the camera parallax that
  * places the page content inside the scene, about 30% of the way into it.
  */
-export default function DepthLayer() {
+function DepthLayerCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -117,4 +117,10 @@ export default function DepthLayer() {
       className="pointer-events-none fixed inset-0 z-20 h-full w-full"
     />
   );
+}
+
+/** The near-star / sway layer is desktop only; phones skip it entirely. */
+export default function DepthLayer() {
+  if (typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches) return null;
+  return <DepthLayerCanvas />;
 }

@@ -381,3 +381,42 @@ h6 {
   border-style: solid;
   color: var(--secondary);
 }
+/* ==========================================================================
+   Phones: all sections form ONE native vertical scroll. No scene swapping,
+   no warp, no morph, no blur masks.
+   ========================================================================== */
+@media (max-width: 767px) {
+  .warp-scene-navigator.warp-mobile {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    touch-action: pan-y;
+  }
+
+  .warp-scene-navigator.warp-mobile::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-scene {
+    display: flex;
+    flex-direction: column;
+    min-height: var(--scene-h, 100svh);
+    contain: layout style;
+  }
+
+  .mobile-scene > .warp-scene-content {
+    flex: 1 0 auto;
+    min-height: 0;
+    transform: none !important;
+    text-shadow: none;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Fit-to-window scenes keep a definite height */
+  .mobile-scene:has(#resume) {
+    height: var(--scene-h, 100svh);
+  }
+}

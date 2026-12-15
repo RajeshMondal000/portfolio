@@ -752,6 +752,20 @@ export default function Background() {
     if (!canvas || !ctx) return;
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Phones: one nebula (Home) for every section. Warp events are ignored; the
+    // background only crossfades slowly to another nebula now and then.
+    const mobileQuery = window.matchMedia("(max-width: 767px)");
+    const isMobile = () => mobileQuery.matches;
+    const CYCLE_ORDER = ["origin", "discovery", "frontier", "wayfinder", "archive", "horizon"];
+    const CYCLE_EVERY_MS = 45000;
+    const CYCLE_FADE_MS = 5000;
+    let lastInteract = 0;
+    let lastDrawn = 0;
+    let fade: null | { fromId: string; toId: string; start: number } = null;
+    let cycleIndex = 0;
+    const markInteract = () => {
+      lastInteract = performance.now();
+    };
     const sprites = createStarSprites(ENVIRONMENTS.flatMap((environment) => environment.starColors));
     const mouse = { x: -999, y: -999 };
     const shift = { x: 0, y: 0 };
@@ -772,7 +786,9 @@ export default function Background() {
     let dpr = 1;
     let frame = 0;
     let lastTime = performance.now();
-    let sceneTransition: SceneDrivenTransition = staticTransition(getInitialEnvironmentId());
+    let sceneTransition: SceneDrivenTransition = staticTransition(
+      isMobile() ? "origin" : getInitialEnvironmentId(),
+    );
     let warpStars: WarpStar[] = [];
     // Adaptive quality: 1 = everything. Drops on slow devices, recovers when fast.
     let quality = 1;
@@ -1135,6 +1151,29 @@ export default function Background() {
     };
 
     const draw = (now: number) => {
+      // Phones: 30 fps is plenty for slow drifting stars and saves battery.
+      if (isMobile() && lastDrawn && now - lastDrawn < 30) {
+        if (!prefersReducedMotion) frame = requestAnimationFrame(draw);
+        return;
+      }
+      lastDrawn = now;
+      if (fade) {
+        const t = clamp01((now - fade.start) / CYCLE_FADE_MS);
+        if (t >= 1) {
+          sceneTransition = staticTransition(fade.toId);
+          arrivedAt = now / 1000;
+          fade = null;
+        } else {
+          sceneTransition = {
+            fromId: fade.fromId,
+            toId: fade.toId,
+            progress: t,
+            isTransitioning: true,
+            preloadId: null,
+            mode: "morph",
+          };
+        }
+      }
       const time = now / 1000;
       const frameMs = now - lastTime;
       const dt = Math.min(frameMs / 1000, 0.1);
@@ -1223,6 +1262,7 @@ export default function Background() {
       // Preserve the current scene across viewport resizes. Only route changes
       // outside the full-screen home navigator select an environment here.
       if (
+        !isMobile() &&
         !sceneTransition.isTransitioning &&
         window.location.pathname.toLowerCase().startsWith("/projects")
       ) {
@@ -1250,7 +1290,7 @@ export default function Background() {
       // MainLayout drives cross-route transitions through the same warp event
       // as the homepage scene navigator. Do not let route observation replace
       // an in-flight warp with an immediate static environment.
-      if (sceneTransition.isTransitioning) return;
+      if (isMobile() || sceneTransition.isTransitioning) return;
 
       // Direct refreshes on a project route still need the project environment.
       if (window.location.pathname.toLowerCase().startsWith("/projects")) {
@@ -1262,7 +1302,7 @@ export default function Background() {
 
     const handleWarpProgress = (event: Event) => {
       const detail = (event as CustomEvent<CosmicWarpProgressDetail>).detail;
-      if (!detail) return;
+      if (!detail || isMobile()) return;
 
       const fromId = PROFILE_BY_ID.has(detail.fromId) ? detail.fromId : "origin";
       const toId = PROFILE_BY_ID.has(detail.toId) ? detail.toId : "origin";
@@ -1330,6 +1370,11 @@ export default function Background() {
     const warmQueue = ENVIRONMENTS.map((environment) => environment.id);
     let warmTimer = 0;
     const warmNext = () => {
+      // Never build a texture while the person is touching / scrolling the page.
+      if (isMobile() && performance.now() - lastInteract < 1500) {
+        warmTimer = window.setTimeout(schedule, 700);
+        return;
+      }
       const id = warmQueue.shift();
       if (id === undefined) return;
       if (width > 0 && !sceneTransition.isTransitioning && !nebulaCache.has(id)) getTexture(id);
@@ -1340,11 +1385,35 @@ export default function Background() {
       if (idle) idle(warmNext, { timeout: 3000 });
       else warmNext();
     };
-    warmTimer = window.setTimeout(schedule, 1500);
+    warmTimer = window.setTimeout(schedule, isMobile() ? 6000 : 1500);
+
+    // Phones: every so often fade to the next nebula that is already cached.
+    let cycleTimer = 0;
+    if (!prefersReducedMotion) {
+      cycleTimer = window.setInterval(() => {
+        if (!isMobile() || fade || document.hidden) return;
+        if (performance.now() - lastInteract < 1500) return;
+        const current = sceneTransition.toId;
+        for (let step = 1; step <= CYCLE_ORDER.length; step++) {
+          const candidate = CYCLE_ORDER[(cycleIndex + step) % CYCLE_ORDER.length];
+          if (candidate !== current && nebulaCache.has(candidate)) {
+            cycleIndex = (cycleIndex + step) % CYCLE_ORDER.length;
+            getStarField(candidate);
+            fade = { fromId: current, toId: candidate, start: performance.now() };
+            return;
+          }
+        }
+      }, CYCLE_EVERY_MS);
+    }
+    window.addEventListener("touchstart", markInteract, { passive: true });
+    window.addEventListener("scroll", markInteract, { passive: true, capture: true });
 
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(warmTimer);
+      window.clearInterval(cycleTimer);
+      window.removeEventListener("touchstart", markInteract);
+      window.removeEventListener("scroll", markInteract, true);
       window.removeEventListener("cosmic-warp-progress", handleWarpProgress as EventListener);
       window.removeEventListener("resize", resize);
       window.removeEventListener("hashchange", syncRouteEnvironment);

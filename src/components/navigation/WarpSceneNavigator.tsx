@@ -144,8 +144,24 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
   const wheelReleaseRef = useRef<number | null>(null);
   const wheelMomentumBlockRef = useRef(false);
   const touchStartRef = useRef<TouchStartState | null>(null);
+  const mobileInitRef = useRef(false);
+  const alignTimerRef = useRef(0);
+  const scenesRef = useRef(scenes);
   const navigateToSceneRef = useRef<(targetIndex: number) => void>(() => {});
   const [activeIndex, setActiveIndex] = useState(initialSceneIndex);
+  // Phones: no warp, no morph, no scene swapping. All scenes are stacked in one
+  // native vertical scroll, and the background stays out of the way.
+  const [mobile, setMobile] = useState(isMobileViewport);
+  useEffect(() => {
+    scenesRef.current = scenes;
+  }, [scenes]);
+
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 767px)");
+    const onChange = () => setMobile(query.matches);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
   const [transitionPair, setTransitionPair] = useState<TransitionPair | null>(null);
   // Scenes are mounted on first visit (or in idle time), then kept mounted.
   const [mounted, setMounted] = useState<Set<number>>(() => new Set([initialSceneIndex]));
@@ -156,9 +172,30 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
     mountedSceneIndices.add(transitionPair.to);
   }
 
+  const scrollToScene = useCallback((index: number, smooth: boolean) => {
+    const root = rootRef.current;
+    const el = root?.querySelector<HTMLElement>(`[data-mobile-scene="${index}"]`);
+    if (!root || !el) return;
+    setMounted((prev) => (prev.has(index) ? prev : new Set(prev).add(index)));
+    root.scrollTo({ top: el.offsetTop, behavior: smooth ? "smooth" : "instant" });
+    // Sections that mount while scrolling can shift offsets; re-align once settled.
+    window.clearTimeout(alignTimerRef.current);
+    alignTimerRef.current = window.setTimeout(() => {
+      const target = root.querySelector<HTMLElement>(`[data-mobile-scene="${index}"]`);
+      if (target && Math.abs(root.scrollTop - target.offsetTop) > 6) {
+        root.scrollTo({ top: target.offsetTop, behavior: "instant" });
+      }
+    }, smooth ? 1100 : 250);
+  }, []);
+
   const navigateToScene = useCallback((targetIndex: number) => {
     const target = Math.max(0, Math.min(scenes.length - 1, targetIndex));
     const from = activeIndexRef.current;
+
+    if (isMobileViewport()) {
+      scrollToScene(target, true);
+      return;
+    }
 
     if (transitioningRef.current) {
       queuedTargetRef.current = target;
@@ -262,7 +299,7 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
 
     // Let React reveal the incoming scene before the first animation frame.
     transitionFrameRef.current = window.requestAnimationFrame(startAnimation);
-  }, [scenes]);
+  }, [scenes, scrollToScene]);
 
   useEffect(() => {
     navigateToSceneRef.current = navigateToScene;
@@ -329,6 +366,7 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
     if (!root) return;
 
     const onWheel = (event: WheelEvent) => {
+      if (isMobileViewport()) return;
       if (!root.contains(event.target as Node)) return;
       if (event.ctrlKey || Math.abs(event.deltaY) < 0.5) return;
 
@@ -392,6 +430,7 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
     };
 
     const onTouchEnd = (event: TouchEvent) => {
+      if (isMobileViewport()) return;
       const start = touchStartRef.current;
       touchStartRef.current = null;
       if (!start || !root.contains(event.target as Node) || transitioningRef.current) return;
@@ -413,6 +452,7 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
+      if (isMobileViewport()) return;
       if (!root.contains(event.target as Node)) return;
       if (transitioningRef.current) {
         event.preventDefault();
@@ -490,6 +530,85 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
       window.clearTimeout(timer);
     };
   }, [scenes]);
+
+  // Mobile: follow the hash (nav links) with a plain scroll, no animation layers.
+  useEffect(() => {
+    if (!mobile || location.pathname !== "/") return;
+    const target = getInitialSceneIndex(scenesRef.current, location.hash);
+    const first = !mobileInitRef.current;
+    mobileInitRef.current = true;
+    if (first && target === 0) return;
+    const frame = window.requestAnimationFrame(() => scrollToScene(target, !first));
+    return () => window.cancelAnimationFrame(frame);
+  }, [mobile, location.pathname, location.hash, location.key, scrollToScene]);
+
+  // Mobile: track which section is under the middle of the screen, and mount
+  // sections shortly before they scroll into view.
+  useEffect(() => {
+    if (!mobile) return;
+    const root = rootRef.current;
+    if (!root) return;
+    const sections = root.querySelectorAll<HTMLElement>("[data-mobile-scene]");
+    const activeObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const index = Number((entry.target as HTMLElement).dataset.mobileScene);
+        if (index === activeIndexRef.current) continue;
+        activeIndexRef.current = index;
+        setActiveIndex(index);
+        dispatchActiveScene(scenesRef.current[index]);
+      }
+    }, { root, rootMargin: "-45% 0px -45% 0px" });
+    const mountObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const index = Number((entry.target as HTMLElement).dataset.mobileScene);
+        setMounted((prev) => (prev.has(index) ? prev : new Set(prev).add(index)));
+      }
+    }, { root, rootMargin: "120% 0px 120% 0px" });
+    sections.forEach((section) => {
+      activeObserver.observe(section);
+      mountObserver.observe(section);
+    });
+    return () => {
+      activeObserver.disconnect();
+      mountObserver.disconnect();
+    };
+  }, [mobile]);
+
+  // Mobile: sections are at least one screen tall (kept in a CSS variable).
+  useEffect(() => {
+    if (!mobile) return;
+    const root = rootRef.current;
+    if (!root) return;
+    const update = () => root.style.setProperty("--scene-h", `${root.clientHeight}px`);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [mobile]);
+
+  if (mobile) {
+    return (
+      <div
+        ref={rootRef}
+        className="warp-scene-navigator warp-mobile"
+        aria-label="Portfolio sections"
+      >
+        {scenes.map((scene, index) => (
+          <section
+            key={scene.id}
+            data-mobile-scene={index}
+            className="mobile-scene"
+            aria-label={scene.label}
+          >
+            {mountedSceneIndices.has(index) && (
+              <div className="warp-scene-content">{scene.content}</div>
+            )}
+          </section>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div

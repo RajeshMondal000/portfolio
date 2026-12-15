@@ -76,7 +76,8 @@ export default function MainLayout() {
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    if (reduceMotion) {
+    // Phones never warp between routes either.
+    if (reduceMotion || window.matchMedia("(max-width: 767px)").matches) {
       dispatchWarpProgress({ fromId: toId, toId, progress: 1, isTransitioning: false });
       setRouteWarping(false);
       return;
@@ -149,8 +150,10 @@ export default function MainLayout() {
       } else {
         // Wait for WarpSceneNavigator's initial scene event to know whether
         // the destination is Hero, Featured Projects, About, Resume, etc.
-        pendingReturnFromRef.current = fromEnvironment;
-        setRouteWarping(true);
+        if (!window.matchMedia("(max-width: 767px)").matches) {
+          pendingReturnFromRef.current = fromEnvironment;
+          setRouteWarping(true);
+        }
       }
     }
 

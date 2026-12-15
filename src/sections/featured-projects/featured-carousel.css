@@ -298,3 +298,25 @@
     padding-bottom: 0.25rem;
   }
 }
+
+/* Phones: description centred in the column (the desktop rule in
+   featured-scanner.css positions it with left: 50% + translate, which loses
+   to the mobile rules above because it loads later). */
+@media (max-width: 900px) {
+  .project-scanner-stage .project-projection-zone .project-projection-panel {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    height: auto !important;
+    margin-inline: auto;
+  }
+
+  .project-scanner-stage .project-right-workspace,
+  .project-scanner-stage .project-projection-column,
+  .project-scanner-stage .project-projection-zone {
+    width: 100%;
+    padding-inline: 0.5rem;
+  }
+}
