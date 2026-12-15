@@ -249,6 +249,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
   const kickRef = useRef<() => void>(() => {});
   // Card poses are written straight to the DOM while spinning; React only
   // re-renders when the selection or phase changes.
+  const [scrollPos, setScrollPos] = useState<number>(initialIndex);
   const [selectedIndex, setSelectedIndex] = useState<number>(initialIndex);
   const [phase, setPhase] = useState<ScanPhase>("scanning");
   const [scanRun, setScanRun] = useState<number>(1);
@@ -327,8 +328,12 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
         && velocityRef.current === 0
         && Math.abs(targetPosRef.current - scrollPosRef.current) <= 0.0004
         && Math.abs(Math.round(targetPosRef.current) - targetPosRef.current) <= 0.0004;
-      if (visible && !settled) rafId = window.requestAnimationFrame(tick);
-      else running = false;
+      if (visible && !settled) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        running = false;
+        if (settled) setScrollPos(scrollPosRef.current);
+      }
     };
 
     const kick = () => {
