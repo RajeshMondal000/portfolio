@@ -80,8 +80,13 @@ function getScrollport(root: HTMLElement, index: number) {
   return getSceneElement(root, index)?.querySelector<HTMLElement>("[data-warp-scene-scrollport]") ?? null;
 }
 
+function isVerticallyScrollable(scrollport: HTMLElement) {
+  const overflowY = window.getComputedStyle(scrollport).overflowY;
+  return overflowY === "auto" || overflowY === "scroll";
+}
+
 function canScrollInside(scrollport: HTMLElement | null, direction: number) {
-  if (!scrollport) return false;
+  if (!scrollport || !isVerticallyScrollable(scrollport)) return false;
   const maxScroll = scrollport.scrollHeight - scrollport.clientHeight;
   if (maxScroll <= 2) return false;
   return direction > 0 ? scrollport.scrollTop < maxScroll - 2 : scrollport.scrollTop > 2;
@@ -123,6 +128,14 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
   const navigateToSceneRef = useRef<(targetIndex: number) => void>(() => {});
   const [activeIndex, setActiveIndex] = useState(initialSceneIndex);
   const [transitionPair, setTransitionPair] = useState<TransitionPair | null>(null);
+  // Scenes are mounted on first visit (or in idle time), then kept mounted.
+  const [mounted, setMounted] = useState<Set<number>>(() => new Set([initialSceneIndex]));
+  const mountedSceneIndices = new Set(mounted);
+  mountedSceneIndices.add(activeIndex);
+  if (transitionPair) {
+    mountedSceneIndices.add(transitionPair.from);
+    mountedSceneIndices.add(transitionPair.to);
+  }
 
   const navigateToScene = useCallback((targetIndex: number) => {
     const target = Math.max(0, Math.min(scenes.length - 1, targetIndex));
@@ -347,10 +360,11 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
         return;
       }
       const scrollport = getScrollport(root, activeIndexRef.current);
+      const canScroll = scrollport !== null && isVerticallyScrollable(scrollport);
       touchStartRef.current = {
         y: event.touches[0].clientY,
-        scrollTop: scrollport?.scrollTop ?? 0,
-        maxScroll: scrollport ? Math.max(0, scrollport.scrollHeight - scrollport.clientHeight) : 0,
+        scrollTop: canScroll ? scrollport.scrollTop : 0,
+        maxScroll: canScroll ? Math.max(0, scrollport.scrollHeight - scrollport.clientHeight) : 0,
       };
     };
 
@@ -427,6 +441,33 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
     };
   }, [navigateToScene, scenes]);
 
+  // After the hero animation has settled, mount the remaining scenes one at a
+  // time during idle periods so later warps do not pay the mounting cost.
+  useEffect(() => {
+    let cancelled = false;
+    let timer = 0;
+    const queue = scenes.map((_, i) => i);
+    const idle = (cb: () => void) => {
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(cb, { timeout: 3000 });
+      } else {
+        window.setTimeout(cb, 300);
+      }
+    };
+    const step = () => {
+      if (cancelled) return;
+      const i = queue.shift();
+      if (i === undefined) return;
+      setMounted((prev) => (prev.has(i) ? prev : new Set(prev).add(i)));
+      timer = window.setTimeout(() => idle(step), 800);
+    };
+    timer = window.setTimeout(() => idle(step), 4500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [scenes]);
+
   return (
     <div
       ref={rootRef}
@@ -458,6 +499,7 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
               zIndex: isIncoming ? 2 : 1,
             }}
           >
+            {(isVisible || mountedSceneIndices.has(index)) && (
             <div
               data-warp-scene-scrollport
               className="warp-scene-scrollport"
@@ -467,6 +509,7 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
             >
               <div className="warp-scene-content">{scene.content}</div>
             </div>
+            )}
           </div>
         );
       })}

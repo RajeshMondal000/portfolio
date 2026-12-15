@@ -1,6 +1,6 @@
-import pdfRagIngest from "../../assets/images/project-gallery/ingest.png";
-import pdfRagChat from "../../assets/images/project-gallery/streamlit.png";
-import pdfRagQuery from "../../assets/images/project-gallery/query.png";
+import pdfRagIngest from "../../assets/images/project-gallery/ingest.webp";
+import pdfRagChat from "../../assets/images/project-gallery/streamlit.webp";
+import pdfRagQuery from "../../assets/images/project-gallery/query.webp";
 import type { ProjectCaseStudy } from "../../types";
 
 export const pdfRagGemini: ProjectCaseStudy = {

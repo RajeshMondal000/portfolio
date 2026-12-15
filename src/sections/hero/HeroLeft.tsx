@@ -1,6 +1,6 @@
 import { ArrowUpRight, BrainCircuit, Cpu, Download } from "lucide-react";
 import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { SECTION_IDS } from "../../constants/sections";
 import AnimatedName from "./AnimatedName";
@@ -266,14 +266,14 @@ export default function HeroLeft() {
     <div className="hud-left">
       <CyberDefs />
 
-      <motion.p
+      <m.p
         className="hud-greet"
         initial={reduce ? false : { opacity: 0, letterSpacing: "0.9em" }}
         animate={{ opacity: 1, letterSpacing: "0.3em" }}
         transition={{ duration: 1.4, ease: "easeOut" }}
       >
         {profile.hero.greeting}
-      </motion.p>
+      </m.p>
 
       <h1 className="hud-name" aria-label={profile.hero.name}>
         <span aria-hidden="true">
@@ -289,35 +289,35 @@ export default function HeroLeft() {
         {chips.map((chip, i) => {
           const Icon = i === 0 ? Cpu : BrainCircuit;
           return (
-            <motion.li key={chip} className="hud-chip" {...(reduce ? {} : emerge(1.6 + i * 0.2))}>
+            <m.li key={chip} className="hud-chip" {...(reduce ? {} : emerge(1.6 + i * 0.2))}>
               <Icon size={18} aria-hidden="true" />
               {chip}
-            </motion.li>
+            </m.li>
           );
         })}
       </ul>
 
       <p className="hud-desc">
         {profile.hero.description.split(" ").map((word, i) => (
-          <motion.span
+          <m.span
             key={i}
             initial={reduce ? false : { opacity: 0, filter: "blur(6px)" }}
             animate={{ opacity: 1, filter: "blur(0px)" }}
             transition={{ delay: 2 + i * 0.04, duration: 0.5 }}
           >
             {word}{" "}
-          </motion.span>
+          </m.span>
         ))}
       </p>
 
-      <motion.div className="hud-row" {...(reduce ? {} : emerge(2.7))}>
+      <m.div className="hud-row" {...(reduce ? {} : emerge(2.7))}>
         <Link to={{ pathname: "/", hash: SECTION_IDS.featuredProjects }} className="hud-btn">
           {profile.buttons.projects.text} <ArrowUpRight size={18} />
         </Link>
         <a href={profile.assets.resume} download="Rajesh-Mondal-Resume.pdf" className="hud-btn">
           {profile.buttons.resume.text} <Download size={18} />
         </a>
-      </motion.div>
+      </m.div>
     </div>
   );
 }

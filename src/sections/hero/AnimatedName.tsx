@@ -1,5 +1,5 @@
 import { useEffect, useState, type ComponentType } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import letterH from "../../assets/images/hero/letter-h.webp";
 import letterO from "../../assets/images/hero/letter-o.webp";
 
@@ -33,7 +33,7 @@ function ArtLetter({ char, typed, fly }: { char: "H" | "O"; typed: boolean; fly:
   return (
     <span className="name-slot">
       <span className={`name-dash hud-text ${typed && !landed ? "" : "name-hidden"}`}>-</span>
-      <motion.img
+      <m.img
         src={src}
         alt=""
         className={className}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import ship from "../../assets/images/navbar/spaceship.png";
 
 /** Flies under the active nav button, then fires a laser at it. */
@@ -15,7 +15,7 @@ export default function ShipSelector({ x, onDock }: { x: number; onDock: (docked
   const { dir, docked } = flight;
 
   return (
-    <motion.div
+    <m.div
       aria-hidden="true"
       className={`ship ${docked ? "ship-docked" : ""}`}
       initial={{ x }}
@@ -28,14 +28,14 @@ export default function ShipSelector({ x, onDock }: { x: number; onDock: (docked
     >
       <span className="ship-rings" />
       <span className="ship-beam" />
-      <motion.div
+      <m.div
         className="ship-body"
         animate={{ rotate: docked || reduce ? 0 : dir * 90 }}
         transition={{ duration: 0.18 }}
       >
         <span className="ship-trail" />
         <img src={ship} alt="" />
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 }

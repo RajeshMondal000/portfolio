@@ -1,4 +1,4 @@
-import attendifyMenu from "../../assets/images/project-gallery/attendify-menu.png";
+import attendifyMenu from "../../assets/images/project-gallery/attendify-menu.webp";
 import attendifyRecognition from "../../assets/images/project-gallery/attendify-recognition.webp";
 import attendifyLive from "../../assets/images/project-gallery/attendify-live.webp";
 import type { ProjectCaseStudy } from "../../types";

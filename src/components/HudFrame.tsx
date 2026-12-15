@@ -13,12 +13,12 @@ export default function HudFrame({
   children,
   tone = "cyan",
   className = "",
-  flat = false,
+  flat = true,
 }: {
   children: ReactNode;
   tone?: Tone;
   className?: string;
-  /** Skip the backdrop blur (much cheaper for cards that move). */
+  /** Skip the backdrop blur (default: the panel is 90% opaque, so the blur is barely visible but costly over the animated background). */
   flat?: boolean;
 }) {
   const t = TONES[tone];

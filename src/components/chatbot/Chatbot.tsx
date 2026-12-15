@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 
 import robotIcon from "../../assets/images/chatbot/LittleRobotIcon.svg";
-import ChatWindow from "./ChatWindow";
+const loadChatWindow = () => import("./ChatWindow");
+const ChatWindow = lazy(loadChatWindow);
 import { suggestedQuestions } from "./constants";
 import { useChat } from "./useChat";
 
@@ -28,12 +29,14 @@ export default function Chatbot() {
   return (
     <div className="fixed right-3 bottom-20 z-50 sm:right-5 sm:bottom-16">
       {isOpen && (
-        <ChatWindow
-          messages={messages}
-          isLoading={isLoading}
-          onSubmit={(message) => void submitMessage(message)}
-          onClose={() => setIsOpen(false)}
-        />
+        <Suspense fallback={null}>
+          <ChatWindow
+            messages={messages}
+            isLoading={isLoading}
+            onSubmit={(message) => void submitMessage(message)}
+            onClose={() => setIsOpen(false)}
+          />
+        </Suspense>
       )}
 
       <div className="flex items-center justify-end gap-3">
@@ -41,6 +44,7 @@ export default function Chatbot() {
           key={suggestionIndex}
           type="button"
           onClick={sendSuggestion}
+          onPointerEnter={() => void loadChatWindow()}
           disabled={isLoading}
           className="chat-suggestion-in fixed right-20 bottom-6 max-w-56 truncate rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--secondary)] shadow-lg hover:border-[var(--secondary)] disabled:cursor-not-allowed disabled:opacity-60 sm:block"
           title={suggestedQuestions[suggestionIndex]}
@@ -50,6 +54,8 @@ export default function Chatbot() {
         <button
           type="button"
           onClick={toggle}
+          onPointerEnter={() => void loadChatWindow()}
+          onFocus={() => void loadChatWindow()}
           className="fixed right-2 bottom-1 flex h-14 w-14 items-center justify-center bg-transparent text-white shadow-lg transition-all duration-300 hover:scale-110 hover:opacity-90 sm:h-20 sm:w-20"
           aria-label={isOpen ? "Close chatbot" : "Open chatbot"}
           aria-expanded={isOpen}

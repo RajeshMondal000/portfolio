@@ -6,7 +6,7 @@ import { SECTION_IDS } from "../../constants/sections";
 import { resume } from "../../data/resume";
 import art from "../../assets/images/resume/giant.webp";
 import artTall from "../../assets/images/resume/giant-portrait.webp";
-import page from "../../assets/images/resume/resume.webp";
+import page from "../../assets/images/resume/resume-preview.webp";
 import { artReveal, createGiant, TALL, WIDE } from "./giantCanvas";
 import SkillRings from "./SkillRings";
 import ResumeViewer from "./ResumeViewer";

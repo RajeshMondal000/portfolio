@@ -81,8 +81,8 @@ export default function Navbar() {
       className="fixed inset-x-0 top-0 z-50 transition-colors duration-150"
       style={{
         backgroundColor: `rgba(2,6,23,${backgroundOpacity})`,
-        backdropFilter: `blur(${blur}px)`,
-        WebkitBackdropFilter: `blur(${blur}px)`,
+        backdropFilter: scrollProgress > 0.005 ? `blur(${blur}px)` : "none",
+        WebkitBackdropFilter: scrollProgress > 0.005 ? `blur(${blur}px)` : "none",
         boxShadow: `0 8px 32px rgba(0,0,0,${shadowOpacity})`,
         borderBottom: `1px solid rgba(255,255,255,${scrollProgress * 0.08})`,
       }}

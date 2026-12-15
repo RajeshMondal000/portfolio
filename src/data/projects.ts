@@ -6,8 +6,8 @@ import attendifyImage from "../assets/images/projects/Smart-Attendance-System.we
 import videoImage from "../assets/images/projects/video-trimmer-compressor.webp";
 import macroImage from "../assets/images/projects/mouse-keyboard-macro-recorder.png";
 import ragBackendImage from "../assets/images/projects/Multimodal-RAG-Backend.png";
-import loraZimageImage from "../assets/images/projects/lora-training-zimage-turbo.png";
-import ragPdfGeminiImage from "../assets/images/projects/rag-pdf-gemini.png";
+import loraZimageImage from "../assets/images/projects/lora-training-zimage-turbo.webp";
+import ragPdfGeminiImage from "../assets/images/projects/rag-pdf-gemini.webp";
 import movieHuntHomeImage from "../assets/images/projects/movie-hunt-home.webp";
 import modelOpsImage from "../assets/images/projects/modelops-platform.webp";
 import spatialSketchImage from "../assets/images/projects/spatial-sketch.webp";

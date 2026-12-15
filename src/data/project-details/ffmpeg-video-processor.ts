@@ -1,6 +1,6 @@
 import videoMainInterface from "../../assets/images/project-gallery/vtc3.webp";
 import videoCodec from "../../assets/images/project-gallery/vtc4.webp";
-import videoBatch from "../../assets/images/project-gallery/vtc2.png";
+import videoBatch from "../../assets/images/project-gallery/vtc2.webp";
 import type { ProjectCaseStudy } from "../../types";
 
 export const ffmpegVideoProcessor: ProjectCaseStudy = {
