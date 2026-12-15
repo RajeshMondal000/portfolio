@@ -96,8 +96,10 @@ export const FEATURED_CONFIG = {
   physics: {
     /** Which project is in focus first (0 = first). */
     initialIndex: 0,
-    /** Mouse-wheel sensitivity (bigger = slower). */
-    wheelSensitivity: 260,
+    /** Wheel movement needed to trigger one step. A normal mouse notch is ~100, so 40 = every notch counts. Raise it if trackpads feel too sensitive. */
+    wheelStepThreshold: 40,
+    /** After a step, extra wheel input is ignored for this many ms (the "tick" delay). Lower = faster stepping, higher = more deliberate. */
+    stepCooldownMs: 380,
     /** Drag distance in px needed to move one project. */
     dragPixelsPerSlot: 240,
     /** Momentum decay (0 to 1, smaller = stops sooner). */

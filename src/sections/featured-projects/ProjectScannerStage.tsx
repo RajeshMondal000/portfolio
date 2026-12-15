@@ -285,7 +285,9 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
     return () => window.cancelAnimationFrame(rafId);
   }, [drumItems, physics.damping, physics.followSpeed, physics.snapSpeed, slotCount, startScan]);
 
-  // Mouse wheel / trackpad scrolls the screens sideways
+  // Mouse wheel / trackpad: ONE notch = ONE project (clock-like ticks, no gliding)
+  const lastStepTimeRef = useRef<number>(0);
+  const wheelAccumRef = useRef<number>(0);
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport || slotCount === 0) return;
@@ -293,14 +295,24 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
       if (event.ctrlKey) return;
       event.preventDefault();
       event.stopPropagation();
+      const now = performance.now();
+      // Ignore the tail of a trackpad swipe / rapid notches while a step is still "ticking"
+      if (now - lastStepTimeRef.current < physics.stepCooldownMs) {
+        wheelAccumRef.current = 0;
+        return;
+      }
       const raw = Math.abs(event.deltaX) >= Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-      const step = Math.max(-1.4, Math.min(1.4, raw / physics.wheelSensitivity));
-      targetPosRef.current += step;
-      velocityRef.current = step * 3.2;
+      wheelAccumRef.current += raw;
+      if (Math.abs(wheelAccumRef.current) < physics.wheelStepThreshold) return;
+      const dir = wheelAccumRef.current > 0 ? 1 : -1;
+      wheelAccumRef.current = 0;
+      lastStepTimeRef.current = now;
+      velocityRef.current = 0;
+      targetPosRef.current = Math.round(targetPosRef.current) + dir;
     };
     viewport.addEventListener("wheel", onWheel, { passive: false });
     return () => viewport.removeEventListener("wheel", onWheel);
-  }, [physics.wheelSensitivity, slotCount]);
+  }, [physics.stepCooldownMs, physics.wheelStepThreshold, slotCount]);
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     isDraggingRef.current = true;
