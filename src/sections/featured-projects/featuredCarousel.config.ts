@@ -1,0 +1,110 @@
+/**
+ * FEATURED PROJECTS: EDIT EVERYTHING HERE
+ * All sizes are in px unless the name says "Percent". Save the file and the
+ * page hot-reloads, so you can tweak values live.
+ */
+export const FEATURED_CONFIG = {
+  /** Page split. Left = spaceship + project screens, right = description (100 - left). */
+  layout: {
+    leftWidthPercent: 60,
+  },
+
+  /** The spaceship disk (src/assets/images/featured/spaceship.webp) */
+  ship: {
+    /** Disk width as % of the LEFT column. Bigger number = bigger disk. */
+    widthPercent: 76,
+    /** Distance from the bottom of the section in % (negative = pushed down / cropped). */
+    bottomPercent: 2,
+    /** Horizontal nudge in px (negative = left, positive = right). */
+    offsetXPx: 0,
+    /** How far the disk bobs up and down (px). 0 = no float. */
+    floatPx: 6,
+    /** Float animation duration (seconds). */
+    floatSeconds: 6,
+    /** Glow strength around the disk, 0 to 1. */
+    glow: 0.35,
+  },
+
+  /** Light cone from the dome up to the centre screen */
+  beam: {
+    /** Where the cone starts, as % from the TOP of the ship image (the dome sits around 20-30). */
+    apexFromShipTopPercent: 18,
+    /** Cone length in px (increase if the cone doesn't reach the screen). */
+    length: 150,
+    /** Cone width at the dome in px. */
+    bottomWidth: 80,
+    /** Cone width at the screen in px. */
+    topWidth: 300,
+    /** Brightness 0 to 1. */
+    opacity: 0.4,
+  },
+
+  /** The horizontally scrollable project screens */
+  carousel: {
+    /** Vertical position of the centre screen, % from the top of the left column. */
+    centerYPercent: 39,
+    /** Centre (focused) screen size in px. */
+    cardWidth: 340,
+    cardHeight: 205,
+    /** Screen corner radius in px. */
+    borderRadius: 12,
+    /** Camera depth in px. Lower = stronger 3D distortion on the side screens. */
+    perspective: 1100,
+  },
+
+  /**
+   * Circular carousel: screens sit on a ring. The front one is biggest and sharp;
+   * the others curve away into the background and come back round the other side.
+   */
+  ring: {
+    /** Ring radius in px. Bigger = flatter curve, smaller = tighter circle. */
+    radius: 430,
+    /** Angle between neighbouring screens in degrees. Bigger = more curvature / more spread. */
+    stepDeg: 36,
+    /** Blur (px) applied to non-front screens (out of focus). 0 = sharp. */
+    blur: 3,
+    /** Opacity of the first neighbours, 0 to 1. */
+    opacity: 0.8,
+    /** Brightness of the first neighbours, 1 = normal. */
+    brightness: 0.7,
+    /** Screens further than this many slots from the front are hidden. */
+    visibleCutoff: 1.9,
+  },
+
+  /** Small "Featured Projects" title at the top-left of the left column */
+  heading: {
+    /** Font size (any CSS size). */
+    fontSize: "clamp(0.95rem, 1.25vw, 1.3rem)",
+    topPx: 8,
+    leftPx: 12,
+  },
+
+  /** The text panel. The star box forms first, then morphs into this text. */
+  panel: {
+    /** Panel size in % of the right column (96 = almost full height). Star box corners in StarBoxFormation.tsx match 96 x 96. */
+    widthPercent: 96,
+    heightPercent: 96,
+    /** Visible frame line, 0 = invisible (text only), 1 = solid. */
+    borderOpacity: 0,
+    /** Dark backing behind the text for readability, 0 to 1. */
+    backgroundOpacity: 0.35,
+    /** Glass blur behind the text in px. */
+    backdropBlur: 6,
+  },
+
+  /** Scrolling feel */
+  physics: {
+    /** Which project is in focus first (0 = first). */
+    initialIndex: 0,
+    /** Mouse-wheel sensitivity (bigger = slower). */
+    wheelSensitivity: 260,
+    /** Drag distance in px needed to move one project. */
+    dragPixelsPerSlot: 240,
+    /** Momentum decay (0 to 1, smaller = stops sooner). */
+    damping: 0.04,
+    /** How fast it snaps onto the nearest project. */
+    snapSpeed: 9,
+    /** How fast the visuals follow the target (bigger = snappier). */
+    followSpeed: 10,
+  },
+};

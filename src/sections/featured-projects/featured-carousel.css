@@ -1,0 +1,205 @@
+/* Layout + spaceship + carousel styles. Numbers come from featuredCarousel.config.ts. */
+
+/* 60 / 40 split (desktop). Mobile keeps the stacked layout from featured-projects.css */
+@media (min-width: 901px) {
+  .project-scanner-grid {
+    grid-template-columns: var(--fp-left-width) minmax(0, 1fr);
+  }
+}
+
+.fc-left {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+}
+
+/* Spaceship disk ----------------------------------------------------------- */
+.fc-ship {
+  position: absolute;
+  left: 50%;
+  bottom: var(--fp-ship-bottom);
+  z-index: 1;
+  width: var(--fp-ship-width);
+  pointer-events: none;
+  transform: translate(calc(-50% + var(--fp-ship-x)), 0);
+  animation: fc-ship-float var(--fp-ship-float-time) ease-in-out infinite;
+}
+
+.fc-ship-img {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 28px rgb(34 211 238 / var(--fp-ship-glow)));
+}
+
+/* Light cone from dome to the centre screen */
+.fc-beam {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - var(--fp-beam-apex));
+  z-index: 1;
+  width: var(--fp-beam-top-w);
+  height: var(--fp-beam-length);
+  transform: translateX(-50%);
+  clip-path: polygon(
+    calc(50% - var(--fp-beam-bottom-w) / 2) 100%,
+    calc(50% + var(--fp-beam-bottom-w) / 2) 100%,
+    100% 0,
+    0 0
+  );
+  background: linear-gradient(to top, rgb(125 240 255 / var(--fp-beam-opacity)), rgb(34 211 238 / 0.02));
+  animation: fc-beam-pulse 3.2s ease-in-out infinite;
+}
+
+@keyframes fc-ship-float {
+  50% {
+    transform: translate(calc(-50% + var(--fp-ship-x)), calc(-1 * var(--fp-ship-float)));
+  }
+}
+
+@keyframes fc-beam-pulse {
+  50% {
+    opacity: 0.65;
+  }
+}
+
+/* Carousel ------------------------------------------------------------------ */
+.fc-viewport {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  outline: none;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.fc-viewport:active {
+  cursor: grabbing;
+}
+
+.fc-card {
+  position: absolute;
+  top: var(--fp-card-y);
+  left: 50%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  will-change: transform, filter, opacity;
+}
+
+.fc-card-module {
+  position: absolute;
+  top: -1.1rem;
+  left: 0.3rem;
+  color: #8fe8f7;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+}
+
+.fc-card-frame {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1.5px solid rgb(103 232 249 / 0.7);
+  background: #04101d;
+  box-shadow: 0 0 18px rgb(34 211 238 / 0.35), inset 0 0 14px rgb(34 211 238 / 0.12);
+}
+
+.fc-card.is-center-focus .fc-card-frame {
+  border-color: #8cf3ff;
+  box-shadow: 0 0 30px rgb(34 211 238 / 0.6), inset 0 0 16px rgb(34 211 238 / 0.18);
+}
+
+.fc-card-frame img {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: top;
+}
+
+.fc-card-title {
+  padding: 0.35rem 0.6rem;
+  border-top: 1px solid rgb(103 232 249 / 0.35);
+  background: rgb(3 14 29 / 0.92);
+  color: #d9f7ff;
+  font-family: "Oxanium", "Space Grotesk", sans-serif;
+  font-size: 0.7rem;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Description panel: star box morphs into plain text, frame is configurable --- */
+.project-scanner-stage .project-projection-panel {
+  border-color: rgb(89 224 246 / var(--fp-panel-border));
+  background: rgb(4 16 32 / var(--fp-panel-bg));
+  box-shadow: none;
+  backdrop-filter: blur(var(--fp-panel-blur));
+}
+
+.project-scanner-stage .project-right-workspace {
+  padding: 0.5rem 0 0.5rem 0.75rem;
+}
+
+/* Small title at top-left of the left column */
+.fc-heading {
+  position: absolute;
+  top: var(--fp-heading-top);
+  left: var(--fp-heading-left);
+  z-index: 6;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+.fc-heading .featured-mission-title-frame h2 {
+  font-size: var(--fp-heading-size);
+}
+
+/* Description fills the full height of the right column */
+.project-scanner-stage .project-projection-panel {
+  width: var(--fp-panel-w);
+  height: var(--fp-panel-h);
+}
+
+.project-scanner-stage .project-panel-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  min-height: 0;
+}
+
+.project-scanner-stage .project-panel-title-row h3 {
+  font-size: clamp(1.6rem, 2.3vw, 2.5rem);
+  line-height: 1.15;
+}
+
+.project-scanner-stage .project-panel-description {
+  font-size: clamp(0.9rem, 1.05vw, 1.05rem);
+  line-height: 1.65;
+}
+
+/* Mobile */
+@media (max-width: 900px) {
+  .fc-left {
+    height: 520px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-ship,
+  .fc-beam {
+    animation: none;
+  }
+}

@@ -6,7 +6,7 @@ type ScanPhase = "scanning" | "projecting" | "ready";
 
 /** Final box positions (percent of the projection zone). They match the panel's 92% x 88% footprint. */
 const BOX_POINTS: ReadonlyArray<readonly [number, number]> = [
-    [4, 6], [50, 6], [96, 6], [96, 50], [96, 94], [50, 94], [4, 94], [4, 50],
+    [2, 2], [50, 2], [98, 2], [98, 50], [98, 98], [50, 98], [2, 98], [2, 50],
 ];
 
 /** Web lines drawn first, so every star visibly links to the others. */
