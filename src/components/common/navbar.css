@@ -94,8 +94,8 @@
 .ship-body {
   position: absolute;
   top: 60px;
-  left: -30px;
-  width: 60px;
+  left: -20px;
+  width: 40px;
 }
 
 .ship-body img {
@@ -108,9 +108,9 @@
 .ship-trail {
   position: absolute;
   top: 85%;
-  left: 27px;
-  width: 6px;
-  height: 70px;
+  left: 18px;
+  width: 4px;
+  height: 50px;
   opacity: 0;
   transition: opacity .2s;
   background: linear-gradient(#4be3f5, #ff4d24 55%, transparent);
@@ -127,7 +127,7 @@
   top: 52px;
   left: -1.5px;
   width: 3px;
-  height: 34px;
+  height: 26px;
   border-radius: 999px;
   background: linear-gradient(to top,
       #8ef8ff 0%,
@@ -143,27 +143,28 @@
 }
 
 /* Red-orange inner heat ring + electric blue outer shockwave */
+/* Red-orange inner heat ring + electric blue outer shockwave */
 .ship-rings {
   position: absolute;
-  top: 46px;
-  left: -40px;
-  width: 80px;
-  height: 14px;
+  top: 48px;
+  left: -26px;
+  width: 52px;
+  height: 10px;
   border-radius: 50%;
   border: 1.5px solid #ff4518;
   box-shadow:
-    0 0 10px rgb(255 69 24 / .85),
-    inset 0 0 8px rgb(56 189 248 / .75);
+    0 0 8px rgb(255 69 24 / .85),
+    inset 0 0 6px rgb(56 189 248 / .75);
   opacity: 0;
 }
 
 .ship-rings::after {
   content: "";
   position: absolute;
-  inset: -5px -14px;
+  inset: -3px -9px;
   border-radius: 50%;
   border: 1px solid rgb(56 189 248 / .65);
-  box-shadow: 0 0 8px rgb(255 85 25 / .45);
+  box-shadow: 0 0 6px rgb(255 85 25 / .45);
 }
 
 .ship-docked .ship-beam {

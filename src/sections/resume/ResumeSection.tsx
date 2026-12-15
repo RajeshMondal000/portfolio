@@ -1,29 +1,120 @@
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
-import Section from "../../components/layout/Section";
-import {
-  Container,
-  SectionHeader,
-} from "../../components/ui";
-
+import { Button } from "../../components/ui";
 import { SECTION_IDS } from "../../constants/sections";
+import { resume } from "../../data/resume";
+import page from "../../assets/images/resume/resume.webp";
+import { createGiant, H, W } from "./giantCanvas";
 import ResumeViewer from "./ResumeViewer";
+import "./resume.css";
 
 export default function ResumeSection() {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [shown, setShown] = useState(false);
+  const [reading, setReading] = useState(false);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    const canvas = canvasRef.current;
+    if (!stage || !canvas) return;
+    const draw = createGiant(canvas);
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let frame = 0;
+    let start = 0;
+    let visits = 0;
+    let time = reduce ? 9 : 0;
+
+    const render = () => {
+      draw?.(time);
+      setShown(!draw || time > 3.4);
+    };
+    const tick = (now: number) => {
+      if (!start) start = now;
+      // Full length the first time, quicker on return visits.
+      const t = (now - start) / 1000;
+      time = visits > 1 ? (t < 2.5 ? t * 1.8 : t + 2) : t;
+      render();
+      frame = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    };
+
+    const onWarp = (event: Event) => {
+      const { fromId, toId, isTransitioning } = (event as CustomEvent).detail;
+      if (reduce) return;
+      if (isTransitioning) {
+        if (toId === "archive" && fromId !== "archive") {
+          stop();
+          time = 0;
+          render();
+        }
+      } else if (toId !== "archive") {
+        stop();
+      } else if (!frame) {
+        visits += 1;
+        start = 0;
+        frame = requestAnimationFrame(tick);
+      }
+    };
+
+    // Fit the design inside the window, standing on its bottom edge.
+    const observer = new ResizeObserver(() => {
+      const fit = Math.min(stage.clientWidth / W, stage.clientHeight / H);
+      if (!fit || !boxRef.current) return;
+      boxRef.current.style.width = `${W * fit}px`;
+      boxRef.current.style.height = `${H * fit}px`;
+      // Nebula gas is soft, so a lower resolution looks the same and runs faster.
+      canvas.width = Math.ceil(W * fit * 0.65);
+      canvas.height = Math.ceil(H * fit * 0.65);
+      render();
+    });
+    observer.observe(stage);
+    window.addEventListener("cosmic-warp-progress", onWarp);
+    return () => {
+      stop();
+      observer.disconnect();
+      window.removeEventListener("cosmic-warp-progress", onWarp);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!reading) return;
+    const close = (e: KeyboardEvent) => e.key === "Escape" && setReading(false);
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [reading]);
+
   return (
-    <Section id={SECTION_IDS.resume} label="Resume">
+    <section id={SECTION_IDS.resume} aria-label="Resume" tabIndex={-1} className="outline-none">
+      <div ref={stageRef} className="giant-stage">
+        <div ref={boxRef} className="giant-box">
+          <canvas ref={canvasRef} aria-hidden="true" />
+          <h2>Resume &amp; Professional Experience</h2>
+          <div className={`giant-card ${shown ? "is-shown" : ""}`}>
+            <button type="button" onClick={() => setReading(true)} aria-label="Read the full resume">
+              <img src={page} alt="Preview of Rajesh Mondal's resume" />
+            </button>
+            <div>
+              <Button href={resume.pdf} download="Rajesh-Mondal-Resume.pdf">Download</Button>
+              <Button onClick={() => setReading(true)} variant="secondary">Read</Button>
+            </div>
+          </div>
+        </div>
+      </div>
 
-      <Container>
-
-        <SectionHeader
-          badge="RESUME"
-          title="Resume & Professional Experience"
-          description="Explore my academic background, technical experience, achievements, and selected projects in my professional resume."
-        />
-
-        <ResumeViewer />
-
-      </Container>
-
-    </Section>
+      {reading && createPortal(
+        <div className="resume-reader" role="dialog" aria-modal="true" aria-label="Resume">
+          <button type="button" autoFocus onClick={() => setReading(false)}>Close</button>
+          <ResumeViewer />
+        </div>,
+        document.body,
+      )}
+    </section>
   );
 }

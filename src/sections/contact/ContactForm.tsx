@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button } from "../../components/ui";
+import { Send } from "lucide-react";
 
 export default function ContactForm() {
   const [status, setStatus] = useState<string | null>(null);
@@ -60,53 +60,61 @@ export default function ContactForm() {
           />
 
           <div>
-            <label htmlFor="name" className="mb-1 block text-sm font-medium">
+            <label htmlFor="name" className="mb-1 block text-sm font-semibold text-white">
               Your name
             </label>
             <input
               id="name"
               type="text"
               name="name"
-              className="w-full resize-none rounded-lg border border-[var(--border)] bg-transparent p-3 outline-none focus-visible:ring-2 focus-visible:ring-[var(--secondary)]"
+              className="w-full rounded-md border border-cyan-300/40 bg-[#0b1626] p-3 text-white outline-none transition placeholder:text-slate-300 focus:border-cyan-300 focus:shadow-[0_0_14px_-2px_rgba(34,211,238,.6)]"
               autoComplete="name"
+              placeholder="Your name"
               required
             />
           </div>
 
           <div>
-            <label htmlFor="email" className="mb-1 block text-sm font-medium">
+            <label htmlFor="email" className="mb-1 block text-sm font-semibold text-white">
               Email address
             </label>
             <input
               id="email"
               type="email"
               name="email"
-              className="w-full resize-none rounded-lg border border-[var(--border)] bg-transparent p-3 outline-none focus-visible:ring-2 focus-visible:ring-[var(--secondary)]"
+              className="w-full rounded-md border border-cyan-300/40 bg-[#0b1626] p-3 text-white outline-none transition placeholder:text-slate-300 focus:border-cyan-300 focus:shadow-[0_0_14px_-2px_rgba(34,211,238,.6)]"
               autoComplete="email"
+              placeholder="Email address"
               required
             />
           </div>
 
           <div>
-            <label htmlFor="message" className="mb-1 block text-sm font-medium">
+            <label htmlFor="message" className="mb-1 block text-sm font-semibold text-white">
               Message
             </label>
             <textarea
               id="message"
               name="message"
-              rows={4}
-              className="w-full resize-none rounded-lg border border-[var(--border)] bg-transparent p-3 outline-none focus-visible:ring-2 focus-visible:ring-[var(--secondary)]"
+              rows={5}
+              placeholder="Message"
+              className="w-full rounded-md border border-cyan-300/40 bg-[#0b1626] p-3 text-white outline-none transition placeholder:text-slate-300 focus:border-cyan-300 focus:shadow-[0_0_14px_-2px_rgba(34,211,238,.6)]"
               required
             />
           </div>
 
           <div>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Sending..." : "Send Message"}
-            </Button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="inline-flex items-center gap-2 rounded-md bg-gradient-to-r from-sky-400 to-cyan-300 px-5 py-2.5 font-semibold text-slate-900 shadow-[0_0_24px_-4px_rgba(34,211,238,.9)] transition hover:brightness-110 disabled:opacity-60"
+            >
+              <Send size={16} />
+              {isSubmitting ? "Sending..." : "Send Transmission"}
+            </button>
           </div>
 
-          <p role="status" className="text-sm text-[var(--muted)]">
+          <p role="status" className="text-sm text-cyan-100">
             {status}
           </p>
     </form>

@@ -74,8 +74,10 @@ export default function Home() {
         anchorHash: SECTION_IDS.contact,
         sectionId: SECTION_IDS.contact,
         content: (
-          <FitScene>
-            <ContactSection />
+          <FitScene fill>
+            <div className="flex flex-1 flex-col justify-center">
+              <ContactSection />
+            </div>
             <Footer />
           </FitScene>
         ),
