@@ -13,14 +13,12 @@
 .giant-card img { width: 100%; height: auto; border-radius: 5px; }
 .resume-reader { position: fixed; inset: 0; z-index: 100; overflow-y: auto; overscroll-behavior: contain; padding: 1rem; background: rgb(5 3 17 / .95); }
 .resume-reader > button { position: sticky; top: 0; z-index: 1; display: block; margin-left: auto; padding: .5rem 1.2rem; border: 1px solid rgb(125 230 255 / .6); border-radius: 999px; background: #0b1030; cursor: pointer; }
-@media (max-width: 640px) {
-  .giant-stage { position: relative; }
-  .giant-box { position: static; }
-  .giant-box canvas { top: auto; height: auto; aspect-ratio: 1332 / 572; }
-  .giant-art { top: auto; bottom: 0; left: 0; width: 100%; }
-  .giant-box h2 { top: 0; font-size: 1.1rem; }
-  .giant-sub { top: 1.8rem; font-size: .7rem; }
-  .giant-card { left: 19%; top: 3.5rem; width: 62%; }
-  .giant-actions { top: auto; bottom: 28%; flex-wrap: wrap; }
-}
+/* Portrait screens: the tall giant holds the resume above its cupped hands. */
+.giant-box[data-mode="tall"] { align-self: center; }
+.giant-box[data-mode="tall"] .giant-art { left: 0; top: 0; width: 100%; }
+.giant-box[data-mode="tall"] h2 { top: 1.5%; font-size: 5.4cqw; }
+.giant-box[data-mode="tall"] .giant-sub { top: 6.4%; font-size: 3.3cqw; }
+.giant-box[data-mode="tall"] .giant-card { left: 31%; top: 30.5%; width: 38%; }
+.giant-box[data-mode="tall"] .giant-actions { top: 85%; gap: .5rem; }
 @media (prefers-reduced-motion: reduce) { .giant-card { transition: none; } }
+.giant-box[data-mode="tall"] .giant-art { -webkit-mask-image: linear-gradient(#000 82%, transparent 96%); mask-image: linear-gradient(#000 82%, transparent 96%); }

@@ -1,13 +1,31 @@
 // The giant is pure nebula gas. The outline was traced from the reference
 // (right half only, mirrored), in the reference's own 1332 px coordinates.
 import { OUTLINE } from "./giantOutline";
-
-export const W = 1332;
-export const H = 572;
-const Y0 = 45;
+import { OUTLINE_PORTRAIT } from "./giantOutlinePortrait";
 
 type Pt = [number, number];
-const BODY: Pt[] = OUTLINE;
+
+export interface Variant {
+  W: number; H: number; Y0: number; outline: Pt[];
+  eyes: Pt; faceScale: number;            // where the face sits, and its size relative to the first giant
+  hands: [Pt, Pt]; handSize: Pt;
+  headFade: [number, number]; bottomFade: [number, number];
+  pose: string;                           // GLSL: how the body wakes up
+}
+
+/** Wide giant: arms spread out, palms up at the sides. */
+export const WIDE: Variant = {
+  W: 1332, H: 572, Y0: 45, outline: OUTLINE, eyes: [661, 204], faceScale: 1,
+  hands: [[1117, 491], [205, 491]], handSize: [55, 28], headFade: [200, 320], bottomFade: [570, 520],
+  pose: "float reach=abs(wp.x-657.); bp.x=657.+(wp.x-657.)*mix(1.7,1.,raise); bp.y+=(1.-raise)*70.*smoothstep(120.,330.,reach);",
+};
+
+/** Tall giant for portrait screens: hands cupped in front of the chest. */
+export const TALL: Variant = {
+  W: 720, H: 1280, Y0: 0, outline: OUTLINE_PORTRAIT, eyes: [358, 284], faceScale: 1.5,
+  hands: [[272, 761], [445, 761]], handSize: [95, 45], headFade: [330, 520], bottomFade: [1190, 1010],
+  pose: "bp.y+=(1.-raise)*60.*smoothstep(520.,800.,wp.y); bp.x=360.+(wp.x-360.)*mix(1.25,1.,raise);",
+};
 
 // Signed distance to an outline, written out edge by edge for the shader.
 const polygon = (name: string, points: Pt[]) => {
@@ -16,7 +34,7 @@ const polygon = (name: string, points: Pt[]) => {
   return `float ${name}(vec2 p){ float d=1e9, s=1.; ${edges} return s*sqrt(d); }`;
 };
 
-const FRAGMENT = `
+const fragment = (c: Variant) => `
 precision highp float;
 uniform vec2 size;
 uniform float time, condense, lift, raise, eyes, flare, art;
@@ -28,19 +46,20 @@ float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*noise(p); p=mat2
 void edge(vec2 p, vec2 a, vec2 b, inout float d, inout float s){
   vec2 e=b-a, w=p-a, q=w-e*clamp(dot(w,e)/dot(e,e),0.,1.); d=min(d,dot(q,q));
   bvec3 c=bvec3(p.y>=a.y, p.y<b.y, e.x*w.y>e.y*w.x); if(all(c)||all(not(c))) s=-s; }
-${polygon("bodyShape", BODY)}
+${polygon("bodyShape", c.outline)}
 float spot(vec2 p, vec2 c, vec2 r){ vec2 d=(p-c)/r; return exp(-dot(d,d)); }
 
 void main(){
-  vec2 p=vec2(gl_FragCoord.x, size.y-gl_FragCoord.y)/size*vec2(${W}.,${H}.)+vec2(0,${Y0}.);
+  vec2 p=vec2(gl_FragCoord.x, size.y-gl_FragCoord.y)/size*vec2(${c.W}.,${c.H}.)+vec2(0,${c.Y0}.);
   vec2 flow=vec2(fbm(p*.011+vec2(0,time*.07)), fbm(p*.011+vec2(7.3,-time*.05)))-.5;
   vec2 wp=p+flow*mix(330.,14.,condense);
 
   // Waking up: the arms rise and open outwards, the head lifts.
-  float reach=abs(wp.x-657.);
-  vec2 bp=wp; bp.x=657.+(wp.x-657.)*mix(1.7,1.,raise); bp.y+=(1.-raise)*70.*smoothstep(120.,330.,reach);
-  bp.y-=(1.-lift)*26.*(1.-smoothstep(200.,320.,wp.y));
-  vec2 h=wp-vec2(4.,41.); h.y-=(1.-lift)*26.+sin(time*1.1)*2.;
+  vec2 bp=wp;
+  ${c.pose}
+  bp.y-=(1.-lift)*26.*(1.-smoothstep(${c.headFade[0].toFixed(1)},${c.headFade[1].toFixed(1)},wp.y));
+  vec2 h=wp-vec2(${c.eyes[0].toFixed(1)},${c.eyes[1].toFixed(1)}); h.y-=(1.-lift)*26.+sin(time*1.1)*2.;
+  h=h/${c.faceScale.toFixed(2)}+vec2(657.,163.);
   float d=bodyShape(bp);
   if(d>110.){ gl_FragColor=vec4(0); return; }
 
@@ -69,13 +88,13 @@ void main(){
 
   // Kept translucent so the real sky shows through the body.
   float alpha=clamp(fill*(.32+.34*smoothstep(.25,.7,gas)+.16*rim)+halo*.2, 0., .74);
-  alpha*=mix(.35,1.,condense)*smoothstep(570.,520.,p.y)*mix(1.,.45,art);
+  alpha*=mix(.35,1.,condense)*smoothstep(${c.bottomFade[0].toFixed(1)},${c.bottomFade[1].toFixed(1)},p.y)*mix(1.,.45,art);
   vec3 rgb=col*alpha;
 
   float l=spot(h,vec2(630,163),vec2(15,5.*eyes+.3)), r=spot(h,vec2(684,163),vec2(15,5.*eyes+.3));
   float glow=spot(h,vec2(630,163),vec2(34,18)*flare)+spot(h,vec2(684,163),vec2(34,18)*flare);
   vec3 light=(1.-.5*art)*eyes*(vec3(.6,.85,.95)*(l+r)*.9+vec3(.12,.45,.7)*glow*.4);
-  float hands=spot(wp,vec2(1117,491),vec2(55,28))+spot(wp,vec2(205,491),vec2(55,28));
+  float hands=spot(wp,vec2(${c.hands[0][0]},${c.hands[0][1]}),vec2(${c.handSize[0]},${c.handSize[1]}))+spot(wp,vec2(${c.hands[1][0]},${c.hands[1][1]}),vec2(${c.handSize[0]},${c.handSize[1]}));
   light+=vec3(.15,.38,.55)*hands*smoothstep(.6,1.,raise)*(.4+.5*wisps)*fill;
   rgb+=light; alpha=clamp(alpha+max(light.g,light.b),0.,1.);
   gl_FragColor=vec4(rgb,alpha);
@@ -86,13 +105,13 @@ const ease = (time: number, from: number, to: number) => {
   return t * t * (3 - 2 * t);
 };
 
-export function createGiant(canvas: HTMLCanvasElement) {
+export function createGiant(canvas: HTMLCanvasElement, variant: Variant) {
   const gl = canvas.getContext("webgl", { premultipliedAlpha: true });
   if (!gl) return null;
   const program = gl.createProgram()!;
   for (const [type, source] of [
     [gl.VERTEX_SHADER, "attribute vec2 v; void main(){ gl_Position=vec4(v,0,1); }"],
-    [gl.FRAGMENT_SHADER, FRAGMENT],
+    [gl.FRAGMENT_SHADER, fragment(variant)],
   ] as const) {
     const shader = gl.createShader(type)!;
     gl.shaderSource(shader, source);
@@ -114,7 +133,8 @@ export function createGiant(canvas: HTMLCanvasElement) {
   };
 
   /** `time` is in seconds since the awakening began. */
-  return (time: number) => {
+  const draw = (time: number) => {
+    gl.useProgram(program);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -130,6 +150,8 @@ export function createGiant(canvas: HTMLCanvasElement) {
     set("flare", 1 + 1.8 * ease(time, 2.4, 2.8) * (1 - ease(time, 2.8, 3.7)));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
+  draw.dispose = () => gl.deleteProgram(program);
+  return draw;
 }
 
 /** 0 while the gas is still forming, 1 once the painted giant has fully emerged. */

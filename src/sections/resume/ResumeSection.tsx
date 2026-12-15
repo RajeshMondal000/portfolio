@@ -5,8 +5,9 @@ import { Button } from "../../components/ui";
 import { SECTION_IDS } from "../../constants/sections";
 import { resume } from "../../data/resume";
 import art from "../../assets/images/resume/giant.webp";
+import artTall from "../../assets/images/resume/giant-portrait.webp";
 import page from "../../assets/images/resume/resume.webp";
-import { artReveal, createGiant, H, W } from "./giantCanvas";
+import { artReveal, createGiant, TALL, WIDE } from "./giantCanvas";
 import ResumeViewer from "./ResumeViewer";
 import "./resume.css";
 
@@ -16,14 +17,16 @@ export default function ResumeSection() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const artRef = useRef<HTMLImageElement>(null);
   const [shown, setShown] = useState(false);
+  const [tall, setTall] = useState(false);
   const [reading, setReading] = useState(false);
 
   useEffect(() => {
     const stage = stageRef.current;
     const canvas = canvasRef.current;
     if (!stage || !canvas) return;
-    const draw = createGiant(canvas);
 
+    let draw: ReturnType<typeof createGiant> = null;
+    let current: typeof WIDE | null = null;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frame = 0;
     let start = 0;
@@ -71,15 +74,22 @@ export default function ResumeSection() {
       }
     };
 
-    // Fit the design inside the window, standing on its bottom edge.
+    // Portrait screens get the tall giant, wide screens the spread-armed one.
     const observer = new ResizeObserver(() => {
-      const fit = Math.min(stage.clientWidth / W, stage.clientHeight / H);
-      if (!fit || !boxRef.current) return;
-      boxRef.current.style.width = `${W * fit}px`;
-      boxRef.current.style.height = `${H * fit}px`;
+      if (!stage.clientWidth || !stage.clientHeight || !boxRef.current) return;
+      const variant = stage.clientWidth < stage.clientHeight ? TALL : WIDE;
+      if (variant !== current) {
+        draw?.dispose();
+        current = variant;
+        draw = createGiant(canvas, variant);
+        setTall(variant === TALL);
+      }
+      const fit = Math.min(stage.clientWidth / variant.W, stage.clientHeight / variant.H);
+      boxRef.current.style.width = `${variant.W * fit}px`;
+      boxRef.current.style.height = `${variant.H * fit}px`;
       // Nebula gas is soft, so a lower resolution looks the same and runs faster.
-      canvas.width = Math.ceil(W * fit * 0.65);
-      canvas.height = Math.ceil(H * fit * 0.65);
+      canvas.width = Math.ceil(variant.W * fit * 0.65);
+      canvas.height = Math.ceil(variant.H * fit * 0.65);
       render();
     });
     observer.observe(stage);
@@ -101,10 +111,10 @@ export default function ResumeSection() {
   return (
     <section id={SECTION_IDS.resume} aria-label="Resume" tabIndex={-1} className="outline-none">
       <div ref={stageRef} className="giant-stage">
-        <div ref={boxRef} className="giant-box">
+        <div ref={boxRef} className="giant-box" data-mode={tall ? "tall" : "wide"}>
           <canvas ref={canvasRef} aria-hidden="true" />
           <div className="giant-art">
-            <img ref={artRef} src={art} alt="" aria-hidden="true" style={{ opacity: 0 }} />
+            <img ref={artRef} src={tall ? artTall : art} alt="" aria-hidden="true" style={{ opacity: 0 }} />
           </div>
           <h2>Resume &amp; Professional Experience</h2>
           <p className="giant-sub">Document overview // system log</p>
