@@ -34,7 +34,13 @@ interface WarpProgressDetail {
   toId: string;
   progress: number;
   isTransitioning: boolean;
+  /** "morph" = simple crossfade used on phones instead of the warp. */
+  mode?: "warp" | "morph";
 }
+
+const MOBILE_MORPH_MS = 1000;
+const isMobileViewport = () =>
+  typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
 
 const WHEEL_THRESHOLD = 46;
 const TOUCH_THRESHOLD = 68;
@@ -92,10 +98,23 @@ function canScrollInside(scrollport: HTMLElement | null, direction: number) {
   return direction > 0 ? scrollport.scrollTop < maxScroll - 2 : scrollport.scrollTop > 2;
 }
 
-function applyForegroundWarp(root: HTMLElement, from: number, to: number, progress: number) {
+function applyForegroundWarp(root: HTMLElement, from: number, to: number, progress: number, morph = false) {
   const outgoing = getSceneElement(root, from);
   const incoming = getSceneElement(root, to);
   if (!outgoing || !incoming) return;
+
+  if (morph) {
+    // Phones: no zoom or blur. The old content fades out while the new fades in
+    // as the background morphs between environments.
+    outgoing.style.opacity = String(1 - smoothstep(0, 0.5, progress));
+    outgoing.style.transform = "none";
+    outgoing.style.filter = "none";
+    const arrive = smoothstep(0.4, 1, progress);
+    incoming.style.opacity = String(arrive);
+    incoming.style.transform = `translateY(${((1 - arrive) * 10).toFixed(2)}px)`;
+    incoming.style.filter = "none";
+    return;
+  }
 
   // Content lives inside space: the old scene rushes past the camera while
   // the new one approaches from deep in the distance.
@@ -169,6 +188,8 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
     }
 
     transitioningRef.current = true;
+    const morph = isMobileViewport();
+    const mode = morph ? "morph" : "warp";
     // Prewarm both environments before the visible transition begins. The
     // background caches their nebula textures and star fields on this event.
     dispatchWarpProgress({
@@ -176,6 +197,7 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
       toId: toScene.environmentId,
       progress: 0,
       isTransitioning: true,
+      mode,
     });
     dispatchActiveScene(toScene);
     setTransitionPair({ from, to: target });
@@ -191,15 +213,16 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
       let startTime = 0;
       const tick = (now: number) => {
         if (!startTime) startTime = now;
-        const raw = clamp01((now - startTime) / WARP_DURATION_MS);
-        const progress = warpEase(raw);
+        const raw = clamp01((now - startTime) / (morph ? MOBILE_MORPH_MS : WARP_DURATION_MS));
+        const progress = morph ? smoothstep(0, 1, raw) : warpEase(raw);
 
-        applyForegroundWarp(root, from, target, progress);
+        applyForegroundWarp(root, from, target, progress, morph);
         dispatchWarpProgress({
           fromId: fromScene.environmentId,
           toId: toScene.environmentId,
           progress,
           isTransitioning: raw < 1,
+          mode,
         });
 
         if (raw < 1) {
@@ -493,8 +516,8 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
             style={{
               display: isVisible ? "grid" : "none",
               opacity: transitionPair ? (isIncoming ? 0 : 1) : 1,
-              transform: transitionPair && isIncoming ? "scale(0.3)" : "scale(1)",
-              filter: transitionPair && isIncoming ? "blur(8px)" : "blur(0px)",
+              transform: transitionPair && isIncoming && !isMobileViewport() ? "scale(0.3)" : "scale(1)",
+              filter: transitionPair && isIncoming && !isMobileViewport() ? "blur(8px)" : "blur(0px)",
               pointerEvents: transitionPair ? "none" : isCurrent ? "auto" : "none",
               zIndex: isIncoming ? 2 : 1,
             }}

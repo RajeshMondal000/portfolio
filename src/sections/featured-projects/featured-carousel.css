@@ -203,3 +203,98 @@
     animation: none;
   }
 }
+
+/* ==========================================================================
+   Phones / narrow tablets: heading, then description on top, then the
+   (scaled-down) project screens and spaceship at the bottom.
+   ========================================================================== */
+@media (max-width: 900px) {
+  .project-scanner-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 0.5rem;
+  }
+
+  .project-scanner-grid > .fc-heading {
+    position: relative;
+    top: auto;
+    left: auto;
+    order: 0;
+    pointer-events: auto;
+  }
+
+  .project-right-workspace {
+    order: 1;
+    height: auto;
+    padding: 0 !important;
+  }
+
+  .fc-left {
+    order: 2;
+    height: var(--fp-mobile-left-h, 330px);
+    flex: 0 0 auto;
+    margin-top: 0.5rem;
+  }
+
+  .fc-ship {
+    width: min(92%, 420px);
+    bottom: 0;
+  }
+
+  .fc-card-module {
+    font-size: 0.5rem;
+    top: -0.9rem;
+  }
+
+  .fc-card-title {
+    padding: 0.2rem 0.4rem;
+    font-size: 0.58rem;
+  }
+
+  .project-scanner-stage .project-projection-column {
+    min-height: 0;
+  }
+
+  .project-scanner-stage .project-projection-zone {
+    height: auto;
+  }
+
+  /* Panel flows in the page; the new text sets its height, the old text overlays it */
+  .project-scanner-stage .project-projection-zone .project-projection-panel {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    width: 100%;
+    height: auto;
+    padding: 0.85rem 0.35rem 0.5rem;
+    overflow: visible;
+  }
+
+  .project-scanner-stage .scan-stack {
+    flex: none;
+  }
+
+  .project-scanner-stage .scan-layer:not(.scan-layer--old) {
+    position: relative;
+    inset: auto;
+  }
+
+  .project-scanner-stage .project-panel-title-row h3 {
+    font-size: clamp(1.25rem, 6vw, 1.7rem);
+  }
+
+  .project-scanner-stage .project-panel-description {
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+
+  .project-scanner-stage .project-panel-body {
+    gap: 0.8rem;
+  }
+
+  .project-scanner-stage .project-panel-actions {
+    padding-bottom: 0.25rem;
+  }
+}

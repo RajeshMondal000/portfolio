@@ -696,6 +696,7 @@ interface SceneDrivenTransition {
   progress: number;
   isTransitioning: boolean;
   preloadId: string | null;
+  mode: "warp" | "morph";
 }
 
 interface CosmicWarpProgressDetail {
@@ -703,6 +704,7 @@ interface CosmicWarpProgressDetail {
   toId: string;
   progress: number;
   isTransitioning: boolean;
+  mode?: "warp" | "morph";
 }
 
 function staticTransition(profileId: string, preloadId: string | null = null): SceneDrivenTransition {
@@ -712,6 +714,7 @@ function staticTransition(profileId: string, preloadId: string | null = null): S
     progress: 1,
     isTransitioning: false,
     preloadId,
+    mode: "warp",
   };
 }
 
@@ -1159,14 +1162,21 @@ export default function Background() {
 
       // Progress arrives already eased (slow, fast, slow) from the navigator.
       const p = isTransitioning ? transition.progress : 1;
-      const environmentMix = smoothstep(0.3, 0.75, p);
-      const warpIntensity = isTransitioning ? warpSpeed(p) : 0;
+      const morph = isTransitioning && transition.mode === "morph";
+      const environmentMix = morph ? smoothstep(0, 1, p) : smoothstep(0.3, 0.75, p);
+      const warpIntensity = isTransitioning && !morph ? warpSpeed(p) : 0;
       const starVisibility = 1 - warpIntensity * CONFIG.WARP_NORMAL_STAR_DIMMING;
-      const leaveZoom = 1 + p ** 2 * 2.2;
-      const arriveZoom = 0.45 + 0.55 * smoothstep(0.25, 1, p);
+      const leaveZoom = morph ? 1 + p * 0.05 : 1 + p ** 2 * 2.2;
+      const arriveZoom = morph ? 1.05 - p * 0.05 : 0.45 + 0.55 * smoothstep(0.25, 1, p);
       const reveal = prefersReducedMotion ? 99 : time - arrivedAt;
 
-      if (isTransitioning && transition.fromId !== transition.toId) {
+      if (morph && transition.fromId !== transition.toId) {
+        // True crossfade (source-over): the old nebula and stars dissolve into the new ones.
+        drawNebula(transition.fromId, 1, time, leaveZoom);
+        drawNebula(transition.toId, environmentMix, time, arriveZoom);
+        drawStarField(transition.fromId, 1 - environmentMix, time, dt, 1, leaveZoom);
+        drawStarField(transition.toId, environmentMix, time, dt, 1, arriveZoom, 0);
+      } else if (isTransitioning && transition.fromId !== transition.toId) {
         drawNebula(transition.fromId, 1 - environmentMix, time, leaveZoom);
         ctx.globalCompositeOperation = "lighter";
         drawNebula(transition.toId, environmentMix, time, arriveZoom, p < 0.999);
@@ -1178,7 +1188,7 @@ export default function Background() {
         drawStarField(transition.toId, 1, time, dt, starVisibility, 1, reveal);
       }
 
-      if (isTransitioning) {
+      if (isTransitioning && !morph) {
         drawWarpField(p, warpIntensity);
         drawArrivalPulse(p);
       }
@@ -1270,6 +1280,8 @@ export default function Background() {
           progress: clamp01(detail.progress),
           isTransitioning: true,
           preloadId: toId,
+          // Phones never warp: the old background morphs into the new one.
+          mode: detail.mode ?? (width < 768 ? "morph" : "warp"),
         };
       } else {
         if (sceneTransition.isTransitioning) arrivedAt = performance.now() / 1000;

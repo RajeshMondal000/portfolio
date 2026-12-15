@@ -37,8 +37,18 @@ function cardPose(offset: number) {
 }
 
 /** The text of one project (topline + body + buttons). Rendered once normally, twice during a scan. */
-function poseStyle(offset: number) {
+const MOBILE_MAX = 900;
+
+/** Scales the 3D carousel down on narrow screens (1 = desktop size). */
+function getCarouselScale() {
+  if (typeof window === "undefined" || window.innerWidth > MOBILE_MAX) return 1;
+  const { cardWidth } = FEATURED_CONFIG.carousel;
+  return Math.max(0.42, Math.min(0.9, (window.innerWidth * 0.68) / cardWidth));
+}
+
+function poseStyle(offset: number, scale = 1) {
   const { ring } = FEATURED_CONFIG;
+  const radius = ring.radius * scale;
   const pose = cardPose(offset);
   const visible = Math.abs(offset) <= ring.visibleCutoff && pose.opacity > 0.01;
   return {
@@ -47,7 +57,7 @@ function poseStyle(offset: number) {
     zIndex: String(Math.round(100 - Math.abs(offset) * 30)),
     pointerEvents: visible ? "auto" : "none",
     filter: `blur(${pose.blur.toFixed(2)}px) brightness(${pose.brightness.toFixed(3)})`,
-    transform: `translate(-50%, -50%) translateZ(${-ring.radius}px) rotateY(${pose.angle.toFixed(2)}deg) translateZ(${ring.radius}px)`,
+    transform: `translate(-50%, -50%) translateZ(${-radius}px) rotateY(${pose.angle.toFixed(2)}deg) translateZ(${radius}px)`,
   };
 }
 
@@ -184,6 +194,8 @@ function ProjectScreen({
   isSelected,
   isScanning,
   onSelect,
+  cardRef,
+  scale,
 }: {
   project: Project;
   realIndex: number;
@@ -191,17 +203,20 @@ function ProjectScreen({
   isSelected: boolean;
   isScanning: boolean;
   onSelect: (offset: number) => void;
+  cardRef: (el: HTMLButtonElement | null) => void;
+  scale: number;
 }) {
   const { carousel } = FEATURED_CONFIG;
 
   return (
     <button
+      ref={cardRef}
       type="button"
       className={`fc-card ${Math.abs(offset) < 0.35 ? "is-center-focus" : ""} ${isScanning ? "is-scanning" : ""}`}
       style={{
-        width: carousel.cardWidth,
-        height: carousel.cardHeight,
-        ...(poseStyle(offset) as CSSProperties),
+        width: carousel.cardWidth * scale,
+        height: carousel.cardHeight * scale,
+        ...(poseStyle(offset, scale) as CSSProperties),
       }}
       onClick={() => onSelect(offset)}
       aria-pressed={isSelected}
@@ -246,10 +261,23 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
   const dragMovedRef = useRef<boolean>(false);
   const selectedRealIndexRef = useRef<number>(initialIndex);
 
+  const [scale, setScale] = useState(getCarouselScale);
+  const scaleRef = useRef(scale);
+  scaleRef.current = scale;
+  useEffect(() => {
+    const onResize = () => {
+      const next = getCarouselScale();
+      setScale((prev) => (Math.abs(prev - next) > 0.02 ? next : prev));
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  const cardEls = useRef<(HTMLButtonElement | null)[]>([]);
   const kickRef = useRef<() => void>(() => {});
   // Card poses are written straight to the DOM while spinning; React only
   // re-renders when the selection or phase changes.
-  const [scrollPos, setScrollPos] = useState<number>(initialIndex);
+  // eslint-disable-next-line react-hooks/refs
+  const scrollPos = scrollPosRef.current;
   const [selectedIndex, setSelectedIndex] = useState<number>(initialIndex);
   const [phase, setPhase] = useState<ScanPhase>("scanning");
   const [scanRun, setScanRun] = useState<number>(1);
@@ -284,18 +312,16 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
   useEffect(() => {
     if (slotCount === 0) return;
     let rafId = 0;
-    let lastTime = 0;
+    let lastTime = performance.now();
     let running = false;
     let visible = true;
 
     const applyPoses = (pos: number) => {
-      const cards = viewportRef.current?.querySelectorAll<HTMLButtonElement>(".fc-card");
-      if (!cards) return;
       for (let i = 0; i < slotCount; i++) {
-        const el = cards[i];
+        const el = cardEls.current[i];
         if (!el) continue;
         const offset = wrapCircularOffset(i, pos, slotCount);
-        Object.assign(el.style, poseStyle(offset));
+        Object.assign(el.style, poseStyle(offset, scaleRef.current));
         el.classList.toggle("is-center-focus", Math.abs(offset) < 0.35);
       }
     };
@@ -328,12 +354,8 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
         && velocityRef.current === 0
         && Math.abs(targetPosRef.current - scrollPosRef.current) <= 0.0004
         && Math.abs(Math.round(targetPosRef.current) - targetPosRef.current) <= 0.0004;
-      if (visible && !settled) {
-        rafId = window.requestAnimationFrame(tick);
-      } else {
-        running = false;
-        if (settled) setScrollPos(scrollPosRef.current);
-      }
+      if (visible && !settled) rafId = window.requestAnimationFrame(tick);
+      else running = false;
     };
 
     const kick = () => {
@@ -443,12 +465,13 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
     "--fp-ship-float-time": `${ship.floatSeconds}s`,
     "--fp-ship-glow": ship.glow,
     "--fp-beam-apex": `${beam.apexFromShipTopPercent}%`,
-    "--fp-beam-length": `${beam.length}px`,
-    "--fp-beam-bottom-w": `${beam.bottomWidth}px`,
-    "--fp-beam-top-w": `${beam.topWidth}px`,
+    "--fp-beam-length": `${beam.length * scale}px`,
+    "--fp-beam-bottom-w": `${beam.bottomWidth * scale}px`,
+    "--fp-beam-top-w": `${beam.topWidth * scale}px`,
+    "--fp-mobile-left-h": `${Math.round(carousel.cardHeight * scale + 175)}px`,
     "--fp-beam-opacity": beam.opacity,
-    "--fp-card-y": `${carousel.centerYPercent}%`,
-    "--fp-card-h": `${carousel.cardHeight}px`,
+    "--fp-card-y": scale < 1 ? "32%" : `${carousel.centerYPercent}%`,
+    "--fp-card-h": `${carousel.cardHeight * scale}px`,
     "--fp-heading-size": heading.fontSize,
     "--fp-heading-top": `${heading.topPx}px`,
     "--fp-heading-left": `${heading.leftPx}px`,
@@ -471,17 +494,17 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
       style={stageVars}
     >
       <div className="project-scanner-grid">
+        <header className="featured-mission-heading fc-heading">
+          <div className="featured-mission-title-frame">
+            <span className="featured-mission-corner featured-mission-corner--tl" />
+            <span className="featured-mission-corner featured-mission-corner--tr" />
+            <span className="featured-mission-corner featured-mission-corner--bl" />
+            <span className="featured-mission-corner featured-mission-corner--br" />
+            <h2>Featured Projects</h2>
+          </div>
+        </header>
         {/* LEFT (60%): spaceship + light cone + scrollable screens */}
         <aside className="fc-left" aria-label="Project screens">
-          <header className="featured-mission-heading fc-heading">
-            <div className="featured-mission-title-frame">
-              <span className="featured-mission-corner featured-mission-corner--tl" />
-              <span className="featured-mission-corner featured-mission-corner--tr" />
-              <span className="featured-mission-corner featured-mission-corner--bl" />
-              <span className="featured-mission-corner featured-mission-corner--br" />
-              <h2>Featured Projects</h2>
-            </div>
-          </header>
           <div className="fc-ship" aria-hidden="true">
             <span className="fc-beam" />
             <img className="fc-ship-img" src={shipImage} alt="" draggable={false} />
@@ -490,7 +513,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
           <div
             ref={viewportRef}
             className="fc-viewport"
-            style={{ perspective: `${carousel.perspective}px`, perspectiveOrigin: `50% ${carousel.centerYPercent}%` }}
+            style={{ perspective: `${carousel.perspective * scale}px`, perspectiveOrigin: `50% ${scale < 1 ? 32 : carousel.centerYPercent}%` }}
             tabIndex={0}
             role="region"
             aria-label="Horizontally scrollable project screens"
@@ -520,6 +543,10 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
                   isSelected={isSelected}
                   isScanning={isSelected && phase === "scanning"}
                   onSelect={rotateByOffset}
+                  scale={scale}
+                  cardRef={(el) => {
+                    cardEls.current[slotIndex] = el;
+                  }}
                 />
               );
             })}
