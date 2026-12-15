@@ -37,6 +37,20 @@ function cardPose(offset: number) {
 }
 
 /** The text of one project (topline + body + buttons). Rendered once normally, twice during a scan. */
+function poseStyle(offset: number) {
+  const { ring } = FEATURED_CONFIG;
+  const pose = cardPose(offset);
+  const visible = Math.abs(offset) <= ring.visibleCutoff && pose.opacity > 0.01;
+  return {
+    visibility: visible ? "visible" : "hidden",
+    opacity: String(pose.opacity),
+    zIndex: String(Math.round(100 - Math.abs(offset) * 30)),
+    pointerEvents: visible ? "auto" : "none",
+    filter: `blur(${pose.blur.toFixed(2)}px) brightness(${pose.brightness.toFixed(3)})`,
+    transform: `translate(-50%, -50%) translateZ(${-ring.radius}px) rotateY(${pose.angle.toFixed(2)}deg) translateZ(${ring.radius}px)`,
+  };
+}
+
 function PanelContent({ project }: { project: Project }) {
   const highlights = project.highlights?.slice(0, 4) ?? [];
   const technologies = project.technologies?.slice(0, 5) ?? [];
@@ -170,6 +184,7 @@ function ProjectScreen({
   isSelected,
   isScanning,
   onSelect,
+  cardRef,
 }: {
   project: Project;
   realIndex: number;
@@ -177,24 +192,19 @@ function ProjectScreen({
   isSelected: boolean;
   isScanning: boolean;
   onSelect: (offset: number) => void;
+  cardRef: (el: HTMLButtonElement | null) => void;
 }) {
-  const { carousel, ring } = FEATURED_CONFIG;
-  const pose = cardPose(offset);
-  const visible = Math.abs(offset) <= ring.visibleCutoff && pose.opacity > 0.01;
+  const { carousel } = FEATURED_CONFIG;
 
   return (
     <button
+      ref={cardRef}
       type="button"
       className={`fc-card ${Math.abs(offset) < 0.35 ? "is-center-focus" : ""} ${isScanning ? "is-scanning" : ""}`}
       style={{
         width: carousel.cardWidth,
         height: carousel.cardHeight,
-        visibility: visible ? "visible" : "hidden",
-        opacity: pose.opacity,
-        zIndex: Math.round(100 - Math.abs(offset) * 30),
-        pointerEvents: visible ? "auto" : "none",
-        filter: `blur(${pose.blur.toFixed(2)}px) brightness(${pose.brightness.toFixed(3)})`,
-        transform: `translate(-50%, -50%) translateZ(${-ring.radius}px) rotateY(${pose.angle.toFixed(2)}deg) translateZ(${ring.radius}px)`,
+        ...(poseStyle(offset) as CSSProperties),
       }}
       onClick={() => onSelect(offset)}
       aria-pressed={isSelected}
@@ -239,7 +249,12 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
   const dragMovedRef = useRef<boolean>(false);
   const selectedRealIndexRef = useRef<number>(initialIndex);
 
-  const [scrollPos, setScrollPos] = useState<number>(initialIndex);
+  const cardEls = useRef<(HTMLButtonElement | null)[]>([]);
+  const kickRef = useRef<() => void>(() => {});
+  // Card poses are written straight to the DOM while spinning; React only
+  // re-renders when the selection or phase changes.
+  // eslint-disable-next-line react-hooks/refs
+  const scrollPos = scrollPosRef.current;
   const [selectedIndex, setSelectedIndex] = useState<number>(initialIndex);
   const [phase, setPhase] = useState<ScanPhase>("scanning");
   const [scanRun, setScanRun] = useState<number>(1);
@@ -275,6 +290,18 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
     if (slotCount === 0) return;
     let rafId = 0;
     let lastTime = performance.now();
+    let running = false;
+    let visible = true;
+
+    const applyPoses = (pos: number) => {
+      for (let i = 0; i < slotCount; i++) {
+        const el = cardEls.current[i];
+        if (!el) continue;
+        const offset = wrapCircularOffset(i, pos, slotCount);
+        Object.assign(el.style, poseStyle(offset));
+        el.classList.toggle("is-center-focus", Math.abs(offset) < 0.35);
+      }
+    };
 
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -294,17 +321,45 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
       const diff = targetPosRef.current - scrollPosRef.current;
       if (Math.abs(diff) > 0.0004 || Math.abs(velocityRef.current) > 0.002) {
         scrollPosRef.current += diff * Math.min(1, dt * physics.followSpeed);
-        setScrollPos(scrollPosRef.current);
+        applyPoses(scrollPosRef.current);
 
         const activeSlot = ((Math.round(scrollPosRef.current) % slotCount) + slotCount) % slotCount;
         const activeReal = drumItems[activeSlot]?.realIndex ?? 0;
         if (activeReal !== selectedRealIndexRef.current) startScan(activeReal);
       }
-      rafId = window.requestAnimationFrame(tick);
+      const settled = !isDraggingRef.current
+        && velocityRef.current === 0
+        && Math.abs(targetPosRef.current - scrollPosRef.current) <= 0.0004
+        && Math.abs(Math.round(targetPosRef.current) - targetPosRef.current) <= 0.0004;
+      if (visible && !settled) rafId = window.requestAnimationFrame(tick);
+      else running = false;
     };
 
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
+    const kick = () => {
+      if (running || !visible) return;
+      running = true;
+      lastTime = performance.now();
+      rafId = window.requestAnimationFrame(tick);
+    };
+    kickRef.current = kick;
+
+    // Sleep while the scene is hidden (display: none) or scrolled away.
+    const viewport = viewportRef.current;
+    const observer = viewport && typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          if (visible) kick();
+        })
+      : null;
+    if (viewport) observer?.observe(viewport);
+
+    kick();
+    return () => {
+      observer?.disconnect();
+      kickRef.current = () => {};
+      running = false;
+      window.cancelAnimationFrame(rafId);
+    };
   }, [drumItems, physics.damping, physics.followSpeed, physics.snapSpeed, slotCount, startScan]);
 
   // Mouse wheel / trackpad: ONE notch = ONE project (clock-like ticks, no gliding)
@@ -333,6 +388,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
       lastStepTimeRef.current = now;
       velocityRef.current = 0;
       targetPosRef.current = Math.round(targetPosRef.current) + dir;
+      kickRef.current();
     };
     viewport.addEventListener("wheel", onWheel, { passive: false });
     return () => viewport.removeEventListener("wheel", onWheel);
@@ -344,6 +400,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
     dragLastXRef.current = event.clientX;
     dragMovedRef.current = false;
     velocityRef.current = 0;
+    kickRef.current();
   };
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -354,10 +411,12 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
     const deltaSlots = -dx / physics.dragPixelsPerSlot;
     targetPosRef.current += deltaSlots;
     velocityRef.current = deltaSlots * 14;
+    kickRef.current();
   };
 
   const handlePointerUp = () => {
     isDraggingRef.current = false;
+    kickRef.current();
   };
 
   const rotateByOffset = (offset: number) => {
@@ -367,6 +426,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
     }
     velocityRef.current = 0;
     targetPosRef.current = Math.round(scrollPosRef.current + offset);
+    kickRef.current();
   };
 
   const selectedProject = projects[selectedIndex];
@@ -459,6 +519,9 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
                   isSelected={isSelected}
                   isScanning={isSelected && phase === "scanning"}
                   onSelect={rotateByOffset}
+                  cardRef={(el) => {
+                    cardEls.current[slotIndex] = el;
+                  }}
                 />
               );
             })}

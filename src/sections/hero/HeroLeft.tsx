@@ -299,14 +299,13 @@ export default function HeroLeft() {
 
       <p className="hud-desc">
         {profile.hero.description.split(" ").map((word, i) => (
-          <m.span
+          <span
             key={i}
-            initial={reduce ? false : { opacity: 0, filter: "blur(6px)" }}
-            animate={{ opacity: 1, filter: "blur(0px)" }}
-            transition={{ delay: 2 + i * 0.04, duration: 0.5 }}
+            className={reduce ? undefined : "hud-word-reveal"}
+            style={reduce ? undefined : { animationDelay: `${(2 + i * 0.04).toFixed(2)}s` }}
           >
             {word}{" "}
-          </m.span>
+          </span>
         ))}
       </p>
 

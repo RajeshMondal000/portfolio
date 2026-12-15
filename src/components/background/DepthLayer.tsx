@@ -26,6 +26,9 @@ export default function DepthLayer() {
     const cam = { x: 0, y: 0 };
     let progress = 1;
     let frame = 0;
+    let lastSway = "";
+    let swayEls: HTMLElement[] = [];
+    let swayCheckedAt = -1;
     let w = 0;
     let h = 0;
 
@@ -65,9 +68,19 @@ export default function DepthLayer() {
       if (!reduce) {
         // Gentle camera sway on the content, which sits deeper than the near stars.
         const sway = `perspective(1400px) translate3d(${(-cam.x * 18).toFixed(2)}px, ${(-cam.y * 14 + Math.sin(t * 0.6) * 3).toFixed(2)}px, 0) rotateY(${(cam.x * 2.4).toFixed(3)}deg) rotateX(${(-cam.y * 2).toFixed(3)}deg)`;
-        document.querySelectorAll<HTMLElement>(".warp-scene-content").forEach((el) => {
-          el.style.transform = sway;
-        });
+        // Only visible scenes (active, or both during a warp) need the transform.
+        if (t - swayCheckedAt > 0.25 || sway !== lastSway) {
+          if (t - swayCheckedAt > 0.25) {
+            swayCheckedAt = t;
+            swayEls = Array.from(document.querySelectorAll<HTMLElement>(".warp-scene-content")).filter(
+              (el) => (el.closest(".warp-scene") as HTMLElement | null)?.style.display !== "none",
+            );
+          }
+          if (sway !== lastSway) {
+            lastSway = sway;
+            for (const el of swayEls) el.style.transform = sway;
+          }
+        }
         frame = requestAnimationFrame(draw);
       }
     };
@@ -80,6 +93,8 @@ export default function DepthLayer() {
     const warp = (e: Event) => {
       const detail = (e as CustomEvent<{ progress: number; isTransitioning: boolean }>).detail;
       progress = detail.isTransitioning ? detail.progress : 1;
+      swayCheckedAt = -1;
+      lastSway = "";
     };
 
     resize();

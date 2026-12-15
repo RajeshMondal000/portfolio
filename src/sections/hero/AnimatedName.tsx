@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType } from "react";
+import { memo, useEffect, useState, type ComponentType } from "react";
 import { m, useReducedMotion } from "framer-motion";
 import letterH from "../../assets/images/hero/letter-h.webp";
 import letterO from "../../assets/images/hero/letter-o.webp";
@@ -46,6 +46,22 @@ function ArtLetter({ char, typed, fly }: { char: "H" | "O"; typed: boolean; fly:
   );
 }
 
+const PlainLetter = memo(function PlainLetter({
+  char,
+  isTyped,
+  Letter,
+}: {
+  char: string;
+  isTyped: boolean;
+  Letter: ComponentType<{ char: string }>;
+}) {
+  return (
+    <span className={`name-cell ${isTyped ? "" : "name-hidden"}`}>
+      <Letter char={char} />
+    </span>
+  );
+});
+
 function Typing({ name, Letter }: Props) {
   const reduce = useReducedMotion();
   const words = name.toUpperCase().split(" ");
@@ -76,9 +92,7 @@ function Typing({ name, Letter }: Props) {
                   <ArtLetter char={char} typed={isTyped} fly={typed >= total} />
                 )
               ) : (
-                <span className={`name-cell ${isTyped ? "" : "name-hidden"}`}>
-                  <Letter char={char} />
-                </span>
+                <PlainLetter char={char} isTyped={isTyped} Letter={Letter} />
               )}
             </span>
           );

@@ -468,9 +468,15 @@ function hexToRgb(color: string): [number, number, number] {
   return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
 }
 
+const rgbaPrefixCache = new Map<string, string>();
 function hexToRgba(color: string, alpha: number) {
-  const [red, green, blue] = hexToRgb(color).map((channel) => Math.round(channel * 255));
-  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+  let prefix = rgbaPrefixCache.get(color);
+  if (!prefix) {
+    const [red, green, blue] = hexToRgb(color).map((channel) => Math.round(channel * 255));
+    prefix = `rgba(${red}, ${green}, ${blue}, `;
+    rgbaPrefixCache.set(color, prefix);
+  }
+  return `${prefix}${alpha})`;
 }
 
 function clamp01(value: number) {
@@ -520,7 +526,10 @@ function createFallbackNebula(width: number, height: number, dpr: number, profil
   return canvas;
 }
 
-function createNebula(width: number, height: number, dpr: number, profile: NebulaProfile) {
+function createNebula(width: number, height: number, fullDpr: number, profile: NebulaProfile) {
+  // Soft gas does not need full resolution: render at a reduced scale and let
+  // drawImage upscale it. The shader's star grid is scaled to match.
+  const dpr = fullDpr * (fullDpr >= 1.5 ? 0.5 : 0.7);
   const source = document.createElement("canvas");
   const output = document.createElement("canvas");
   const w = (source.width = output.width = Math.max(1, Math.round(width * dpr)));
@@ -762,6 +771,12 @@ export default function Background() {
     let lastTime = performance.now();
     let sceneTransition: SceneDrivenTransition = staticTransition(getInitialEnvironmentId());
     let warpStars: WarpStar[] = [];
+    // Adaptive quality: 1 = everything. Drops on slow devices, recovers when fast.
+    let quality = 1;
+    let avgFrame = 16.7;
+    let meshLinks: { a: number; b: number; dist: number }[] = [];
+    let meshCount = -1;
+    let meshBuiltAt = -1;
     let arrivedAt = performance.now() / 1000;
 
     const line = (a: Point, b: Point, alpha: number, color = "#bae6fd") => {
@@ -892,7 +907,9 @@ export default function Background() {
       ctx.scale(zoom, zoom);
       ctx.translate(-width * 0.5, -height * 0.5);
       ctx.globalCompositeOperation = "lighter";
-      for (const star of field.staticStars) {
+      const staticLimit = quality >= 1 ? field.staticStars.length : Math.floor(field.staticStars.length * quality);
+      for (let si = 0; si < staticLimit; si++) {
+        const star = field.staticStars[si];
         const driftX = CONFIG.STATIC_STAR_DRIFT
           ? (time * star.depth * CONFIG.STATIC_STAR_DRIFT) % width
           : 0;
@@ -1054,26 +1071,52 @@ export default function Background() {
         : Math.max(0, mesh.progress - dt * 3);
       if (mesh.progress <= 0.002 || meshStars.length < 2) return;
 
-      const links: { a: number; b: number; dist: number; order: number }[] = [];
-      const seen = new Set<number>();
+      // Rebuild the neighbour topology only a few times per second (star
+      // order is stable between frames); positions are read live below.
+      const nowMs = performance.now();
       const n = meshStars.length;
-      for (let i = 0; i < n; i++) {
-        const near: { j: number; dist: number }[] = [];
-        for (let j = 0; j < n; j++) {
-          if (j === i) continue;
-          const dist = Math.hypot(meshStars[i][0] - meshStars[j][0], meshStars[i][1] - meshStars[j][1]);
-          if (dist > 1 && dist < CONFIG.MESH_MAX_DISTANCE) near.push({ j, dist });
+      if (n !== meshCount || nowMs - meshBuiltAt > 120) {
+        meshCount = n;
+        meshBuiltAt = nowMs;
+        const maxD = CONFIG.MESH_MAX_DISTANCE;
+        const grid = new Map<number, number[]>();
+        const cellOf = (v: number) => Math.floor(v / maxD);
+        for (let i = 0; i < n; i++) {
+          const key = cellOf(meshStars[i][0]) * 4096 + cellOf(meshStars[i][1]);
+          const bucket = grid.get(key);
+          if (bucket) bucket.push(i);
+          else grid.set(key, [i]);
         }
-        near.sort((p, q) => p.dist - q.dist);
-        for (const { j, dist } of near.slice(0, CONFIG.MESH_NEIGHBORS)) {
-          const key = i < j ? i * 100000 + j : j * 100000 + i;
-          if (seen.has(key)) continue;
-          seen.add(key);
-          links.push({ a: i, b: j, dist, order: (meshStars[i][0] + meshStars[j][0]) / 2 });
+        const built: { a: number; b: number; dist: number; order: number }[] = [];
+        const seen = new Set<number>();
+        for (let i = 0; i < n; i++) {
+          const cx = cellOf(meshStars[i][0]);
+          const cy = cellOf(meshStars[i][1]);
+          const near: { j: number; dist: number }[] = [];
+          for (let gx = cx - 1; gx <= cx + 1; gx++) {
+            for (let gy = cy - 1; gy <= cy + 1; gy++) {
+              const bucket = grid.get(gx * 4096 + gy);
+              if (!bucket) continue;
+              for (const j of bucket) {
+                if (j === i) continue;
+                const dist = Math.hypot(meshStars[i][0] - meshStars[j][0], meshStars[i][1] - meshStars[j][1]);
+                if (dist > 1 && dist < maxD) near.push({ j, dist });
+              }
+            }
+          }
+          near.sort((p, q) => p.dist - q.dist);
+          for (const { j, dist } of near.slice(0, CONFIG.MESH_NEIGHBORS)) {
+            const key = i < j ? i * 100000 + j : j * 100000 + i;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            built.push({ a: i, b: j, dist, order: (meshStars[i][0] + meshStars[j][0]) / 2 });
+          }
         }
+        // Connect from left to right so the mesh "spreads" across the area
+        built.sort((p, q) => p.order - q.order);
+        meshLinks = built;
       }
-      // Connect from left to right so the mesh "spreads" across the area
-      links.sort((p, q) => p.order - q.order);
+      const links = meshLinks;
 
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
@@ -1082,6 +1125,7 @@ export default function Background() {
         const reveal = Math.max(0, Math.min(1, mesh.progress * 1.8 - (index / links.length) * 0.8));
         const sa = meshStars[link.a];
         const sb = meshStars[link.b];
+        if (!sa || !sb) return;
         const falloff = 1 - (link.dist / CONFIG.MESH_MAX_DISTANCE) * 0.5;
         line([sa[0], sa[1]], [sb[0], sb[1]], reveal * CONFIG.MESH_LINE_MAX_ALPHA * Math.min(sa[2], sb[2]) * falloff);
       });
@@ -1089,8 +1133,14 @@ export default function Background() {
 
     const draw = (now: number) => {
       const time = now / 1000;
-      const dt = Math.min((now - lastTime) / 1000, 0.1);
+      const frameMs = now - lastTime;
+      const dt = Math.min(frameMs / 1000, 0.1);
       lastTime = now;
+      if (frameMs > 0 && frameMs < 250) {
+        avgFrame += (frameMs - avgFrame) * 0.05;
+        if (avgFrame > 28 && quality > 0.5) quality = Math.max(0.5, quality - 0.01);
+        else if (avgFrame < 19 && quality < 1) quality = Math.min(1, quality + 0.005);
+      }
       mouseLinks.length = 0;
       meshStars.length = 0;
 
@@ -1263,13 +1313,26 @@ export default function Background() {
 
     // Pre-warm the first destination after the initial paint so the first
     // Home -> About scene transition is less likely to compile during the warp.
-    const warmAboutTimer = window.setTimeout(() => {
-      if (width > 0 && !nebulaCache.has("discovery")) getTexture("discovery");
-    }, 1200);
+    // Remaining nebulae are generated one per idle slot so no warp has to
+    // build a texture on demand.
+    const warmQueue = ENVIRONMENTS.map((environment) => environment.id);
+    let warmTimer = 0;
+    const warmNext = () => {
+      const id = warmQueue.shift();
+      if (id === undefined) return;
+      if (width > 0 && !sceneTransition.isTransitioning && !nebulaCache.has(id)) getTexture(id);
+      warmTimer = window.setTimeout(schedule, 400);
+    };
+    const schedule = () => {
+      const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+      if (idle) idle(warmNext, { timeout: 3000 });
+      else warmNext();
+    };
+    warmTimer = window.setTimeout(schedule, 1500);
 
     return () => {
       cancelAnimationFrame(frame);
-      window.clearTimeout(warmAboutTimer);
+      window.clearTimeout(warmTimer);
       window.removeEventListener("cosmic-warp-progress", handleWarpProgress as EventListener);
       window.removeEventListener("resize", resize);
       window.removeEventListener("hashchange", syncRouteEnvironment);
