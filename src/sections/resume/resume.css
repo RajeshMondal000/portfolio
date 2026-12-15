@@ -1,19 +1,26 @@
-.giant-stage { display: flex; align-items: flex-end; justify-content: flex-start; width: 100%; height: calc(100dvh - 7.25rem); }
+.giant-stage { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: calc(100dvh - 7.25rem); }
 .giant-box { position: relative; container-type: inline-size; }
 .giant-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(#000 85%, transparent 99%); mask-image: linear-gradient(#000 85%, transparent 99%); }
-.giant-box h2 { position: absolute; top: 8%; left: 36%; width: 32%; text-align: center; font-size: 1.5cqw; font-weight: 700; }
-.giant-card { position: absolute; left: 67%; top: 2%; width: 15%; opacity: 0; visibility: hidden; transform: translateY(12%) scale(.5); filter: brightness(2.5) blur(8px); transition: opacity .8s, transform 1s cubic-bezier(.2,.9,.2,1), filter 1s, visibility 1s; }
-.giant-card.is-shown { opacity: 1; visibility: visible; transform: none; filter: none; }
+.giant-art { position: absolute; left: -0.05%; top: -1.2%; width: 99.6%; pointer-events: none; -webkit-mask-image: linear-gradient(#000 76%, transparent 90%); mask-image: linear-gradient(#000 76%, transparent 90%); }
+.giant-art img { display: block; width: 100%; height: auto; }
+.giant-box h2 { position: absolute; top: 3.6%; left: 0; width: 100%; text-align: center; font-size: 1.55cqw; font-weight: 700; }
+.giant-sub { position: absolute; top: 8.6%; left: 0; width: 100%; text-align: center; font-size: 1.1cqw; letter-spacing: .04em; text-transform: uppercase; color: var(--secondary); }
+.giant-card, .giant-actions { opacity: 0; visibility: hidden; transform: translateY(12%) scale(.6); filter: brightness(2.5) blur(8px); transition: opacity .8s, transform 1s cubic-bezier(.2,.9,.2,1), filter 1s, visibility 1s; }
+.giant-card { position: absolute; left: 42.6%; top: 40.6%; width: 13.4%; }
+.giant-actions { position: absolute; top: 88%; left: 0; display: flex; width: 100%; justify-content: center; gap: .8rem; }
+.giant-card.is-shown, .giant-actions.is-shown { opacity: 1; visibility: visible; transform: none; filter: none; }
 .giant-card > button { display: block; width: 100%; padding: .4cqw; cursor: zoom-in; border: 1px solid rgb(125 230 255 / .8); border-radius: 8px; background: rgb(75 227 245 / .15); box-shadow: 0 0 30px rgb(75 227 245 / .45); }
 .giant-card img { width: 100%; height: auto; border-radius: 5px; }
-.giant-card > div { display: flex; justify-content: center; gap: .6rem; margin-top: .6rem; }
 .resume-reader { position: fixed; inset: 0; z-index: 100; overflow-y: auto; overscroll-behavior: contain; padding: 1rem; background: rgb(5 3 17 / .95); }
 .resume-reader > button { position: sticky; top: 0; z-index: 1; display: block; margin-left: auto; padding: .5rem 1.2rem; border: 1px solid rgb(125 230 255 / .6); border-radius: 999px; background: #0b1030; cursor: pointer; }
 @media (max-width: 640px) {
   .giant-stage { position: relative; }
   .giant-box { position: static; }
-  .giant-box canvas { top: auto; height: auto; aspect-ratio: 1918 / 830; }
-  .giant-box h2 { top: 0; left: 0; width: 100%; font-size: 1rem; }
-  .giant-card { left: 19%; top: 3rem; width: 62%; }
+  .giant-box canvas { top: auto; height: auto; aspect-ratio: 1332 / 572; }
+  .giant-art { top: auto; bottom: 0; left: 0; width: 100%; }
+  .giant-box h2 { top: 0; font-size: 1.1rem; }
+  .giant-sub { top: 1.8rem; font-size: .7rem; }
+  .giant-card { left: 19%; top: 3.5rem; width: 62%; }
+  .giant-actions { top: auto; bottom: 28%; flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { .giant-card { transition: none; } }

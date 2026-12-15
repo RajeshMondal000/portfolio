@@ -1,15 +1,17 @@
-// The giant is pure nebula gas. Coordinates follow the hand-drawn outline.
-export const W = 1918;
-export const H = 830;
+// The giant is pure nebula gas. The outline was traced from the reference
+// (right half only, mirrored), in the reference's own 1332 px coordinates.
+import { OUTLINE } from "./giantOutline";
+
+export const W = 1332;
+export const H = 572;
+const Y0 = 45;
 
 type Pt = [number, number];
-const HEAD: Pt[] = [[230,105],[300,72],[400,74],[475,95],[510,145],[538,215],[543,275],[528,338],[495,368],[425,386],[305,388],[248,366],[202,320],[174,250],[170,155],[188,126]];
-const BODY: Pt[] = [[248,340],[422,340],[432,400],[470,525],[515,585],[580,633],[700,672],[820,688],[905,685],[1000,662],[1110,655],[1255,650],[1340,624],[1430,626],[1468,655],[1440,694],[1370,718],[1280,722],[1215,745],[1130,803],[1000,826],[880,825],[780,806],[690,778],[672,840],[660,960],[-60,960],[-60,568],[150,560],[205,538],[232,470],[244,370]];
-const ARM: Pt[] = [[500,650],[700,672],[905,685],[1110,655],[1340,624],[1430,626],[1468,655],[1440,694],[1280,722],[1130,803],[1000,826],[880,825],[690,778],[490,712]];
+const BODY: Pt[] = OUTLINE;
 
 // Signed distance to an outline, written out edge by edge for the shader.
 const polygon = (name: string, points: Pt[]) => {
-  const v = (p: Pt) => `vec2(${p[0]}.,${p[1]}.)`;
+  const v = (p: Pt) => `vec2(${p[0].toFixed(1)},${p[1].toFixed(1)})`;
   const edges = points.map((p, i) => `edge(p,${v(p)},${v(points[(i + 1) % points.length])},d,s);`).join("");
   return `float ${name}(vec2 p){ float d=1e9, s=1.; ${edges} return s*sqrt(d); }`;
 };
@@ -17,7 +19,7 @@ const polygon = (name: string, points: Pt[]) => {
 const FRAGMENT = `
 precision highp float;
 uniform vec2 size;
-uniform float time, condense, lift, raise, eyes, flare;
+uniform float time, condense, lift, raise, eyes, flare, art;
 
 float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
@@ -26,57 +28,55 @@ float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*noise(p); p=mat2
 void edge(vec2 p, vec2 a, vec2 b, inout float d, inout float s){
   vec2 e=b-a, w=p-a, q=w-e*clamp(dot(w,e)/dot(e,e),0.,1.); d=min(d,dot(q,q));
   bvec3 c=bvec3(p.y>=a.y, p.y<b.y, e.x*w.y>e.y*w.x); if(all(c)||all(not(c))) s=-s; }
-${polygon("headShape", HEAD)}
 ${polygon("bodyShape", BODY)}
-${polygon("armShape", ARM)}
-
-vec2 headSpace(vec2 p){ p.y-=(1.-lift)*40.+sin(time*1.1)*4.; return p; }
 float spot(vec2 p, vec2 c, vec2 r){ vec2 d=(p-c)/r; return exp(-dot(d,d)); }
 
 void main(){
-  vec2 p=vec2(gl_FragCoord.x, size.y-gl_FragCoord.y)/size*vec2(1918,830)+vec2(0,70);
-  vec2 flow=vec2(fbm(p*.007+vec2(0,time*.07)), fbm(p*.007+vec2(7.3,-time*.05)))-.5;
-  vec2 wp=p+flow*mix(620.,34.,condense);
-  vec2 h=headSpace(wp);
-  vec2 q=wp-vec2(0,(1.-raise)*130.+sin(time*1.1+1.)*3.);
-  float head=headShape(h), arm=armShape(q);
-  float d=min(head, min(bodyShape(wp), arm));
-  if(d>150.){ gl_FragColor=vec4(0); return; }
+  vec2 p=vec2(gl_FragCoord.x, size.y-gl_FragCoord.y)/size*vec2(${W}.,${H}.)+vec2(0,${Y0}.);
+  vec2 flow=vec2(fbm(p*.011+vec2(0,time*.07)), fbm(p*.011+vec2(7.3,-time*.05)))-.5;
+  vec2 wp=p+flow*mix(330.,14.,condense);
 
-  float gas=fbm(p*.009+flow*3.+vec2(time*.03,0));
-  float wisps=pow(1.-abs(2.*fbm(p*.013+flow*5.-time*.022)-1.),5.);
-  float fill=smoothstep(30.,-30.,d+(gas-.5)*70.);
-  float halo=exp(-max(d,0.)/45.)*smoothstep(.35,.75,gas);
-  float rim=exp(-abs(d+10.)/24.);
-  float armRim=exp(-abs(arm+6.)/16.)*raise;
+  // Waking up: the arms rise and open outwards, the head lifts.
+  float reach=abs(wp.x-657.);
+  vec2 bp=wp; bp.x=657.+(wp.x-657.)*mix(1.7,1.,raise); bp.y+=(1.-raise)*70.*smoothstep(120.,330.,reach);
+  bp.y-=(1.-lift)*26.*(1.-smoothstep(200.,320.,wp.y));
+  vec2 h=wp-vec2(4.,41.); h.y-=(1.-lift)*26.+sin(time*1.1)*2.;
+  float d=bodyShape(bp);
+  if(d>110.){ gl_FragColor=vec4(0); return; }
 
-  vec3 col=mix(vec3(.04,.04,.14), vec3(.17,.10,.38), smoothstep(.3,.72,gas));
-  col=mix(col, vec3(.40,.14,.44), smoothstep(.52,.78,fbm(p*.004+9.))*.7);
-  col+=vec3(.14,.30,.62)*wisps*.45;
-  col+=vec3(.20,.48,.72)*(rim*.55+armRim*.4)*(.45+gas);
+  float gas=fbm(p*.016+flow*3.+vec2(time*.03,0));
+  float wisps=pow(1.-abs(2.*fbm(p*.022+flow*5.-time*.022)-1.),5.);
+  float fill=smoothstep(22.,-22.,d+(gas-.5)*52.);
+  float halo=exp(-max(d,0.)/38.)*smoothstep(.32,.72,gas);
+  float rim=exp(-abs(d+7.)/16.);
 
+  vec3 col=mix(vec3(.04,.05,.16), vec3(.16,.12,.40), smoothstep(.3,.72,gas));
+  col=mix(col, vec3(.42,.16,.50), smoothstep(.5,.78,fbm(p*.007+9.))*.7);
+  col+=vec3(.14,.34,.66)*wisps*.5;
+  col+=vec3(.18,.46,.72)*rim*(.4+gas);
+
+  // The face is carved with light and shadow rather than drawn with lines.
   float face=smoothstep(.55,.95,condense);
-  col*=1.-face*(.7*spot(h,vec2(255,205),vec2(48,30))+.7*spot(h,vec2(418,205),vec2(48,30))
-    +.5*spot(h,vec2(342,322),vec2(48,8))+.3*spot(h,vec2(318,255),vec2(12,45))
-    +.25*spot(h,vec2(225,285),vec2(28,55))+.25*spot(h,vec2(470,285),vec2(28,55)));
-  col+=vec3(.14,.28,.55)*face*(.55*spot(h,vec2(252,168),vec2(52,11))+.55*spot(h,vec2(420,168),vec2(52,11))
-    +.5*spot(h,vec2(340,240),vec2(10,52))+.3*spot(h,vec2(342,305),vec2(34,8))+.25*spot(h,vec2(345,120),vec2(90,45)));
+  col*=1.-face*(.6*spot(h,vec2(630,165),vec2(17,10))+.6*spot(h,vec2(684,165),vec2(17,10))
+    +.45*spot(h,vec2(657,213),vec2(14,3.5))+.25*spot(h,vec2(657,186),vec2(5,20))
+    +.25*spot(h,vec2(618,205),vec2(10,24))+.25*spot(h,vec2(696,205),vec2(10,24)));
+  col+=vec3(.15,.3,.55)*face*(.5*spot(h,vec2(630,153),vec2(22,5))+.5*spot(h,vec2(684,153),vec2(22,5))
+    +.45*spot(h,vec2(657,180),vec2(4,22))+.3*spot(h,vec2(657,205),vec2(14,4))+.25*spot(h,vec2(657,128),vec2(36,16)));
 
-  vec2 cell=floor(p/6.);
-  float star=step(.988,hash(cell))*smoothstep(.45,.05,length(fract(p/6.)-.5));
-  col+=star*(.5+.5*sin(time*2.+hash(cell+3.)*30.))*fill*.8;
+  vec2 cell=floor(p/4.);
+  float star=step(.985,hash(cell))*smoothstep(.45,.05,length(fract(p/4.)-.5));
+  col+=star*(.5+.5*sin(time*2.+hash(cell+3.)*30.))*fill*.9;
 
   // Kept translucent so the real sky shows through the body.
-  float alpha=clamp(fill*(.3+.32*smoothstep(.25,.7,gas)+.16*rim)+halo*.18+armRim*.12, 0., .72);
-  alpha*=mix(.35,1.,condense)*smoothstep(900.,780.,p.y)*smoothstep(0.,90.,p.x);
-  float palm=spot(q,vec2(1350,672),vec2(190,70))*fill;
-  col+=vec3(.10,.24,.42)*palm*(.5+gas); alpha=max(alpha,palm*.62);
+  float alpha=clamp(fill*(.32+.34*smoothstep(.25,.7,gas)+.16*rim)+halo*.2, 0., .74);
+  alpha*=mix(.35,1.,condense)*smoothstep(570.,520.,p.y)*mix(1.,.45,art);
   vec3 rgb=col*alpha;
 
-  float l=spot(h,vec2(255,207),vec2(27,9.*eyes+.3)), r=spot(h,vec2(418,207),vec2(27,9.*eyes+.3));
-  float glow=spot(h,vec2(255,207),vec2(60,34)*flare)+spot(h,vec2(418,207),vec2(60,34)*flare);
-  vec3 light=eyes*(vec3(.6,.85,.95)*(l+r)*.85+vec3(.12,.45,.7)*glow*.35);
-  light+=vec3(.12,.35,.5)*spot(q,vec2(1400,650),vec2(150,28))*smoothstep(.6,1.,raise)*(.4+.4*wisps);
+  float l=spot(h,vec2(630,163),vec2(15,5.*eyes+.3)), r=spot(h,vec2(684,163),vec2(15,5.*eyes+.3));
+  float glow=spot(h,vec2(630,163),vec2(34,18)*flare)+spot(h,vec2(684,163),vec2(34,18)*flare);
+  vec3 light=(1.-.5*art)*eyes*(vec3(.6,.85,.95)*(l+r)*.9+vec3(.12,.45,.7)*glow*.4);
+  float hands=spot(wp,vec2(1117,491),vec2(55,28))+spot(wp,vec2(205,491),vec2(55,28));
+  light+=vec3(.15,.38,.55)*hands*smoothstep(.6,1.,raise)*(.4+.5*wisps)*fill;
   rgb+=light; alpha=clamp(alpha+max(light.g,light.b),0.,1.);
   gl_FragColor=vec4(rgb,alpha);
 }`;
@@ -126,7 +126,11 @@ export function createGiant(canvas: HTMLCanvasElement) {
     set("lift", ease(time, 1.6, 2.9));
     set("raise", ease(time, 2.4, 3.9));
     set("eyes", ease(time, 2.4, 2.8) * blink);
+    set("art", ease(time, 3, 4.6));
     set("flare", 1 + 1.8 * ease(time, 2.4, 2.8) * (1 - ease(time, 2.8, 3.7)));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }
+
+/** 0 while the gas is still forming, 1 once the painted giant has fully emerged. */
+export const artReveal = (time: number) => ease(time, 3, 4.8);

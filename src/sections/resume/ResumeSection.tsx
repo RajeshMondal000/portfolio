@@ -4,8 +4,9 @@ import { createPortal } from "react-dom";
 import { Button } from "../../components/ui";
 import { SECTION_IDS } from "../../constants/sections";
 import { resume } from "../../data/resume";
+import art from "../../assets/images/resume/giant.webp";
 import page from "../../assets/images/resume/resume.webp";
-import { createGiant, H, W } from "./giantCanvas";
+import { artReveal, createGiant, H, W } from "./giantCanvas";
 import ResumeViewer from "./ResumeViewer";
 import "./resume.css";
 
@@ -13,6 +14,7 @@ export default function ResumeSection() {
   const stageRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const artRef = useRef<HTMLImageElement>(null);
   const [shown, setShown] = useState(false);
   const [reading, setReading] = useState(false);
 
@@ -30,6 +32,12 @@ export default function ResumeSection() {
 
     const render = () => {
       draw?.(time);
+      if (artRef.current) {
+        // The painted giant condenses out of the gas: blurred and glowing at first.
+        const v = artReveal(time);
+        artRef.current.style.opacity = String(v);
+        artRef.current.style.filter = `blur(${((1 - v) * 10).toFixed(1)}px) brightness(${(1 + (1 - v) * 0.9).toFixed(2)})`;
+      }
       setShown(!draw || time > 3.4);
     };
     const tick = (now: number) => {
@@ -95,15 +103,19 @@ export default function ResumeSection() {
       <div ref={stageRef} className="giant-stage">
         <div ref={boxRef} className="giant-box">
           <canvas ref={canvasRef} aria-hidden="true" />
+          <div className="giant-art">
+            <img ref={artRef} src={art} alt="" aria-hidden="true" style={{ opacity: 0 }} />
+          </div>
           <h2>Resume &amp; Professional Experience</h2>
+          <p className="giant-sub">Document overview // system log</p>
           <div className={`giant-card ${shown ? "is-shown" : ""}`}>
             <button type="button" onClick={() => setReading(true)} aria-label="Read the full resume">
               <img src={page} alt="Preview of Rajesh Mondal's resume" />
             </button>
-            <div>
-              <Button href={resume.pdf} download="Rajesh-Mondal-Resume.pdf">Download</Button>
-              <Button onClick={() => setReading(true)} variant="secondary">Read</Button>
-            </div>
+          </div>
+          <div className={`giant-actions ${shown ? "is-shown" : ""}`}>
+            <Button href={resume.pdf} download="Rajesh-Mondal-Resume.pdf">Download Resume</Button>
+            <Button onClick={() => setReading(true)} variant="secondary">View Full PDF</Button>
           </div>
         </div>
       </div>
