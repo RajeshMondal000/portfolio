@@ -5,9 +5,13 @@ import { useEffect, useRef, type ReactNode } from "react";
  * in the middle copy, so it can turn forever in either direction. The wheel
  * turns it while the pointer is over it; elsewhere the wheel warps as usual.
  *
- * When the rail stops moving it snaps to the nearest card and marks it with
- * the class "is-center". Any new movement removes the class again, so CSS can
- * reveal details for the settled card and rewind them on the next scroll.
+ * Wheel scrolling is stepped, one gesture per step:
+ *   1. the rail settles on a card -> only its image is shown (focus),
+ *   2. next scroll -> the card gets "is-center" (image tilts, line draws,
+ *      description appears),
+ *   3. next scroll -> "is-center" is removed (rewind) and the rail moves on.
+ * Scrolling backwards walks the same steps in reverse. Touch scrolling
+ * reveals the description as soon as the rail settles.
  */
 export default function ProjectRail({ items }: { items: ReactNode[] }) {
   const railRef = useRef<HTMLDivElement>(null);
@@ -30,6 +34,10 @@ export default function ProjectRail({ items }: { items: ReactNode[] }) {
     let settleTimer = 0;
     let lastProgrammatic = 0;
     let centered: HTMLElement | null = null;
+    let detail = false; // is the settled card showing its description?
+    let wheelMode = false; // last input was the wheel (stepped) vs touch
+    let lockUntil = 0; // ignores trackpad inertia after a step
+    const hasDesc = (card: HTMLElement) => !!card.querySelector(".proj-desc");
 
     // Geometry is measured once per resize instead of on every animation frame.
     let centers: number[] = [];
@@ -77,6 +85,16 @@ export default function ProjectRail({ items }: { items: ReactNode[] }) {
       if (!frame) lastFrame = 0;
     };
 
+    const showDetail = () => {
+      if (!centered) return;
+      detail = true;
+      centered.classList.add("is-center");
+    };
+    const hideDetail = () => {
+      detail = false;
+      centered?.classList.remove("is-center");
+    };
+
     // Rail stopped: snap to the nearest card and mark it as the settled one.
     const settle = () => {
       settleTimer = 0;
@@ -90,27 +108,43 @@ export default function ProjectRail({ items }: { items: ReactNode[] }) {
         }
       }
       centered = best;
-      best.classList.add("is-center");
+      detail = false;
       rail.classList.add("has-center");
+      if (!wheelMode && hasDesc(best)) showDetail(); // touch: reveal straight away
       position = rail.scrollLeft;
       target = centerOf(best);
       if (Math.abs(target - position) > 1 && !frame) frame = requestAnimationFrame(glide);
     };
 
     // The user moved the rail: rewind the settled card and wait for it to stop.
-    const unsettle = () => {
+    const unsettle = (delay = 450) => {
       if (centered) {
         centered.classList.remove("is-center");
         rail.classList.remove("has-center");
         centered = null;
       }
+      detail = false;
       window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(settle, 450);
+      settleTimer = window.setTimeout(settle, delay);
+    };
+
+    // Glide to the neighbouring card (dir = +1 next, -1 previous).
+    const goTo = (dir: number) => {
+      if (!centered) return;
+      const next = cards[cards.indexOf(centered) + dir];
+      if (!next) return;
+      position = rail.scrollLeft;
+      target = centerOf(next);
+      unsettle(800);
+      if (!frame) frame = requestAnimationFrame(glide);
     };
 
     const onScroll = () => {
       if (!ready || !rail.clientWidth) return;
-      if (performance.now() - lastProgrammatic > 120) unsettle(); // native/touch scrolling
+      if (performance.now() - lastProgrammatic > 120) {
+        wheelMode = false;
+        unsettle(); // native/touch scrolling
+      }
       if (!frame) {
         const shift = wrap(rail.scrollLeft);
         if (shift) {
@@ -126,10 +160,15 @@ export default function ProjectRail({ items }: { items: ReactNode[] }) {
       if (event.ctrlKey) return;
       event.preventDefault();
       event.stopPropagation();
-      unsettle();
+      wheelMode = true;
       const raw = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-      target += (event.deltaMode === 1 ? raw * 16 : raw) * 1.2;
-      if (!frame) frame = requestAnimationFrame(glide);
+      const now = performance.now();
+      if (now < lockUntil || Math.abs(raw) < 4 || !centered) return;
+      lockUntil = now + 1150;
+      const dir = raw > 0 ? 1 : -1;
+      if (dir > 0 && !detail && hasDesc(centered)) showDetail(); // image -> description
+      else if (dir < 0 && detail) hideDetail(); // description -> image
+      else goTo(dir); // rewind (if open) and move to the next / previous project
     };
 
     const observer = new ResizeObserver(() => {
