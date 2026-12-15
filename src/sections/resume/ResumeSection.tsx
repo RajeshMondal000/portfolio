@@ -95,8 +95,26 @@ export default function ResumeSection() {
     });
     observer.observe(stage);
     window.addEventListener("cosmic-warp-progress", onWarp);
+
+    // Phones have no warp events (all sections are one scroll), so the reveal
+    // starts when the section scrolls into view and pauses when it leaves.
+    const phone = window.matchMedia("(max-width: 767px)");
+    const viewObserver = new IntersectionObserver(([entry]) => {
+      if (!phone.matches || reduce) return;
+      if (entry.isIntersecting) {
+        if (!frame) {
+          visits += 1;
+          start = 0;
+          frame = requestAnimationFrame(tick);
+        }
+      } else {
+        stop();
+      }
+    }, { threshold: 0.15 });
+    viewObserver.observe(stage);
     return () => {
       stop();
+      viewObserver.disconnect();
       observer.disconnect();
       window.removeEventListener("cosmic-warp-progress", onWarp);
     };
