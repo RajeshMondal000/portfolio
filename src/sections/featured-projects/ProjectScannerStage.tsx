@@ -6,16 +6,48 @@ import {
   Radio,
   Sparkles,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import type { Project } from "../../types";
+import {
+  CYLINDER_CAROUSEL_CONFIG,
+  type SlotTransformConfig,
+} from "./cylinderCarousel.config.ts";
 
 type ScanPhase = "scanning" | "projecting" | "ready";
 type DroneCorner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
-const SCAN_DURATION = 1100;
-const PROJECTION_REVEAL_DURATION = 550;
+const SCAN_DURATION = 950;
+const PROJECTION_REVEAL_DURATION = 500;
+
+function wrapCircularOffset(index: number, scrollPosition: number, total: number): number {
+  const raw = (((index - scrollPosition) % total) + total) % total;
+  return raw > total / 2 ? raw - total : raw;
+}
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+/** Smoothly interpolates top (-1), middle (0), and bottom (+1) slot overrides */
+function interpolateSlotTransform(offset: number): SlotTransformConfig {
+  const { top, middle, bottom } = CYLINDER_CAROUSEL_CONFIG.slots;
+  const clamped = Math.max(-1.45, Math.min(1.45, offset));
+  const target = clamped < 0 ? top : bottom;
+  const t = Math.min(1, Math.abs(clamped));
+
+  return {
+    x: lerp(middle.x, target.x, t),
+    y: lerp(middle.y, target.y, t),
+    z: lerp(middle.z, target.z, t),
+    rotateX: lerp(middle.rotateX, target.rotateX, t),
+    rotateY: lerp(middle.rotateY, target.rotateY, t),
+    rotateZ: lerp(middle.rotateZ, target.rotateZ, t),
+    scale: lerp(middle.scale, target.scale, t),
+    opacity: lerp(middle.opacity, target.opacity, t),
+  };
+}
 
 function ProjectionDrone({ corner }: { corner: DroneCorner }) {
   return (
@@ -140,40 +172,175 @@ function ProjectProjection({ project, phase, index }: { project: Project; phase:
   );
 }
 
+function CylindricalProjectCard({
+  project,
+  realIndex,
+  offset,
+  stripIndices,
+  isSelected,
+  isScanning,
+  onSelect,
+}: {
+  project: Project;
+  realIndex: number;
+  offset: number;
+  stripIndices: number[];
+  isSelected: boolean;
+  isScanning: boolean;
+  onSelect: (offset: number) => void;
+}) {
+  const { card, cylinder } = CYLINDER_CAROUSEL_CONFIG;
+  const absOffset = Math.abs(offset);
+  const isVisible = absOffset <= cylinder.visibleCutoff;
+
+  const slot = interpolateSlotTransform(offset);
+  const centerAngleDeg = -offset * cylinder.slotAngleDeg;
+  const leftCurveX =
+    -Math.pow(Math.min(cylinder.visibleCutoff, absOffset), cylinder.leftCurveExponent) *
+    cylinder.leftCurveShiftX;
+
+  // Fade out smoothly beyond top/bottom slots so strictly 3 cards remain visible
+  const edgeFade =
+    absOffset <= 1.05
+      ? 1
+      : Math.max(0, 1 - (absOffset - 1.05) / Math.max(0.05, cylinder.visibleCutoff - 1.05));
+  const opacity = isVisible ? slot.opacity * edgeFade : 0;
+
+  const isCenterFocus = absOffset < 0.35;
+  const finalScale = card.globalScale * slot.scale;
+  const totalX = leftCurveX + slot.x;
+
+  return (
+    <button
+      type="button"
+      className={`cyl-card ${isCenterFocus ? "is-center-focus" : ""} ${isSelected ? "is-selected" : ""} ${isScanning ? "is-scanning" : ""}`}
+      style={{
+        width: `${card.width}px`,
+        height: `${card.height}px`,
+        visibility: isVisible ? "visible" : "hidden",
+        opacity,
+        zIndex: Math.round(100 - absOffset * 30),
+        pointerEvents: isVisible && opacity > 0.15 ? "auto" : "none",
+        transform: `translate3d(calc(-50% + ${totalX.toFixed(1)}px), calc(-50% + ${slot.y.toFixed(1)}px), ${slot.z.toFixed(1)}px) rotateX(${slot.rotateX.toFixed(2)}deg) rotateY(${slot.rotateY.toFixed(2)}deg) rotateZ(${slot.rotateZ.toFixed(2)}deg) scale(${finalScale.toFixed(3)})`,
+      }}
+      onClick={() => onSelect(offset)}
+      aria-pressed={isSelected}
+      aria-label={`${project.title} (${project.category})`}
+    >
+      <div className="cyl-card-mesh" aria-hidden="true">
+        {stripIndices.map((stripIdx) => {
+          const t = (stripIdx + 0.5) / cylinder.strips - 0.5;
+          const stripAngleDeg = centerAngleDeg - t * cylinder.cardArcDeg;
+          const yShiftPct = -stripIdx * 100;
+
+          return (
+            <div
+              key={stripIdx}
+              className="cyl-card-strip"
+              style={{
+                height: `calc(${100 / cylinder.strips}% + 0.65px)`,
+                borderTopLeftRadius: stripIdx === 0 ? `${card.borderRadius}px` : undefined,
+                borderTopRightRadius: stripIdx === 0 ? `${card.borderRadius}px` : undefined,
+                borderBottomLeftRadius: stripIdx === cylinder.strips - 1 ? `${card.borderRadius}px` : undefined,
+                borderBottomRightRadius: stripIdx === cylinder.strips - 1 ? `${card.borderRadius}px` : undefined,
+                transform: `translateY(-50%) rotateX(${stripAngleDeg.toFixed(2)}deg) translateZ(${cylinder.radius}px)`,
+              }}
+            >
+              <div
+                className="cyl-card-face"
+                style={{
+                  height: `${cylinder.strips * 100}%`,
+                  transform: `translateY(${(yShiftPct / cylinder.strips).toFixed(4)}%)`,
+                }}
+              >
+                <div
+                  className="cyl-card-topbar"
+                  style={{
+                    flex: `0 0 ${card.headerHeight}px`,
+                    height: `${card.headerHeight}px`,
+                  }}
+                >
+                  <span className="cyl-card-index">{String(realIndex + 1).padStart(2, "0")}</span>
+                  <div className="cyl-card-heading">
+                    <strong className="cyl-card-title">{project.title}</strong>
+                    <span className="cyl-card-category">{project.category}</span>
+                  </div>
+                  <span className="cyl-card-status">
+                    {isSelected ? (isScanning ? "SCANNING" : "ACTIVE") : project.status.toUpperCase()}
+                  </span>
+                </div>
+
+                <div className="cyl-card-image-box">
+                  <img src={project.image} alt="" loading="lazy" draggable={false} />
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </button>
+  );
+}
+
 export default function ProjectScannerStage({ projects }: { projects: Project[] }) {
-  const initialIndex = Math.min(2, Math.max(0, projects.length - 1));
-  const railRef = useRef<HTMLDivElement>(null);
-  const selectedIndexRef = useRef(initialIndex);
-  const [selectedIndex, setSelectedIndex] = useState(initialIndex);
+  const { drum, cylinder, camera, physics, guides } = CYLINDER_CAROUSEL_CONFIG;
+
+  const stripIndices = useMemo(
+    () => Array.from({ length: cylinder.strips }, (_, i) => i),
+    [cylinder.strips],
+  );
+
+  const drumItems = useMemo(() => {
+    if (projects.length === 0) return [];
+    if (projects.length >= 3) {
+      return projects.map((project, realIndex) => ({
+        project,
+        realIndex,
+        slotKey: `${project.slug}-${realIndex}`,
+      }));
+    }
+    const repeated = [];
+    while (repeated.length < 3) {
+      for (let i = 0; i < projects.length; i += 1) {
+        repeated.push({
+          project: projects[i],
+          realIndex: i,
+          slotKey: `${projects[i].slug}-${repeated.length}`,
+        });
+      }
+    }
+    return repeated;
+  }, [projects]);
+
+  const slotCount = drumItems.length;
+  const realCount = projects.length;
+  const initialIndex = Math.min(physics.initialIndex, Math.max(0, realCount - 1));
+
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const scrollPosRef = useRef<number>(initialIndex);
+  const targetPosRef = useRef<number>(initialIndex);
+  const velocityRef = useRef<number>(0);
+  const isDraggingRef = useRef<boolean>(false);
+  const dragStartYRef = useRef<number>(0);
+  const dragMovedRef = useRef<boolean>(false);
+  const selectedRealIndexRef = useRef<number>(initialIndex);
+
+  const [scrollPos, setScrollPos] = useState<number>(initialIndex);
+  const [selectedIndex, setSelectedIndex] = useState<number>(initialIndex);
   const [phase, setPhase] = useState<ScanPhase>("ready");
-  const [scanRun, setScanRun] = useState(0);
+  const [scanRun, setScanRun] = useState<number>(0);
 
   const startScan = useCallback(
-    (index: number) => {
-      const safeIndex = Math.max(0, Math.min(projects.length - 1, index));
-      selectedIndexRef.current = safeIndex;
+    (realIndex: number) => {
+      if (realCount === 0) return;
+      const safeIndex = ((realIndex % realCount) + realCount) % realCount;
+      selectedRealIndexRef.current = safeIndex;
       setSelectedIndex(safeIndex);
       setPhase("scanning");
       setScanRun((run) => run + 1);
     },
-    [projects.length],
+    [realCount],
   );
-
-  const centerCard = useCallback((index: number, behavior: ScrollBehavior = "smooth") => {
-    const rail = railRef.current;
-    if (!rail) return;
-    const card = rail.querySelector<HTMLElement>(`[data-project-index="${index}"]`);
-    if (!card) return;
-    const railRect = rail.getBoundingClientRect();
-    const cardRect = card.getBoundingClientRect();
-    const target = rail.scrollTop + cardRect.top - railRect.top - (rail.clientHeight - cardRect.height) / 2;
-    rail.scrollTo({ top: Math.max(0, target), behavior });
-  }, []);
-
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => centerCard(initialIndex, "instant"));
-    return () => window.cancelAnimationFrame(frame);
-  }, [centerCard, initialIndex]);
 
   useEffect(() => {
     if (scanRun === 0) return;
@@ -190,55 +357,102 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
   }, [scanRun]);
 
   useEffect(() => {
-    const rail = railRef.current;
-    if (!rail) return;
+    if (slotCount === 0) return;
+    let rafId = 0;
+    let lastTime = performance.now();
 
-    let settleTimer = 0;
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (!isDraggingRef.current) {
+        if (Math.abs(velocityRef.current) > 0.002) {
+          targetPosRef.current += velocityRef.current * dt;
+          velocityRef.current *= Math.pow(physics.damping, dt);
+        } else {
+          velocityRef.current = 0;
+          const nearestSlot = Math.round(targetPosRef.current);
+          targetPosRef.current += (nearestSlot - targetPosRef.current) * Math.min(1, dt * physics.snapSpeed);
+        }
+      }
+
+      const diff = targetPosRef.current - scrollPosRef.current;
+      if (Math.abs(diff) > 0.0004 || Math.abs(velocityRef.current) > 0.002) {
+        scrollPosRef.current += diff * Math.min(1, dt * physics.followSpeed);
+        setScrollPos(scrollPosRef.current);
+
+        const activeSlot = ((Math.round(scrollPosRef.current) % slotCount) + slotCount) % slotCount;
+        const activeReal = drumItems[activeSlot]?.realIndex ?? 0;
+        if (activeReal !== selectedRealIndexRef.current) {
+          startScan(activeReal);
+        }
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [drumItems, physics.damping, physics.followSpeed, physics.snapSpeed, slotCount, startScan]);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport || slotCount === 0) return;
+
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey) return;
       event.preventDefault();
       event.stopPropagation();
-      const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
-      rail.scrollTop += delta;
+      const rawDelta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+      const stepDelta = Math.max(-1.4, Math.min(1.4, rawDelta / physics.wheelSensitivity));
+      targetPosRef.current += stepDelta;
+      velocityRef.current = stepDelta * 3.2;
     };
 
-    const onTouchEnd = (event: TouchEvent) => event.stopPropagation();
+    viewport.addEventListener("wheel", onWheel, { passive: false });
+    return () => viewport.removeEventListener("wheel", onWheel);
+  }, [physics.wheelSensitivity, slotCount]);
 
-    const onScroll = () => {
-      window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(() => {
-        const cards = Array.from(rail.querySelectorAll<HTMLElement>("[data-project-index]"));
-        if (cards.length === 0) return;
-        const railCenter = rail.getBoundingClientRect().top + rail.clientHeight / 2;
-        let nearestIndex = selectedIndexRef.current;
-        let nearestDistance = Number.POSITIVE_INFINITY;
-        for (const card of cards) {
-          const rect = card.getBoundingClientRect();
-          const distance = Math.abs(rect.top + rect.height / 2 - railCenter);
-          if (distance < nearestDistance) {
-            nearestDistance = distance;
-            nearestIndex = Number(card.dataset.projectIndex);
-          }
-        }
-        if (nearestIndex !== selectedIndexRef.current) startScan(nearestIndex);
-      }, 120);
-    };
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    isDraggingRef.current = true;
+    dragStartYRef.current = event.clientY;
+    dragMovedRef.current = false;
+    velocityRef.current = 0;
+  };
 
-    rail.addEventListener("wheel", onWheel, { passive: false });
-    rail.addEventListener("touchend", onTouchEnd, { passive: true });
-    rail.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.clearTimeout(settleTimer);
-      rail.removeEventListener("wheel", onWheel);
-      rail.removeEventListener("touchend", onTouchEnd);
-      rail.removeEventListener("scroll", onScroll);
-    };
-  }, [startScan]);
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingRef.current) return;
+    const dy = event.clientY - dragStartYRef.current;
+    if (Math.abs(dy) > 4) {
+      dragMovedRef.current = true;
+    }
+    dragStartYRef.current = event.clientY;
+    const deltaSlots = -dy / physics.dragPixelsPerSlot;
+    targetPosRef.current += deltaSlots;
+    velocityRef.current = deltaSlots * 14;
+  };
 
-  const selectProject = (index: number) => {
-    centerCard(index);
-    if (index !== selectedIndexRef.current) {
-      startScan(index);
+  const handlePointerUp = () => {
+    isDraggingRef.current = false;
+  };
+
+  const rotateByOffset = (offset: number) => {
+    if (dragMovedRef.current) {
+      dragMovedRef.current = false;
+      return;
+    }
+    velocityRef.current = 0;
+    targetPosRef.current = Math.round(scrollPosRef.current + offset);
+  };
+
+  const jumpToRealIndex = (targetRealIndex: number) => {
+    if (slotCount === 0) return;
+    const currentWrapped = ((Math.round(scrollPosRef.current) % slotCount) + slotCount) % slotCount;
+    const delta = wrapCircularOffset(targetRealIndex, currentWrapped, slotCount);
+    velocityRef.current = 0;
+    targetPosRef.current = Math.round(scrollPosRef.current) + delta;
+    if (targetRealIndex !== selectedRealIndexRef.current) {
+      startScan(targetRealIndex);
     }
   };
 
@@ -248,8 +462,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
   return (
     <div className={`project-scanner-stage project-scanner-stage--${phase}`} data-phase={phase}>
       <div className="project-scanner-grid">
-        {/* Full-height left scrolling column starting flush at the top */}
-        <aside className="project-selector-column" aria-label="Featured project modules">
+        <aside className="project-selector-column" aria-label="Cylindrical project carousel">
           <div className="project-selector-body">
             <div className="project-ruler" aria-hidden="true">
               <div className="project-ruler-line" />
@@ -259,7 +472,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
                   key={project.slug}
                   tabIndex={-1}
                   className={`project-ruler-tick ${selectedIndex === index ? "is-active" : ""}`}
-                  onClick={() => selectProject(index)}
+                  onClick={() => jumpToRealIndex(index)}
                 >
                   <span>{String(index + 1).padStart(2, "0")}</span>
                   <i />
@@ -267,47 +480,69 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
               ))}
             </div>
 
-            <div className="project-selector-rail" ref={railRef} tabIndex={0} aria-label="Scrollable project list">
-              {projects.map((project, index) => {
-                const selected = selectedIndex === index;
-                return (
-                  <button
-                    type="button"
-                    key={project.slug}
-                    data-project-index={index}
-                    className={`project-module-card ${selected ? "is-selected" : ""} ${selected && phase === "scanning" ? "is-scanning" : ""}`}
-                    onClick={() => selectProject(index)}
-                    aria-pressed={selected}
-                  >
-                    <div className="project-module-topbar">
-                      <span className="project-module-index">{String(index + 1).padStart(2, "0")}</span>
-                      <div className="project-module-heading">
-                        <strong className="project-module-title">{project.title}</strong>
-                        <span className="project-module-category">{project.category}</span>
-                      </div>
-                      <span className="project-module-status">
-                        {selected ? (phase === "scanning" ? "SCANNING" : "ACTIVE") : project.status.toUpperCase()}
-                      </span>
-                    </div>
+            <div
+              ref={viewportRef}
+              className="cyl-viewport"
+              style={{
+                perspective: `${camera.perspective}px`,
+                perspectiveOrigin: `${camera.perspectiveOriginX} ${camera.perspectiveOriginY}`,
+              }}
+              tabIndex={0}
+              role="region"
+              aria-label="Vertically scrollable circular project rail"
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              onKeyDown={(event) => {
+                if (event.key === "ArrowDown") {
+                  event.preventDefault();
+                  rotateByOffset(1);
+                } else if (event.key === "ArrowUp") {
+                  event.preventDefault();
+                  rotateByOffset(-1);
+                }
+              }}
+            >
+              {guides.showArcGuides && (
+                <svg className="cyl-arc-guide" viewBox="0 0 360 640" preserveAspectRatio="none" aria-hidden="true">
+                  <path d={guides.leftArcPath} fill="none" stroke="rgba(75, 227, 245, 0.26)" strokeWidth="1.5" />
+                  <path d={guides.rightArcPath} fill="none" stroke="rgba(75, 227, 245, 0.18)" strokeWidth="1.2" />
+                </svg>
+              )}
 
-                    <div className="project-module-image-box">
-                      <img src={project.image} alt={project.title} loading="lazy" />
-                      {selected && phase === "scanning" && <span className="project-module-scanline" />}
-                    </div>
-                  </button>
-                );
-              })}
+              <div
+                className="cyl-drum"
+                style={{
+                  transform: `translate3d(${drum.x}px, ${drum.y}px, ${drum.z}px) rotateX(${drum.rotateX}deg) rotateY(${drum.rotateY}deg) rotateZ(${drum.rotateZ}deg)`,
+                }}
+              >
+                {drumItems.map((item, slotIndex) => {
+                  const offset = wrapCircularOffset(slotIndex, scrollPos, slotCount);
+                  const isSelected = selectedIndex === item.realIndex && Math.abs(offset) < 0.5;
+                  return (
+                    <CylindricalProjectCard
+                      key={item.slotKey}
+                      project={item.project}
+                      realIndex={item.realIndex}
+                      offset={offset}
+                      stripIndices={stripIndices}
+                      isSelected={isSelected}
+                      isScanning={isSelected && phase === "scanning"}
+                      onSelect={rotateByOffset}
+                    />
+                  );
+                })}
+              </div>
             </div>
           </div>
         </aside>
 
-        {/* Center energy bridge */}
         <div className="project-energy-bridge" aria-hidden="true">
           <span className="project-energy-line" />
           <span className="project-energy-node" />
         </div>
 
-        {/* Right workspace: Featured Projects heading on top + Project Profile panel below */}
         <section className="project-right-workspace" aria-label="Selected project details">
           <header className="featured-mission-heading">
             <div className="featured-mission-title-frame">

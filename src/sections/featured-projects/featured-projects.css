@@ -1,7 +1,9 @@
 /* --------------------------------------------------------------------------
-   FEATURED PROJECTS
-   Left: full-height vertical project modules (zero top whitespace, full-width
-   uncropped images with title header on top).
+   FEATURED PROJECTS // 3D CYLINDRICAL ROTATING RAIL
+   Left: 3 visible project cards on a vertical cylindrical drum curving left.
+         Center card sits at z = 0 with full proportions & minimal distortion;
+         top & bottom cards curve backward toward the left with strong
+         cylindrical perspective foreshortening.
    Right: Featured Projects heading + holographic project profile panel.
    -------------------------------------------------------------------------- */
 .warp-scene-scrollport:has(#featured-projects) {
@@ -30,7 +32,7 @@
   height: 100%;
   min-height: 0;
   margin: 0;
-  padding: 0 clamp(0.65rem, 1.5vw, 1.4rem) 0 clamp(0.25rem, 0.8vw, 0.8rem);
+  padding: 0 clamp(0.65rem, 1.5vw, 1.4rem) 0 clamp(0.2rem, 0.7vw, 0.7rem);
   color: #eaf8ff;
 }
 
@@ -47,14 +49,14 @@
 .project-scanner-grid {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(440px, 48.5%) 38px minmax(0, 1fr);
+  grid-template-columns: minmax(450px, 49%) 36px minmax(0, 1fr);
   align-items: stretch;
   width: 100%;
   height: 100%;
   min-height: 0;
 }
 
-/* Left-side full-height scrolling project modules -------------------------- */
+/* Left-side 3D cylindrical carousel ---------------------------------------- */
 .project-selector-column {
   position: relative;
   z-index: 5;
@@ -76,7 +78,6 @@
   min-height: 0;
 }
 
-/* Vertical numbered ruler on the far left */
 .project-ruler {
   position: relative;
   display: flex;
@@ -112,7 +113,7 @@
   font-size: 0.62rem;
   font-weight: 600;
   cursor: pointer;
-  transition: color 0.25s ease, transform 0.25s ease;
+  transition: color 0.25s ease;
 }
 
 .project-ruler-tick i {
@@ -134,194 +135,222 @@
   box-shadow: 0 0 8px #22d3ee;
 }
 
-/* Scrollable rail starting flush at the top edge */
-.project-selector-rail {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+/* 3D Perspective Viewport */
+.cyl-viewport {
+  position: relative;
   width: 100%;
   height: 100%;
   min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding: 0.2rem 0.45rem 0.65rem 0.25rem;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgb(67 211 234 / 0.5) transparent;
-  scroll-snap-type: y proximity;
-  touch-action: pan-y;
-}
-
-.project-selector-rail::-webkit-scrollbar {
-  width: 4px;
-}
-
-.project-selector-rail::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.project-selector-rail::-webkit-scrollbar-thumb {
-  border-radius: 99px;
-  background: rgb(67 211 234 / 0.45);
-}
-
-/* Individual Project Module Card: Title bar on top + full uncropped image */
-.project-module-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  flex: 0 0 auto;
-  width: 100%;
   overflow: hidden;
+  perspective: 920px;
+  perspective-origin: 54% 50%;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.cyl-viewport:active {
+  cursor: grabbing;
+}
+
+.cyl-arc-guide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Rotating 3D drum */
+.cyl-drum {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+/* Individual Cylindrical Card Wrapper */
+.cyl-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
   padding: 0;
-  border: 1px solid rgb(88 169 199 / 0.34);
-  border-radius: 12px;
-  background: linear-gradient(160deg, rgb(7 21 40 / 0.96), rgb(4 13 26 / 0.98));
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.38);
+  border: 0;
+  background: transparent;
   color: inherit;
   cursor: pointer;
-  scroll-snap-align: start;
   text-align: left;
-  transition: border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
 }
 
-.project-module-card:hover {
-  border-color: rgb(103 232 249 / 0.75);
-  box-shadow: 0 0 22px rgb(34 211 238 / 0.16), 0 10px 26px rgb(0 0 0 / 0.45);
+.cyl-card-mesh {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
 }
 
-.project-module-card.is-selected {
-  border-color: #4deff8;
-  box-shadow:
-    0 0 0 1px rgb(34 211 238 / 0.32),
-    0 0 28px rgb(34 211 238 / 0.25),
-    0 12px 30px rgb(0 0 0 / 0.5);
+/* Horizontal cylindrical surface strips (exact 1/14th height so text never overlaps) */
+.cyl-card-strip {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: calc(100% / 14 + 0.65px);
+  overflow: hidden;
+  backface-visibility: hidden;
+  border-left: 1.5px solid rgb(88 182 212 / 0.48);
+  border-right: 1.5px solid rgb(88 182 212 / 0.48);
+  background: #041022;
 }
 
-.project-module-card.is-scanning {
-  border-color: #a6fbff;
-  box-shadow:
-    0 0 0 1px rgb(103 232 249 / 0.5),
-    0 0 32px rgb(34 211 238 / 0.38);
+.cyl-card-strip:first-child {
+  border-top: 1.5px solid rgb(88 182 212 / 0.58);
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
 }
 
-/* Title header bar on top of the image */
-.project-module-topbar {
+.cyl-card-strip:last-child {
+  border-bottom: 1.5px solid rgb(88 182 212 / 0.58);
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+/* Active center card glowing cyan rim */
+.cyl-card.is-center-focus .cyl-card-strip,
+.cyl-card.is-selected .cyl-card-strip {
+  border-left-color: #4deff8;
+  border-right-color: #4deff8;
+}
+
+.cyl-card.is-center-focus .cyl-card-strip:first-child,
+.cyl-card.is-selected .cyl-card-strip:first-child {
+  border-top-color: #67f3ff;
+}
+
+.cyl-card.is-center-focus .cyl-card-strip:last-child,
+.cyl-card.is-selected .cyl-card-strip:last-child {
+  border-bottom-color: #67f3ff;
+}
+
+.cyl-card.is-center-focus .cyl-card-mesh,
+.cyl-card.is-selected .cyl-card-mesh {
+  filter: drop-shadow(0 0 18px rgb(34 211 238 / 0.28));
+}
+
+/* Full card layout sliced cleanly across the cylindrical strips */
+.cyl-card-face {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: linear-gradient(160deg, rgb(7 21 40 / 0.98), rgb(4 13 26 / 0.99));
+}
+
+.cyl-card-topbar {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.55rem;
+  flex: 0 0 44px;
+  height: 44px;
   width: 100%;
-  padding: 0.52rem 0.75rem;
-  border-bottom: 1px solid rgb(103 232 249 / 0.2);
-  background: linear-gradient(90deg, rgb(9 34 58 / 0.95), rgb(6 22 40 / 0.95));
+  padding: 0 0.7rem;
+  border-bottom: 1px solid rgb(103 232 249 / 0.22);
+  background: linear-gradient(90deg, rgb(9 34 58 / 0.96), rgb(6 22 40 / 0.96));
 }
 
-.project-module-card.is-selected .project-module-topbar {
-  border-bottom-color: rgb(77 239 248 / 0.45);
+.cyl-card.is-selected .cyl-card-topbar {
+  border-bottom-color: rgb(77 239 248 / 0.48);
   background: linear-gradient(90deg, rgb(8 53 74 / 0.98), rgb(7 32 54 / 0.96));
 }
 
-.project-module-index {
+.cyl-card-index {
   display: inline-grid;
   place-items: center;
-  min-width: 26px;
-  height: 24px;
-  padding-inline: 0.35rem;
+  min-width: 24px;
+  height: 22px;
+  padding-inline: 0.32rem;
   border: 1px solid rgb(103 232 249 / 0.45);
-  border-radius: 6px;
-  background: rgb(3 16 30 / 0.85);
+  border-radius: 5px;
+  background: rgb(3 16 30 / 0.88);
   color: #8deeff;
   font-family: "IBM Plex Mono", monospace;
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   font-weight: 700;
 }
 
-.project-module-card.is-selected .project-module-index {
+.cyl-card.is-selected .cyl-card-index {
   border-color: #67e8f9;
-  background: rgb(14 78 102 / 0.75);
+  background: rgb(14 78 102 / 0.8);
   color: #ffffff;
-  box-shadow: 0 0 10px rgb(34 211 238 / 0.35);
 }
 
-.project-module-heading {
+.cyl-card-heading {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  gap: 0.1rem;
+  gap: 0.06rem;
 }
 
-.project-module-title {
+.cyl-card-title {
   overflow: hidden;
   color: #f4fcff;
   font-family: "Space Grotesk", sans-serif;
-  font-size: clamp(0.84rem, 1vw, 1.02rem);
+  font-size: clamp(0.82rem, 0.95vw, 0.98rem);
   font-weight: 700;
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.project-module-category {
+.cyl-card-category {
   overflow: hidden;
   color: #77ddeb;
   font-family: "IBM Plex Mono", monospace;
-  font-size: 0.56rem;
+  font-size: 0.54rem;
   letter-spacing: 0.08em;
+  line-height: 1.2;
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
-.project-module-status {
-  padding: 0.18rem 0.48rem;
-  border: 1px solid rgb(103 232 249 / 0.26);
+.cyl-card-status {
+  padding: 0.16rem 0.44rem;
+  border: 1px solid rgb(103 232 249 / 0.28);
   border-radius: 999px;
-  background: rgb(4 19 36 / 0.8);
-  color: rgb(166 218 232 / 0.78);
+  background: rgb(4 19 36 / 0.82);
+  color: rgb(166 218 232 / 0.8);
   font-family: "IBM Plex Mono", monospace;
-  font-size: 0.52rem;
+  font-size: 0.5rem;
   letter-spacing: 0.08em;
   white-space: nowrap;
 }
 
-.project-module-card.is-selected .project-module-status {
-  border-color: rgb(77 239 248 / 0.65);
-  background: rgb(12 72 92 / 0.6);
+.cyl-card.is-selected .cyl-card-status {
+  border-color: rgb(77 239 248 / 0.68);
+  background: rgb(12 72 92 / 0.65);
   color: #9ffbff;
 }
 
-/* Full, uncropped, clearly visible project screenshot */
-.project-module-image-box {
+.cyl-card-image-box {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  aspect-ratio: 2.12 / 1;
   background: #030b16;
   overflow: hidden;
 }
 
-.project-module-image-box img {
+.cyl-card-image-box img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  opacity: 1;
-  filter: none;
-}
-
-.project-module-scanline {
-  position: absolute;
-  z-index: 2;
-  top: -8%;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: #c3fdff;
-  box-shadow: 0 0 8px 2px #25e7ff, 0 0 20px 5px rgb(34 211 238 / 0.65);
-  animation: project-card-scan 1.1s linear infinite;
 }
 
 /* Center energy bridge ---------------------------------------------------- */
@@ -337,7 +366,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 54%;
+  top: 50%;
   height: 2px;
   background: linear-gradient(90deg, #4be3f5, rgb(140 245 255 / 0.9), #4be3f5);
   box-shadow: 0 0 12px rgb(34 211 238 / 0.65);
@@ -345,7 +374,6 @@
 
 .project-energy-node {
   position: relative;
-  top: 4%;
   width: 14px;
   height: 14px;
   border: 1.5px solid #b8fbff;
@@ -849,26 +877,6 @@
   border-radius: 0 0 10px;
 }
 
-@keyframes project-card-scan {
-  0% {
-    top: -5%;
-    opacity: 0;
-  }
-
-  12% {
-    opacity: 1;
-  }
-
-  88% {
-    opacity: 1;
-  }
-
-  100% {
-    top: 105%;
-    opacity: 0;
-  }
-}
-
 @keyframes support-drone-hover {
 
   0%,
@@ -917,7 +925,7 @@
   }
 
   .project-selector-column {
-    height: 440px;
+    height: 620px;
   }
 
   .project-energy-bridge {
@@ -941,8 +949,6 @@
 
 @media (prefers-reduced-motion: reduce) {
 
-  .project-module-card,
-  .project-module-scanline,
   .project-support-drone,
   .project-projection-panel,
   .project-panel-status--projecting i {
