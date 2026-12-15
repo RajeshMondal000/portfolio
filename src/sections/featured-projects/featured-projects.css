@@ -1,16 +1,16 @@
 /* --------------------------------------------------------------------------
-   Featured Projects — image-first mission rail
+   Featured Projects — image-first rail (driven by ProjectRail, one scroll per step)
 
-   Sequence per project (driven by ProjectRail, one scroll per step):
-   1. Only the centered dashboard image is shown.
-   2. Scroll: the image tilts inward (right side away) and moves left.
-   3. A zig-zag line with ring ends is drawn to the description slot.
-   4. The fixed, portrait description appears. Next scroll rewinds it all.
+   Browsing : a focused image in the middle, a partial image on each side.
+   Scroll 1 : side cards fade out; image tilts inward while a zig-zag line is
+              drawn from it; the portrait description appears at the line's end.
+   Scroll 2 : everything rewinds, the rail swipes, the next image is in focus.
 
-   Important: the rail and cards intentionally have NO horizontal fade masks.
+   Only transform/opacity are animated (no layout properties) to stay smooth.
+   Stage = full composition width; the rail item = the browsing image width.
    -------------------------------------------------------------------------- */
-
 .project-rail {
+  --stage: min(94vw, 90rem);
   position: relative;
   display: flex;
   align-items: center;
@@ -23,78 +23,69 @@
   overflow-y: hidden;
   scrollbar-width: none;
   touch-action: pan-x;
-  -webkit-mask-image: none !important;
-  mask-image: none !important;
 }
+.project-rail::-webkit-scrollbar { display: none; }
 
-.project-rail::-webkit-scrollbar {
-  display: none;
-}
-
-/* One rail item is the full stage for one project composition. */
 .rail-item {
-  width: min(94vw, 96rem);
+  position: relative;
+  width: calc(var(--stage) * 0.62);
   height: 100%;
   flex: 0 0 auto;
+  opacity: 1 !important;
   will-change: transform;
-  opacity: 1 !important;
+  transition: opacity 0.35s ease 0.15s;
+}
+.rail-item:has(.rail-archive) { width: min(21rem, 84vw); height: auto; }
+.rail-item.is-center { z-index: 5; }
+
+/* Side cards disappear while the detail animation is on. */
+.project-rail.has-detail .rail-item:not(.is-center) {
+  opacity: 0 !important;
+  pointer-events: none;
+  transition: opacity 0.2s ease 0s;
 }
 
-.rail-item:has(.rail-archive) {
-  width: min(21rem, 84vw);
-  height: auto;
-}
-
-/* Keep neighbouring rail items crisp; depth comes from the rail's 3D curve. */
-.project-rail.has-center .rail-item:not(.is-center) {
-  opacity: 1 !important;
-  filter: none !important;
-}
-
+/* Stage is wider than the item and centred on it, so the description has room. */
 .proj {
-  position: relative;
-  width: 100%;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--stage);
   height: 100%;
-  min-height: 32rem;
-  isolation: isolate;
-  overflow: visible;
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
-/* Image: centered while browsing, tilts inward when the card is "is-center". */
+/* Image: same box in both states, only transformed (GPU-smooth). */
 .project-rail .proj-img {
   position: absolute;
-  z-index: 1;
   top: 50%;
-  left: 50%;
-  width: 64%;
-  transform: translate(-50%, -50%) perspective(1800px) rotateY(0deg);
+  left: 19%;
+  width: 62%;
+  pointer-events: auto;
+  transform: perspective(1700px) translate(0, -50%) rotateY(0deg) scale(1);
   transform-origin: 0 50%;
-  filter: drop-shadow(0 26px 34px rgb(0 0 0 / 0.58));
-  transition: left 1s cubic-bezier(.22, 1, .36, 1), width 1s cubic-bezier(.22, 1, .36, 1),
-    transform 1s cubic-bezier(.22, 1, .36, 1);
-  will-change: left, width, transform;
+  filter: drop-shadow(0 26px 34px rgb(0 0 0 / 0.55));
+  transition: transform 0.6s cubic-bezier(.3, .8, .25, 1);
+  will-change: transform;
 }
-
 .project-rail .rail-item.is-center .proj-img {
-  left: 0;
-  width: 56%;
-  transform: translate(0, -50%) perspective(1700px) rotateY(22deg) translateZ(-42px) scale(0.985);
+  transform: perspective(1700px) translate(-30.65%, -50%) rotateY(16deg) scale(0.9);
 }
 
-/* Zig-zag connector (percent positions inside the stage). */
+/* Zig-zag connector, % of the stage. Starts on the tilted image's right edge. */
 .proj-seg {
   position: absolute;
   z-index: 4;
   background: #67e8f9;
   box-shadow: 0 0 8px rgb(34 211 238 / 0.95);
   pointer-events: none;
-  transition: transform 0.3s ease 0s;
+  transition: transform 0.15s ease;
 }
-.proj-seg-a { left: 52.5%; top: 56%; width: 7.5%; height: 2px; margin-top: -1px; transform: scaleX(0); transform-origin: left; }
-.proj-seg-b { left: 60%; top: 40%; width: 2px; height: 16%; margin-left: -1px; transform: scaleY(0); transform-origin: bottom; }
-.proj-seg-c { left: 60%; top: 40%; width: 7.6%; height: 2px; margin-top: -1px; transform: scaleX(0); transform-origin: left; }
+.proj-seg-a { left: 47.7%; top: 50%; width: 8.3%; height: 2px; margin-top: -1px; transform: scaleX(0); transform-origin: left; }
+.proj-seg-b { left: 56%; top: 36%; width: 2px; height: 14%; margin-left: -1px; transform: scaleY(0); transform-origin: bottom; }
+.proj-seg-c { left: 56%; top: 36%; width: 12.7%; height: 2px; margin-top: -1px; transform: scaleX(0); transform-origin: left; }
 
-/* Ring tips (not plain dots): outer ring + glowing core. */
 .proj-ring {
   position: absolute;
   z-index: 5;
@@ -102,12 +93,12 @@
   height: 24px;
   border: 2px solid #a5f3fc;
   border-radius: 50%;
-  background: rgb(8 47 73 / 0.55);
+  background: rgb(8 47 73 / 0.7);
   box-shadow: 0 0 10px rgb(34 211 238 / 0.9), inset 0 0 6px rgb(34 211 238 / 0.6);
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, -50%) scale(0.4);
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition: opacity 0.15s ease, transform 0.15s ease;
 }
 .proj-ring::after {
   position: absolute;
@@ -117,31 +108,30 @@
   box-shadow: 0 0 6px #67e8f9;
   content: "";
 }
-.proj-ring-start { left: 52.5%; top: 56%; }
-.proj-ring-end { left: 67.6%; top: 40%; }
+.proj-ring-start { left: 47.7%; top: 50%; }
+.proj-ring-end { left: 68.7%; top: 36%; }
 
-/* Fixed slot, portrait (taller than wide), hidden until revealed. */
+/* Fixed slot, portrait (height > width). */
 .project-rail .proj-desc {
   position: absolute;
   z-index: 6;
   top: 50%;
-  left: 68%;
+  left: 69%;
   display: flex;
   width: 30%;
   height: 92%;
   flex-direction: column;
   padding: clamp(1.1rem, 1.6vw, 1.6rem);
   overflow: hidden;
-  border: 1px solid rgb(103 232 249 / 0.4);
+  border: 1px solid rgb(103 232 249 / 0.45);
   border-radius: 1.2rem;
   background: linear-gradient(145deg, rgb(11 29 49 / 0.98), rgb(5 13 27 / 0.99));
   box-shadow: 0 24px 50px -16px rgb(0 0 0 / 0.95), 0 0 32px -8px rgb(34 211 238 / 0.5);
   opacity: 0;
   pointer-events: none;
-  transform: translate(1.5rem, -50%);
-  transition: opacity 0.3s ease, transform 0.4s ease;
+  transform: translate(1rem, -50%);
+  transition: opacity 0.12s ease, transform 0.12s ease;
 }
-
 .proj-description {
   display: -webkit-box;
   overflow: hidden;
@@ -149,37 +139,35 @@
   -webkit-line-clamp: 9;
 }
 
-/* Reveal order: tilt (0s) -> line A -> B -> C (+rings) -> description. */
-.rail-item.is-center .proj-seg-a { transform: scaleX(1); transition: transform 0.35s ease 0.6s; }
-.rail-item.is-center .proj-seg-b { transform: scaleY(1); transition: transform 0.3s ease 0.95s; }
-.rail-item.is-center .proj-seg-c { transform: scaleX(1); transition: transform 0.35s ease 1.25s; }
+/* Reveal: tilt + line start together (0s); description lands as the line ends. */
+.rail-item.is-center .proj-seg-a { transform: scaleX(1); transition: transform 0.2s ease-out 0s; }
+.rail-item.is-center .proj-seg-b { transform: scaleY(1); transition: transform 0.15s linear 0.2s; }
+.rail-item.is-center .proj-seg-c { transform: scaleX(1); transition: transform 0.2s ease-out 0.35s; }
 .rail-item.is-center .proj-ring { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-.rail-item.is-center .proj-ring-start { transition-delay: 0.5s; }
-.rail-item.is-center .proj-ring-end { transition-delay: 1.55s; }
+.rail-item.is-center .proj-ring-start { transition-delay: 0s; }
+.rail-item.is-center .proj-ring-end { transition-delay: 0.5s; }
 .project-rail .rail-item.is-center .proj-desc {
   opacity: 1;
   pointer-events: auto;
   transform: translate(0, -50%);
-  transition-delay: 1.65s;
+  transition: opacity 0.25s ease 0.5s, transform 0.3s cubic-bezier(.2, .8, .3, 1) 0.5s;
 }
 
-/* Tablet */
 @media (min-width: 768px) and (max-width: 1100px) {
   .project-rail { height: clamp(32rem, 66vh, 36rem); }
-  .rail-item { width: 94vw; }
 }
 
 /* Phones: image first, description below once revealed; no connector. */
 @media (max-width: 767px) {
   .project-rail { height: auto; align-items: flex-start; padding: 1rem 0 2rem; }
-  .rail-item { width: 90vw; height: auto; }
-  .proj { display: flex; height: auto; min-height: 0; flex-direction: column; gap: 0.9rem; }
+  .rail-item { width: 86vw; height: auto; }
+  .proj { position: relative; left: auto; width: 100%; height: auto; transform: none; pointer-events: auto; display: flex; flex-direction: column; gap: 0.9rem; }
   .project-rail .proj-img { position: relative; top: auto; left: auto; width: 100%; transform: none !important; }
   .proj-seg, .proj-ring { display: none; }
   .project-rail .proj-desc { position: relative; top: auto; left: auto; display: none; width: 100%; height: auto; transform: none; }
-  .project-rail .rail-item.is-center .proj-desc { display: flex; transform: none; transition-delay: 0.1s; }
+  .project-rail .rail-item.is-center .proj-desc { display: flex; transform: none; transition-delay: 0s; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .proj-img, .proj-desc, .proj-seg, .proj-ring { transition: none !important; }
+  .proj-img, .proj-desc, .proj-seg, .proj-ring, .rail-item { transition: none !important; }
 }

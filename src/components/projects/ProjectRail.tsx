@@ -36,6 +36,7 @@ export default function ProjectRail({ items }: { items: ReactNode[] }) {
     let centered: HTMLElement | null = null;
     let detail = false; // is the settled card showing its description?
     let wheelMode = false; // last input was the wheel (stepped) vs touch
+    let stepTimer = 0;
     let lockUntil = 0; // ignores trackpad inertia after a step
     const hasDesc = (card: HTMLElement) => !!card.querySelector(".proj-desc");
 
@@ -89,10 +90,12 @@ export default function ProjectRail({ items }: { items: ReactNode[] }) {
       if (!centered) return;
       detail = true;
       centered.classList.add("is-center");
+      rail.classList.add("has-detail"); // side cards fade out meanwhile
     };
     const hideDetail = () => {
       detail = false;
       centered?.classList.remove("is-center");
+      rail.classList.remove("has-detail");
     };
 
     // Rail stopped: snap to the nearest card and mark it as the settled one.
@@ -120,7 +123,7 @@ export default function ProjectRail({ items }: { items: ReactNode[] }) {
     const unsettle = (delay = 450) => {
       if (centered) {
         centered.classList.remove("is-center");
-        rail.classList.remove("has-center");
+        rail.classList.remove("has-center", "has-detail");
         centered = null;
       }
       detail = false;
@@ -135,7 +138,7 @@ export default function ProjectRail({ items }: { items: ReactNode[] }) {
       if (!next) return;
       position = rail.scrollLeft;
       target = centerOf(next);
-      unsettle(800);
+      unsettle(650);
       if (!frame) frame = requestAnimationFrame(glide);
     };
 
@@ -164,11 +167,15 @@ export default function ProjectRail({ items }: { items: ReactNode[] }) {
       const raw = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
       const now = performance.now();
       if (now < lockUntil || Math.abs(raw) < 4 || !centered) return;
-      lockUntil = now + 1150;
+      lockUntil = now + 850;
       const dir = raw > 0 ? 1 : -1;
       if (dir > 0 && !detail && hasDesc(centered)) showDetail(); // image -> description
       else if (dir < 0 && detail) hideDetail(); // description -> image
-      else goTo(dir); // rewind (if open) and move to the next / previous project
+      else if (detail) {
+        hideDetail(); // quick rewind first, then swipe to the neighbour
+        lockUntil = now + 1000;
+        stepTimer = window.setTimeout(() => goTo(dir), 260);
+      } else goTo(dir);
     };
 
     const observer = new ResizeObserver(() => {
@@ -188,6 +195,7 @@ export default function ProjectRail({ items }: { items: ReactNode[] }) {
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(settleTimer);
+      window.clearTimeout(stepTimer);
       observer.disconnect();
       rail.removeEventListener("wheel", onWheel);
       rail.removeEventListener("scroll", onScroll);
