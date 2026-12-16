@@ -1,4 +1,4 @@
-import { ArrowUpRight, BrainCircuit, Cpu, Download } from "lucide-react";
+import { ArrowUpRight, BrainCircuit, Cpu, Download, FlaskConical } from "lucide-react";
 import { useEffect, useState } from "react";
 import { m, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
@@ -286,8 +286,8 @@ export default function HeroLeft() {
       </h2>
 
       <ul className="hud-row">
-        {chips.map((chip, i) => {
-          const Icon = i === 0 ? Cpu : BrainCircuit;
+        {[...chips, "Research"].map((chip, i) => {
+          const Icon = i === 0 ? Cpu : i === 1 ? BrainCircuit : FlaskConical;
           return (
             <m.li key={chip} className="hud-chip" {...(reduce ? {} : emerge(1.6 + i * 0.2))}>
               <Icon size={18} aria-hidden="true" />

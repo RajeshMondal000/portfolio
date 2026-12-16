@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 
 import Container from "../ui/Container";
 import NavItem from "./NavItem";
+import SectionTitle from "./SectionTitle";
 import ShipSelector from "./ShipSelector";
 import "./navbar.css";
 import { navigation } from "../../data/navigation";
@@ -117,6 +118,11 @@ export default function Navbar() {
             ))}
           </ul>
         </nav>
+        {isHomePage && selected && selected !== "Home" && (
+          <div className="relative">
+            <SectionTitle key={selected} text={selected} />
+          </div>
+        )}
       </Container>
       {shipX !== null && <ShipSelector x={shipX} onDock={setDocked} />}
     </header>

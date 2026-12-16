@@ -85,6 +85,14 @@ class SpaceAudioEngine {
     src.stop(at + attack + decay + 0.01);
   }
 
+  /** Short rising whoosh when the project carousel moves. Tune here. */
+  swipe() {
+    if (!this.ready()) return;
+    const at = this.ctx!.currentTime;
+    this.burst(at, 0.05, 0.11, 0.5, "bandpass", 900, 1.2);
+    this.burst(at + 0.04, 0.04, 0.09, 0.35, "bandpass", 2200, 2);
+  }
+
   /**
    * Bright, dry timeline tick (about 36 ms), modelled on timeline.wav.
    * The base frequencies are raised slightly for a clearer, higher-pitched tick.

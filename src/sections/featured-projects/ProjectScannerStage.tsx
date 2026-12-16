@@ -1,7 +1,9 @@
 import { ArrowUpRight, Check, Crosshair, ExternalLink, Radio, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 
+import { spaceAudio } from "../../components/audio/spaceAudio";
 import shipImage from "../../assets/images/featured/spaceship.webp";
 import type { Project } from "../../types";
 import { FEATURED_CONFIG } from "./featuredCarousel.config.ts";
@@ -34,6 +36,29 @@ function cardPose(offset: number) {
     brightness: lerp(1, ring.brightness, t),
     opacity: a <= 1 ? lerp(1, ring.opacity, t) : lerp(ring.opacity, 0, (a - 1) / fadeSpan),
   };
+}
+
+/** Enlarged screenshot. Click the image (or backdrop, or Esc) to shrink it. */
+function Lightbox({ project, onClose }: { project: Project; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return createPortal(
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label={project.title} onClick={onClose}>
+      <button type="button" className="lightbox-image" aria-label="Close enlarged image" autoFocus>
+        <img src={project.image} alt={project.title} />
+      </button>
+      <div className="lightbox-actions" onClick={(e) => e.stopPropagation()}>
+        {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer">GitHub</a>}
+        <Link to={`/projects/${project.slug}`}>More details</Link>
+        {project.demo && <a href={project.demo} target="_blank" rel="noopener noreferrer">Live Website</a>}
+      </div>
+    </div>,
+    document.body,
+  );
 }
 
 /** The text of one project (topline + body + buttons). Rendered once normally, twice during a scan. */
@@ -288,7 +313,14 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
     if (start) track.scrollLeft = start.set; // begin on project 1 of the middle copy
 
     let timer = 0;
+    let lastIndex = -1;
     const onScroll = () => {
+      const g = geometry();
+      if (g && g.pitch > 0) {
+        const index = Math.round(track.scrollLeft / g.pitch) % n;
+        if (lastIndex >= 0 && index !== lastIndex) spaceAudio.swipe();
+        lastIndex = index;
+      }
       window.clearTimeout(timer);
       timer = window.setTimeout(recenter, 140);
     };
@@ -325,11 +357,16 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
   const [phase, setPhase] = useState<ScanPhase>("scanning");
   const [scanRun, setScanRun] = useState<number>(1);
 
+  const [zoomed, setZoomed] = useState<Project | null>(null);
+  const closeZoom = useCallback(() => setZoomed(null), []);
+  const lightbox = zoomed && <Lightbox project={zoomed} onClose={closeZoom} />;
+
   const startScan = useCallback(
     (realIndex: number) => {
       if (realCount === 0) return;
       const safeIndex = ((realIndex % realCount) + realCount) % realCount;
       selectedRealIndexRef.current = safeIndex;
+      spaceAudio.swipe();
       setSelectedIndex(safeIndex);
       setPhase("scanning");
       setScanRun((run) => run + 1);
@@ -497,6 +534,11 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
       return;
     }
     velocityRef.current = 0;
+    const front = Math.abs(wrapCircularOffset(selectedIndex, scrollPosRef.current, slotCount)) < 0.35;
+    if (Math.abs(offset) < 0.35 && front) {
+      setZoomed(projects[selectedIndex]);
+      return;
+    }
     targetPosRef.current = Math.round(scrollPosRef.current + offset);
     kickRef.current();
   };
@@ -560,7 +602,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
                 inert={loopCount > 1 && copy !== 1}
                 aria-hidden={loopCount > 1 && copy !== 1 ? true : undefined}
               >
-                <div className="fcm-image">
+                <div className="fcm-image" onClick={() => setZoomed(project)}>
                   <span className="fc-card-module">MODULE {String(index + 1).padStart(2, "0")}</span>
                   <img src={project.image} alt="" loading={copy === 1 && index === 0 ? "eager" : "lazy"} decoding="async" draggable={false} />
                 </div>
@@ -576,6 +618,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
             <img className="fc-ship-img" src={shipImage} alt="" draggable={false} />
           </div>
         </div>
+        {lightbox}
       </div>
     );
   }
@@ -650,6 +693,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
           </div>
         </section>
       </div>
+      {lightbox}
     </div>
   );
 }
