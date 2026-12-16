@@ -108,7 +108,10 @@ export default function AboutPreview({ step = 0, moved = false, shown = false, s
 
           {/* Right side: focus cards, replaced by the timeline on the next scroll step */}
           <div className="about-preview__right relative min-w-0">
-            <div className={`about-layer about-preview__cards ${cardsAway ? "is-away" : ""}`} inert={cardsAway}>
+            <div
+              className={`about-layer about-preview__cards ${cardsAway ? "is-away" : ""} ${cardPhase === "up" || cardPhase === "gone" ? `about-turn--${cardPhase}` : ""}`}
+              inert={cardsAway}
+            >
               <div
                 ref={listRef}
                 className={`about-preview__card-list ${stacked && !cardsInView ? "is-paused" : ""}`}

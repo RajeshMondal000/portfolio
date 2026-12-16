@@ -173,7 +173,7 @@ export default function CosmicAudioController() {
   };
 
   return (
-    <div className="fixed bottom-5 left-5 z-[70]">
+    <div className="fixed bottom-5 left-5 z-[70] hidden md:block">
       <button
         type="button"
         onClick={() => void toggleSound()}
