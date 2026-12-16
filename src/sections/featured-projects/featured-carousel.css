@@ -43,12 +43,10 @@
   width: var(--fp-beam-top-w);
   height: var(--fp-beam-length);
   transform: translateX(-50%);
-  clip-path: polygon(
-    calc(50% - var(--fp-beam-bottom-w) / 2) 100%,
-    calc(50% + var(--fp-beam-bottom-w) / 2) 100%,
-    100% 0,
-    0 0
-  );
+  clip-path: polygon(calc(50% - var(--fp-beam-bottom-w) / 2) 100%,
+      calc(50% + var(--fp-beam-bottom-w) / 2) 100%,
+      100% 0,
+      0 0);
   background: linear-gradient(to top, rgb(125 240 255 / var(--fp-beam-opacity)), rgb(34 211 238 / 0.02));
   animation: fc-beam-pulse 3.2s ease-in-out infinite;
 }
@@ -198,6 +196,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .fc-ship,
   .fc-beam {
     animation: none;
@@ -216,7 +215,7 @@
     padding-top: 0.5rem;
   }
 
-  .project-scanner-grid > .fc-heading {
+  .project-scanner-grid>.fc-heading {
     position: relative;
     top: auto;
     left: auto;
@@ -330,7 +329,7 @@
     padding: 0.5rem 0 4.5rem;
   }
 
-  .project-scanner-stage--mobile > .fc-heading {
+  .project-scanner-stage--mobile>.fc-heading {
     position: relative;
     top: auto;
     left: auto;
@@ -431,7 +430,7 @@
     bottom: auto;
     z-index: 1;
     width: min(88%, 400px);
-    margin: -0.9rem auto 0;
+    margin: 1.12rem auto 0;
     transform: none;
     animation: fcm-ship-float 6s ease-in-out infinite;
   }
@@ -459,7 +458,7 @@
     padding: 0.25rem 0 4rem;
   }
 
-  .project-scanner-stage--mobile > .fc-heading {
+  .project-scanner-stage--mobile>.fc-heading {
     margin: 0 0 0.5rem 0.5rem;
   }
 
