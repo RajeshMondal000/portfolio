@@ -6,7 +6,6 @@ import { SECTION_IDS } from "../../constants/sections";
 import Journey from "../about/Journey";
 import "./about-preview.css";
 
-const ENVIRONMENT = "discovery";
 const focusAreas: {
   number: string; title: string; tag: string; description: string;
   tone: Tone; icon: typeof Brain; text: string; bar: string; width: string;
@@ -34,52 +33,55 @@ const BIO_LINES = [
 ];
 
 interface AboutPreviewProps {
-  /** Desktop stage: false = the three focus cards, true = the timeline replaces them. */
-  showTimeline?: boolean;
+  /** Desktop stage: 0 = the three focus cards, 1 = the timeline replaces them. */
+  step?: 0 | 1;
+  /** True once the step has changed since the scene was entered. */
+  moved?: boolean;
+  /** Desktop: the warp has landed on this scene. */
+  shown?: boolean;
   /** Phones/tablets: no stage, cards and timeline are simply stacked. */
   stacked?: boolean;
 }
 
-export default function AboutPreview({ showTimeline = false, stacked = false }: AboutPreviewProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [play, setPlay] = useState(() =>
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
+export default function AboutPreview({ step = 0, moved = false, shown = false, stacked = false }: AboutPreviewProps) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const [cardsInView, setCardsInView] = useState(false);
+  const [timelineInView, setTimelineInView] = useState(false);
 
-  // Cards fly in after the scene has arrived (desktop: warp finished; phones:
-  // scrolled into view), not while it is still hidden or mid-warp.
+  // Stacked layout: only run the loops while they are actually on screen.
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
+    if (!stacked) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === listRef.current) setCardsInView(entry.isIntersecting);
+        else setTimelineInView(entry.isIntersecting);
+      }
+    });
+    if (listRef.current) observer.observe(listRef.current);
+    if (timelineRef.current) observer.observe(timelineRef.current);
+    return () => observer.disconnect();
+  }, [stacked]);
+
+  const timelineOn = stacked || (shown && step === 1);
+  const cardsAway = !stacked && step === 1;
+
+  // Which CSS animation each side is running (see about-preview.css).
+  let cardPhase = "loop";
+  let timelinePhase = "static";
+  if (!stacked) {
+    if (!shown) cardPhase = timelinePhase = "waiting";
+    else if (step === 0) {
+      cardPhase = moved ? "return" : "in";
+      timelinePhase = moved ? "out" : "waiting";
+    } else {
+      cardPhase = moved ? "up" : "gone";
+      timelinePhase = "in";
     }
-    const phone = window.matchMedia("(max-width: 767px)");
-    const onWarp = (event: Event) => {
-      if (phone.matches) return;
-      const { toId, isTransitioning } = (event as CustomEvent).detail;
-      if (!isTransitioning) setPlay(toId === ENVIRONMENT);
-    };
-    window.addEventListener("cosmic-warp-progress", onWarp);
-
-    const section = sectionRef.current;
-    const observer = section
-      ? new IntersectionObserver(([entry]) => {
-        if (phone.matches && entry.isIntersecting) setPlay(true);
-      }, { threshold: 0.3 })
-      : null;
-    if (section) observer?.observe(section);
-    return () => {
-      window.removeEventListener("cosmic-warp-progress", onWarp);
-      observer?.disconnect();
-    };
-  }, []);
-
-  const timelineOn = stacked || showTimeline;
-  const cardsAway = !stacked && showTimeline;
+  }
 
   return (
     <section
-      ref={sectionRef}
       className={`about-preview relative flex flex-1 overflow-hidden ${stacked ? "about-preview--stacked flex-col py-10" : ""}`}
     >
       <div className="about-preview__inner mx-auto w-full px-4 sm:px-6">
@@ -107,11 +109,14 @@ export default function AboutPreview({ showTimeline = false, stacked = false }: 
           {/* Right side: focus cards, replaced by the timeline on the next scroll step */}
           <div className="about-preview__right relative min-w-0">
             <div className={`about-layer about-preview__cards ${cardsAway ? "is-away" : ""}`} inert={cardsAway}>
-              <div className="about-preview__card-list">
+              <div
+                ref={listRef}
+                className={`about-preview__card-list ${stacked && !cardsInView ? "is-paused" : ""}`}
+              >
                 {focusAreas.map((a, i) => (
                   <div key={a.number} className="about-preview__card-wrap" data-card-index={i + 1}>
                     <div
-                      className={`ap-card ${play ? "ap-card--in" : ""}`}
+                      className={`ap-card ap-card--${cardPhase}`}
                       style={{ "--ap-i": i } as React.CSSProperties}
                     >
                       <HudFrame tone={a.tone} className="about-preview__card flex items-center gap-3">
@@ -140,18 +145,19 @@ export default function AboutPreview({ showTimeline = false, stacked = false }: 
             </div>
 
             <div
+              ref={timelineRef}
               id="about-timeline"
-              className={`about-layer about-layer--timeline ${timelineOn ? "" : "is-away"}`}
+              className={`about-layer about-layer--timeline about-slide--${timelinePhase}`}
               inert={!timelineOn}
             >
-              <Journey running={timelineOn} />
+              <Journey running={stacked ? timelineInView : timelineOn} />
             </div>
           </div>
         </div>
       </div>
 
       {/* One or two lines about me, only while the timeline is showing */}
-      <p className={`about-preview__bio ${timelineOn ? "is-on" : ""}`}>
+      <p className={`about-preview__bio about-slide--${timelinePhase}`}>
         {BIO_LINES.map((line) => (
           <span key={line} className="about-preview__bio-line">{line}</span>
         ))}

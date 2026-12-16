@@ -68,6 +68,8 @@ export default function Journey({ running = true }: { running?: boolean }) {
   const [view, setView] = useState<{ active: number; prev: number | null; dir: 1 | -1 }>({ active: 0, prev: null, dir: 1 });
   const [paused, setPaused] = useState(false);
   const { active, prev, dir } = view;
+  // A timeline that slides away under the mouse never gets "pointerleave".
+  if (!running && paused) setPaused(false);
 
   const go = (i: number, forced?: 1 | -1) =>
     setView((v) => (i === v.active ? v : { active: i, prev: v.active, dir: forced ?? (i > v.active ? 1 : -1) }));
@@ -86,7 +88,7 @@ export default function Journey({ running = true }: { running?: boolean }) {
   }, [active, prev]);
 
   return (
-    <div className="tlv" onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}>
+    <div className="tlv" onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)} onPointerLeave={() => setPaused(false)}>
       <div className="tlv-scale" style={{ "--tl-active": active } as React.CSSProperties}>
         <div className="tlv-ticks" />
         <div className="tlv-line" />
@@ -101,7 +103,8 @@ export default function Journey({ running = true }: { running?: boolean }) {
             aria-pressed={i === active}
             aria-label={`${s.year}: ${s.title}`}
             onClick={() => go(i)}
-            onPointerEnter={() => go(i)}
+            // moving the mouse selects; a year sliding under a resting cursor does not
+            onPointerMove={(e) => e.pointerType === "mouse" && go(i)}
             onFocus={() => go(i)}
           >
             <span className="tlv-label">

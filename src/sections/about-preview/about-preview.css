@@ -26,13 +26,6 @@
   /* set to "none" for no frame */
 }
 
-/* Cards fly in from the right, one after another. */
-.ap-card {
-  opacity: 0;
-  transform: translateX(140px);
-  will-change: transform, opacity;
-}
-
 .about-preview__inner {
   max-width: var(--ap-content-width);
 }
@@ -72,23 +65,6 @@
   padding: clamp(0.6rem, 0.85vw, 1rem) clamp(0.8rem, 1.1vw, 1.3rem);
 }
 
-.ap-card--in {
-  animation: ap-card-in 0.75s cubic-bezier(0.22, 0.9, 0.3, 1) both;
-  animation-delay: calc(0.15s + var(--ap-i, 0) * 0.65s);
-}
-
-@keyframes ap-card-in {
-  from {
-    opacity: 0;
-    transform: translateX(140px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
 @media (max-width: 1023px) {
   .about-preview {
     --ap-card-width: 100%;
@@ -114,20 +90,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ap-card {
-    opacity: 1;
-    transform: none;
-    animation: none;
-  }
-
-}
-
 /* ---- Desktop stage: cards <-> timeline on the right ------------------------ */
-.about-layer {
-  transition: opacity 0.6s ease, transform 0.6s ease;
-}
-
 .about-preview__bio {
   margin: 0;
   padding: 0.55rem 1rem;
@@ -139,9 +102,6 @@
   font-size: clamp(0.68rem, 0.82vw, 0.9rem);
   line-height: 1.65;
   text-align: left;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
 @media (min-width: 1024px) {
@@ -170,18 +130,12 @@
     padding-bottom: var(--ap-stage-bottom);
   }
 
-  .about-preview__cards:not(.is-away) {
-    transition-delay: 0.3s;
-  }
-
   .about-preview__cards .about-preview__card-wrap {
     width: var(--ap-card-width);
     max-width: 100%;
   }
 
   .about-preview__cards.is-away {
-    opacity: 0;
-    transform: translateX(-2.5rem) scale(0.94);
     pointer-events: none;
   }
 
@@ -193,28 +147,13 @@
     padding-bottom: 4.25rem;
   }
 
-  .about-layer--timeline:not(.is-away) {
-    transition-delay: 0.3s;
-  }
-
-  .about-layer--timeline.is-away {
-    opacity: 0;
-    transform: translateY(1.5rem);
-    pointer-events: none;
-  }
-
   .about-preview:not(.about-preview--stacked) .about-preview__bio {
     position: absolute;
     bottom: var(--ap-bio-bottom);
     left: 50%;
     width: var(--ap-bio-width);
-    transform: translate(-50%, 0.5rem);
-  }
-
-  .about-preview:not(.about-preview--stacked) .about-preview__bio.is-on {
-    opacity: 1;
-    transform: translate(-50%, 0);
-    transition-delay: 0.45s;
+    /* centred with `translate` so the slide animations can own `transform` */
+    translate: -50% 0;
   }
 }
 
@@ -237,7 +176,6 @@
 .about-preview--stacked .about-preview__bio {
   grid-column: 1 / -1;
   margin-top: 1.5rem;
-  opacity: 1;
 }
 
 .about-preview__bio-line {
@@ -254,5 +192,181 @@
   .warp-scene-scrollport:has(.about-preview:not(.about-preview--stacked)) {
     -webkit-mask-image: none;
     mask-image: none;
+  }
+}
+
+/* ==== Motion: slides only, no fades ==========================================
+   Phases are set by AboutPreview.tsx. Input lock (SWITCH_MS in AboutScene.tsx)
+   must stay at least as long as the longest delay + duration below. */
+
+/* -- Desktop cards -- */
+.ap-card--waiting {
+  visibility: hidden;
+  transform: translateX(110vw);
+}
+
+.ap-card--gone {
+  visibility: hidden;
+  transform: translateY(-130vh);
+}
+
+/* first visit: from the right, top card first */
+.ap-card--in {
+  animation: ap-from-right 0.75s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  animation-delay: calc(0.1s + var(--ap-i, 0) * 0.35s);
+}
+
+/* scrolling back: from the right, bottom card first */
+.ap-card--return {
+  animation: ap-from-right 0.75s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  animation-delay: calc(0.45s + (2 - var(--ap-i, 0)) * 0.25s);
+}
+
+/* leaving: curve up and back into the distance */
+.ap-card--up {
+  transform-origin: 50% 0;
+  animation: ap-curve-up 1s cubic-bezier(0.55, 0.05, 0.6, 0.95) both;
+  animation-delay: calc(var(--ap-i, 0) * 0.1s);
+}
+
+@keyframes ap-from-right {
+  from {
+    visibility: hidden;
+    transform: translateX(110vw);
+  }
+
+  to {
+    visibility: visible;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ap-curve-up {
+  0% {
+    visibility: visible;
+    transform: perspective(1400px) translate3d(0, 0, 0) rotateX(0);
+  }
+
+  30% {
+    transform: perspective(1400px) translate3d(-1vw, -14vh, -90px) rotateX(10deg);
+  }
+
+  65% {
+    transform: perspective(1400px) translate3d(-5vw, -52vh, -380px) rotateX(26deg);
+  }
+
+  100% {
+    visibility: hidden;
+    transform: perspective(1400px) translate3d(-13vw, -150vh, -900px) rotateX(45deg);
+  }
+}
+
+/* -- Desktop timeline + description: rise from below, drop back down -- */
+.about-slide--waiting {
+  visibility: hidden;
+  transform: translateY(110vh);
+}
+
+.about-slide--in {
+  transform-origin: 50% 100%;
+  animation: ap-curve-in 1s cubic-bezier(0.2, 0.75, 0.25, 1) 0.5s both;
+}
+
+.about-slide--out {
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  animation: ap-curve-out 0.8s cubic-bezier(0.55, 0.05, 0.7, 0.9) both;
+}
+
+@keyframes ap-curve-in {
+  0% {
+    visibility: hidden;
+    transform: perspective(1400px) translate3d(0, 110vh, -500px) rotateX(-35deg);
+  }
+
+  60% {
+    transform: perspective(1400px) translate3d(0, 28vh, -160px) rotateX(-14deg);
+  }
+
+  100% {
+    visibility: visible;
+    transform: perspective(1400px) translate3d(0, 0, 0) rotateX(0);
+  }
+}
+
+@keyframes ap-curve-out {
+  0% {
+    visibility: visible;
+    transform: perspective(1400px) translate3d(0, 0, 0) rotateX(0);
+  }
+
+  40% {
+    transform: perspective(1400px) translate3d(0, 28vh, -160px) rotateX(-14deg);
+  }
+
+  100% {
+    visibility: hidden;
+    transform: perspective(1400px) translate3d(0, 110vh, -500px) rotateX(-35deg);
+  }
+}
+
+/* -- Phones / tablets: top and bottom cards cross left to right,
+      the middle card right to left, on a loop -- */
+.ap-card--loop {
+  --ap-from: -110vw;
+  animation: ap-cross 9s infinite both;
+  animation-delay: calc(var(--ap-i, 0) * 0.2s);
+}
+
+.about-preview__card-wrap[data-card-index="2"] .ap-card--loop {
+  --ap-from: 110vw;
+}
+
+.about-preview__card-list.is-paused .ap-card {
+  animation-play-state: paused;
+}
+
+@keyframes ap-cross {
+  0% {
+    transform: translateX(var(--ap-from));
+    animation-timing-function: cubic-bezier(0.22, 0.9, 0.3, 1);
+  }
+
+  10%,
+  80% {
+    transform: translateX(0);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.2);
+  }
+
+  90%,
+  100% {
+    transform: translateX(calc(-1 * var(--ap-from)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-card,
+  .about-slide--in,
+  .about-slide--out {
+    animation: none;
+  }
+
+  .ap-card--in,
+  .ap-card--return,
+  .about-slide--in {
+    visibility: visible;
+    transform: none;
+  }
+
+  .ap-card--up {
+    visibility: hidden;
+  }
+
+  .about-slide--out {
+    visibility: hidden;
+  }
+
+  .ap-card--loop {
+    transform: none;
   }
 }
