@@ -1,21 +1,33 @@
-/* Straight HUD timeline (violet + amber). Row 1 (3rem) holds the nodes; the line runs through its centre. */
-.tl { position: relative; display: flex; }
-.tl-line, .tl-trail, .tl-ticks { position: absolute; left: 0; pointer-events: none; }
-.tl-line { right: 0; top: 1.5rem; height: 2px; transform: translateY(-50%);
-  background: linear-gradient(90deg, rgb(167 139 250 / .15), rgb(196 181 253 / .75) 15%, rgb(196 181 253 / .75) 85%, rgb(167 139 250 / .15));
-  box-shadow: 0 0 12px rgb(167 139 250 / .6); }
-.tl-trail { top: 1.5rem; height: 3px; transform: translateY(-50%);
-  background: linear-gradient(90deg, transparent, #fcd34d); box-shadow: 0 0 16px #f59e0b;
-  transition: width .9s cubic-bezier(.7, 0, .2, 1); }
-.tl-ticks { right: 0; height: 7px;
-  background: repeating-linear-gradient(90deg, rgb(216 180 254 / .45) 0 1px, transparent 1px 9px);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-.tl-ticks-up { top: calc(1.5rem - 15px); }
-.tl-ticks-down { top: calc(1.5rem + 8px); }
+/* Vertical HUD timeline (violet + amber): scale in the middle, description on the right.
+   Tweak with the variables on .tlv. */
+.tlv {
+  --tl-height: clamp(17rem, 52vh, 27rem); /* height of the scale */
+  --tl-gap: clamp(1.5rem, 3vw, 3.5rem);   /* space between scale and description */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  column-gap: var(--tl-gap);
+  align-items: center;
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+}
 
-.tl-stop { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: .25rem; cursor: pointer; animation: tl-in .7s both; }
-.tl-node-wrap { display: grid; place-items: center; width: 3rem; height: 3rem; }
+.tlv-scale { position: relative; display: grid; grid-template-rows: repeat(4, 1fr); height: var(--tl-height); justify-self: end; }
+.tlv-line, .tlv-trail, .tlv-ticks { position: absolute; pointer-events: none; }
+.tlv-line { right: 1.25rem; top: 12.5%; bottom: 12.5%; width: 2px; transform: translateX(50%);
+  background: linear-gradient(180deg, rgb(167 139 250 / .15), rgb(196 181 253 / .75) 15%, rgb(196 181 253 / .75) 85%, rgb(167 139 250 / .15));
+  box-shadow: 0 0 12px rgb(167 139 250 / .6); }
+.tlv-trail { right: 1.25rem; top: 12.5%; width: 3px; transform: translateX(50%);
+  background: linear-gradient(180deg, transparent, #fcd34d); box-shadow: 0 0 16px #f59e0b;
+  transition: height .9s cubic-bezier(.7, 0, .2, 1); }
+.tlv-ticks { right: calc(1.25rem - 11px); width: 22px; top: 12.5%; bottom: 12.5%;
+  background: repeating-linear-gradient(180deg, rgb(216 180 254 / .45) 0 1px, transparent 1px 9px);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); }
+
+.tlv-stop { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: .5rem; cursor: pointer; animation: tl-in .7s both; }
+.tlv-label { display: flex; flex-direction: column; align-items: flex-end; gap: .15rem; }
+.tl-node-wrap { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex: none; }
 .tl-node { width: 14px; height: 14px; border-radius: 50%; background: #0b0820; border: 2px solid #c4b5fd;
   box-shadow: 0 0 10px #a78bfa; transition: transform .3s, background .3s, box-shadow .3s; }
 .is-active .tl-node { transform: scale(1.5); background: #fff; border-color: #fcd34d;
@@ -26,15 +38,25 @@
   border: 1px solid rgb(196 181 253 / .4); border-radius: 4px; background: rgb(20 14 45 / .7); }
 .is-active .tl-tag { color: #fde68a; border-color: rgb(251 191 36 / .6); }
 
+/* Description of the selected year */
+.tlv-detail { position: relative; overflow: hidden; padding: .25rem; min-height: 15rem; display: flex; align-items: center; }
+.tlv-detail > .tl-slide:not(.absolute) { width: 100%; }
+.tlv-card { max-width: 40rem; }
+
 /* Per-year cards: the new one slides in from the side, the old one slides out the other way. */
 .tl-slide.in-right  { animation: slide-in-right  .6s cubic-bezier(.22, 1, .36, 1) both; }
 .tl-slide.in-left   { animation: slide-in-left   .6s cubic-bezier(.22, 1, .36, 1) both; }
 .tl-slide.out-left  { animation: slide-out-left  .6s cubic-bezier(.22, 1, .36, 1) both; }
 .tl-slide.out-right { animation: slide-out-right .6s cubic-bezier(.22, 1, .36, 1) both; }
-@keyframes slide-in-right  { from { opacity: 0; transform: translateX(100%); } }
-@keyframes slide-in-left   { from { opacity: 0; transform: translateX(-100%); } }
-@keyframes slide-out-left  { to { opacity: 0; transform: translateX(-100%); } }
-@keyframes slide-out-right { to { opacity: 0; transform: translateX(100%); } }
+@keyframes slide-in-right  { from { opacity: 0; transform: translateX(60%); } }
+@keyframes slide-in-left   { from { opacity: 0; transform: translateX(-60%); } }
+@keyframes slide-out-left  { to { opacity: 0; transform: translateX(-60%); } }
+@keyframes slide-out-right { to { opacity: 0; transform: translateX(60%); } }
 @keyframes tl-in { from { opacity: 0; transform: translateY(1rem) scale(.6); } }
-@media (max-width: 640px) { .tl-tag { display: none; } }
-@media (prefers-reduced-motion: reduce) { .tl-stop, .tl-slide { animation: none !important; } .tl-trail { transition: none; } }
+
+@media (max-width: 767px) {
+  .tlv { --tl-height: 15rem; grid-template-columns: auto minmax(0, 1fr); column-gap: .75rem; }
+  .tl-tag { display: none; }
+  .tlv-detail { min-height: 17rem; }
+}
+@media (prefers-reduced-motion: reduce) { .tlv-stop, .tl-slide { animation: none !important; } .tlv-trail { transition: none; } }

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, Brain, Rocket, Sparkles } from "lucide-react";
 import HudFrame, { type Tone } from "../../components/HudFrame";
 import { SECTION_IDS } from "../../constants/sections";
+import Journey from "../about/Journey";
 import "./about-preview.css";
 
 const ENVIRONMENT = "discovery";
@@ -27,7 +28,18 @@ const focusAreas: {
   },
 ];
 
-export default function AboutPreview() {
+const BIO =
+  "I'm Rajesh, a Computer Science undergraduate from Kolkata who likes turning AI ideas into things people can use. " +
+  "I work across computer vision, retrieval systems and full-stack development, and I explore 3D design when I step away from code.";
+
+interface AboutPreviewProps {
+  /** Desktop stage: false = the three focus cards, true = the timeline replaces them. */
+  showTimeline?: boolean;
+  /** Phones/tablets: no stage, cards and timeline are simply stacked. */
+  stacked?: boolean;
+}
+
+export default function AboutPreview({ showTimeline = false, stacked = false }: AboutPreviewProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [play, setPlay] = useState(() =>
     typeof window !== "undefined" &&
@@ -61,11 +73,17 @@ export default function AboutPreview() {
     };
   }, []);
 
+  const timelineOn = stacked || showTimeline;
+  const cardsAway = !stacked && showTimeline;
+
   return (
-    <section ref={sectionRef} className="about-preview relative flex flex-1 items-center overflow-hidden py-10 sm:py-12">
+    <section
+      ref={sectionRef}
+      className={`about-preview relative flex flex-1 overflow-hidden ${stacked ? "about-preview--stacked flex-col py-10" : ""}`}
+    >
       <div className="about-preview__inner mx-auto w-full px-4 sm:px-6">
-        <div className="about-preview__layout grid w-full grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center">
-          {/* Introduction */}
+        <div className="about-preview__layout grid h-full w-full grid-cols-1 gap-10 lg:grid-cols-2">
+          {/* Introduction (stays put while the right side changes) */}
           <div className="about-preview__intro flex min-w-0 flex-col items-start justify-center">
             <span className="about-preview__eyebrow rounded-md border border-orange-400/60 bg-orange-400/10 px-3 py-1 font-mono text-xs tracking-wider text-orange-300 shadow-[0_0_16px_-4px_rgba(251,146,60,.7)]">
               EXPEDITION // BEYOND THE CODE
@@ -80,11 +98,12 @@ export default function AboutPreview() {
               className="about-preview__cta group mt-10 inline-flex items-center gap-2 rounded-md border border-orange-400/70 bg-orange-400/10 px-5 py-2.5 font-mono text-sm font-semibold text-orange-300 uppercase shadow-[0_0_20px_-6px_rgba(251,146,60,.8)] transition hover:bg-orange-400/20"
               to={{ pathname: "/", hash: SECTION_IDS.about }}
               onClick={(event) => {
-                // Same scene: just scroll down to the timeline.
-                const timeline = document.getElementById(SECTION_IDS.about);
-                if (!timeline) return;
                 event.preventDefault();
-                timeline.scrollIntoView({ behavior: "smooth", block: "start" });
+                if (stacked) {
+                  document.getElementById("about-timeline")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                } else {
+                  window.dispatchEvent(new Event("about-show-timeline"));
+                }
               }}
             >
               Mission Log: More About Me
@@ -92,45 +111,54 @@ export default function AboutPreview() {
             </Link>
           </div>
 
-          {/* Focus areas */}
-          <div className="about-preview__cards flex min-w-0 flex-col items-stretch justify-center">
-            <div className="about-preview__card-list flex w-full flex-col">
-              {focusAreas.map((a, i) => (
-                <div
-                  key={a.number}
-                  className="about-preview__card-wrap"
-                  data-card-index={i + 1}
-                >
-                <div
-                  className={`ap-card ${play ? "ap-card--in" : ""}`}
-                  style={{ "--ap-i": i } as React.CSSProperties}
-                >
-                <HudFrame tone={a.tone} className="about-preview__card flex gap-4 p-4 sm:p-5">
-                  <div className={`grid h-14 w-14 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 sm:h-16 sm:w-16 ${a.text}`}>
-                    <a.icon size={28} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-2">
-                      <h4 className="font-mono text-sm font-bold tracking-wide text-white uppercase">
-                        {a.number} // {a.title}
-                      </h4>
-                      <span className={`hidden rounded border border-white/15 px-2 py-0.5 font-mono text-[10px] whitespace-nowrap sm:block ${a.text}`}>
-                        [ {a.tag} ]
-                      </span>
+          {/* Right side: focus cards, replaced by the timeline on the next scroll step */}
+          <div className="about-preview__right relative min-w-0">
+            <div className={`about-layer about-preview__cards ${cardsAway ? "is-away" : ""}`} inert={cardsAway}>
+              <div className="about-preview__card-list">
+                {focusAreas.map((a, i) => (
+                  <div key={a.number} className="about-preview__card-wrap" data-card-index={i + 1}>
+                    <div
+                      className={`ap-card ${play ? "ap-card--in" : ""}`}
+                      style={{ "--ap-i": i } as React.CSSProperties}
+                    >
+                      <HudFrame tone={a.tone} className="about-preview__card flex items-center gap-3">
+                        <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 sm:h-12 sm:w-12 ${a.text}`}>
+                          <a.icon size={22} />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <h4 className="font-mono text-sm font-bold tracking-wide text-white uppercase">
+                              {a.number} // {a.title}
+                            </h4>
+                            <span className={`hidden rounded border border-white/15 px-2 py-0.5 font-mono text-[10px] whitespace-nowrap sm:block ${a.text}`}>
+                              [ {a.tag} ]
+                            </span>
+                          </div>
+                          <p className="mt-1 text-sm leading-5 text-slate-300">{a.description}</p>
+                          <div className="mt-2 h-1 w-full rounded bg-white/10">
+                            <div className={`h-1 rounded ${a.bar} ${a.width}`} />
+                          </div>
+                        </div>
+                      </HudFrame>
                     </div>
-                    <p className="mt-2 text-sm leading-6 text-slate-300">{a.description}</p>
-                    <div className="mt-3 h-1 w-full rounded bg-white/10">
-                      <div className={`h-1 rounded ${a.bar} ${a.width}`} />
-                    </div>
                   </div>
-                </HudFrame>
-                </div>
-                </div>
-              ))}
+                ))}
+              </div>
+            </div>
+
+            <div
+              id="about-timeline"
+              className={`about-layer about-layer--timeline ${timelineOn ? "" : "is-away"}`}
+              inert={!timelineOn}
+            >
+              <Journey running={timelineOn} />
             </div>
           </div>
         </div>
       </div>
+
+      {/* One or two lines about me, only while the timeline is showing */}
+      <p className={`about-preview__bio ${timelineOn ? "is-on" : ""}`}>{BIO}</p>
     </section>
   );
 }

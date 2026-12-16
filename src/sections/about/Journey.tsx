@@ -37,18 +37,21 @@ const STOPS = [
 
 type Stop = (typeof STOPS)[number];
 
+/** Seconds each year stays selected before the timeline moves on by itself. */
+const AUTO_ADVANCE_MS = 5000;
+
 function Card({ stop }: { stop: Stop }) {
   return (
-    <HudFrame tone="violet" className="mx-auto max-w-3xl p-5 sm:p-6">
+    <HudFrame tone="violet" className="tlv-card p-4 sm:p-5">
       <span className="inline-block rounded border border-amber-300/50 bg-amber-300/10 px-2 py-0.5 font-mono text-[11px] text-amber-200">
         [ WAYPOINT {stop.year} // {stop.mission} ]
       </span>
-      <h3 className="mt-3 text-2xl font-bold text-white">{stop.title}</h3>
+      <h3 className="mt-2 text-xl font-bold text-white">{stop.title}</h3>
       <p className="mt-1 text-sm font-medium text-amber-200">{stop.place}</p>
-      <p className="mt-3 leading-7 text-white">{stop.text}</p>
-      <ul className="mt-4 flex flex-wrap gap-2">
+      <p className="mt-2 text-sm leading-6 text-white">{stop.text}</p>
+      <ul className="mt-3 flex flex-wrap gap-1.5">
         {stop.tags.map((tag) => (
-          <li key={tag} className="rounded-full border border-violet-300/50 bg-violet-400/15 px-3 py-1 text-xs text-white">
+          <li key={tag} className="rounded-full border border-violet-300/50 bg-violet-400/15 px-2.5 py-0.5 text-xs text-white">
             {tag}
           </li>
         ))}
@@ -57,22 +60,26 @@ function Card({ stop }: { stop: Stop }) {
   );
 }
 
-/** A straight mission timeline. Each year has its own card that slides in from the left or right. */
-export default function Journey() {
+/**
+ * Vertical mission timeline: the animated scale sits in the middle, the year's
+ * description slides in on its right. `running` pauses the auto-advance while hidden.
+ */
+export default function Journey({ running = true }: { running?: boolean }) {
   // dir: 1 = moving forward (new card enters from the right), -1 = backward (from the left)
   const [view, setView] = useState<{ active: number; prev: number | null; dir: 1 | -1 }>({ active: 0, prev: null, dir: 1 });
   const [paused, setPaused] = useState(false);
   const { active, prev, dir } = view;
-  const at = (i: number) => `${((i + 0.5) / STOPS.length) * 100}%`;
+  // Stops are centred in equal rows; the line runs from the first to the last centre (75% of the height).
+  const trailHeight = `${(active / (STOPS.length - 1)) * 75}%`;
 
   const go = (i: number, forced?: 1 | -1) =>
     setView((v) => (i === v.active ? v : { active: i, prev: v.active, dir: forced ?? (i > v.active ? 1 : -1) }));
 
   useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setTimeout(() => go((active + 1) % STOPS.length, 1), 5000);
+    if (!running || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setTimeout(() => go((active + 1) % STOPS.length, 1), AUTO_ADVANCE_MS);
     return () => window.clearTimeout(id);
-  }, [active, paused]);
+  }, [active, paused, running]);
 
   // Drop the outgoing card once its slide has finished.
   useEffect(() => {
@@ -82,17 +89,16 @@ export default function Journey() {
   }, [active, prev]);
 
   return (
-    <div onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}>
-      <div className="tl">
-        <div className="tl-ticks tl-ticks-up" />
-        <div className="tl-line" />
-        <div className="tl-ticks tl-ticks-down" />
-        <div className="tl-trail" style={{ width: at(active) }} />
+    <div className="tlv" onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}>
+      <div className="tlv-scale">
+        <div className="tlv-ticks" />
+        <div className="tlv-line" />
+        <div className="tlv-trail" style={{ height: trailHeight }} />
         {STOPS.map((s, i) => (
           <button
             key={s.year}
             type="button"
-            className={`tl-stop ${i === active ? "is-active" : ""}`}
+            className={`tlv-stop ${i === active ? "is-active" : ""}`}
             style={{ animationDelay: `${0.3 + i * 0.12}s` }}
             aria-pressed={i === active}
             aria-label={`${s.year}: ${s.title}`}
@@ -100,16 +106,18 @@ export default function Journey() {
             onPointerEnter={() => go(i)}
             onFocus={() => go(i)}
           >
+            <span className="tlv-label">
+              <span className="tl-year">{s.year}</span>
+              <span className="tl-tag">[ {s.tag} ]</span>
+            </span>
             <span className="tl-node-wrap"><span className="tl-node" /></span>
-            <span className="tl-year">{s.year}</span>
-            <span className="tl-tag">[ {s.tag} ]</span>
           </button>
         ))}
       </div>
 
-      <div className="tl-stage relative mt-6 overflow-hidden px-1 py-3">
+      <div className="tlv-detail">
         {prev !== null && (
-          <div key={`out-${prev}`} className={`tl-slide absolute inset-x-1 top-3 ${dir > 0 ? "out-left" : "out-right"}`}>
+          <div key={`out-${prev}`} className={`tl-slide absolute inset-x-0 top-0 ${dir > 0 ? "out-left" : "out-right"}`}>
             <Card stop={STOPS[prev]} />
           </div>
         )}

@@ -4,7 +4,9 @@
   --ap-copy-x / --ap-copy-y: move the left copy
   --ap-title-size: headline size
   --ap-card-width / --ap-card-min-height / --ap-card-gap: card dimensions and spacing
-  --ap-card-2-x / --ap-card-3-x: stagger cards horizontally
+  --ap-card-2-x / --ap-card-3-x: how far cards 2 and 3 sit LEFT of card 1 (staggering)
+  --ap-stage-top / --ap-stage-bottom: space above card 1 / below card 3 (cards are spread between)
+  --ap-bio-width / --ap-bio-bottom: bottom description size and distance from the bottom
 */
 .about-preview {
   --ap-content-width: min(94vw, 170rem);
@@ -14,8 +16,12 @@
   --ap-card-width: clamp(40rem, 45vw, 62rem);
   --ap-card-min-height: 1rem;
   --ap-card-gap: 1.25rem;
-  --ap-card-2-x: clamp(0.5rem, 1.2vw, 2rem);
-  --ap-card-3-x: clamp(2.5rem, 12vw, 15rem);
+  --ap-card-2-x: clamp(0.5rem, 2.1vw, 3rem);
+  --ap-card-3-x: clamp(2.5rem, 13.3vw, 17rem);
+  --ap-stage-top: 3rem;
+  --ap-stage-bottom: clamp(5rem, 17vh, 10rem);
+  --ap-bio-width: min(50vw, 48rem);
+  --ap-bio-bottom: clamp(3.25rem, 6.5vh, 4.5rem);
 }
 
 /* Cards fly in from the right, one after another. */
@@ -50,17 +56,18 @@
 }
 
 .about-preview__card-wrap[data-card-index="2"] {
-  left: var(--ap-card-2-x);
+  left: calc(-1 * var(--ap-card-2-x));
 }
 
 .about-preview__card-wrap[data-card-index="3"] {
-  left: var(--ap-card-3-x);
+  left: calc(-1 * var(--ap-card-3-x));
 }
 
+/* Compact cards: lower padding = lower height */
 .about-preview .about-preview__card {
   min-height: var(--ap-card-min-height);
   align-items: center;
-  padding: clamp(1.1rem, 1.5vw, 2rem);
+  padding: clamp(0.6rem, 0.85vw, 1rem) clamp(0.8rem, 1.1vw, 1.3rem);
 }
 
 .ap-card--in {
@@ -112,4 +119,114 @@
     animation: none;
   }
 
+}
+
+/* ---- Desktop stage: cards <-> timeline on the right ------------------------ */
+.about-layer {
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.about-preview__bio {
+  margin: 0;
+  color: #cfe3ee;
+  font-size: clamp(0.8rem, 0.95vw, 1rem);
+  line-height: 1.55;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+@media (min-width: 1024px) {
+  .about-preview:not(.about-preview--stacked) .about-preview__inner,
+  .about-preview:not(.about-preview--stacked) .about-preview__layout,
+  .about-preview:not(.about-preview--stacked) .about-preview__right {
+    height: 100%;
+  }
+
+  .about-preview:not(.about-preview--stacked) .about-layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .about-preview__card-list {
+    display: contents;
+  }
+
+  .about-preview__cards {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-top: var(--ap-stage-top);
+    padding-bottom: var(--ap-stage-bottom);
+  }
+
+  .about-preview__cards:not(.is-away) {
+    transition-delay: 0.3s;
+  }
+
+  .about-preview__cards .about-preview__card-wrap {
+    width: var(--ap-card-width);
+    max-width: 100%;
+  }
+
+  .about-preview__cards.is-away {
+    opacity: 0;
+    transform: translateX(-2.5rem) scale(0.94);
+    pointer-events: none;
+  }
+
+  .about-layer--timeline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: clamp(3rem, 12vh, 7rem);
+  }
+
+  .about-layer--timeline:not(.is-away) {
+    transition-delay: 0.3s;
+  }
+
+  .about-layer--timeline.is-away {
+    opacity: 0;
+    transform: translateY(1.5rem);
+    pointer-events: none;
+  }
+
+  .about-preview:not(.about-preview--stacked) .about-preview__bio {
+    position: absolute;
+    bottom: var(--ap-bio-bottom);
+    left: 50%;
+    width: var(--ap-bio-width);
+    text-align: center;
+    transform: translate(-50%, 0.5rem);
+  }
+
+  .about-preview:not(.about-preview--stacked) .about-preview__bio.is-on {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: 0.45s;
+  }
+}
+
+/* ---- Stacked (phones / tablets): everything just flows ---------------------- */
+.about-preview--stacked .about-preview__card-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: var(--ap-card-gap);
+}
+
+.about-preview--stacked .about-preview__card-wrap {
+  left: 0 !important;
+}
+
+.about-preview--stacked .about-layer--timeline {
+  margin-top: 2rem;
+}
+
+.about-preview--stacked .about-preview__bio {
+  grid-column: 1 / -1;
+  margin-top: 1.5rem;
+  opacity: 1;
 }
