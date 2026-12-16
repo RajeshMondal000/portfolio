@@ -11,8 +11,8 @@
 .about-preview {
   --ap-content-width: min(94vw, 170rem);
   --ap-copy-x: 1rem;
-  --ap-copy-y: -3rem;
-  --ap-title-size: clamp(3.5rem, 4vw, 6.5rem);
+  --ap-copy-y: -2rem;
+  --ap-title-size: clamp(3.7rem, 4vw, 6.5rem);
   --ap-card-width: clamp(40rem, 45vw, 62rem);
   --ap-card-min-height: 1rem;
   --ap-card-gap: 1.25rem;
@@ -20,8 +20,10 @@
   --ap-card-3-x: clamp(2.5rem, 13.3vw, 17rem);
   --ap-stage-top: 3rem;
   --ap-stage-bottom: clamp(5rem, 17vh, 10rem);
-  --ap-bio-width: min(50vw, 48rem);
-  --ap-bio-bottom: clamp(3.25rem, 6.5vh, 4.5rem);
+  --ap-bio-width: min(60vw, 66rem);
+  --ap-bio-bottom: 0.6rem;
+  --ap-bio-border: 1px solid rgb(103 232 249 / 0.6);
+  /* set to "none" for no frame */
 }
 
 /* Cards fly in from the right, one after another. */
@@ -128,15 +130,22 @@
 
 .about-preview__bio {
   margin: 0;
-  color: #cfe3ee;
-  font-size: clamp(0.8rem, 0.95vw, 1rem);
-  line-height: 1.55;
+  padding: 0.55rem 1rem;
+  border: var(--ap-bio-border);
+  background: rgb(3 14 29 / 0.7);
+  box-shadow: 0 0 14px rgb(34 211 238 / 0.18);
+  color: #cfe9f2;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: clamp(0.68rem, 0.82vw, 0.9rem);
+  line-height: 1.65;
+  text-align: left;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
 @media (min-width: 1024px) {
+
   .about-preview:not(.about-preview--stacked) .about-preview__inner,
   .about-preview:not(.about-preview--stacked) .about-preview__layout,
   .about-preview:not(.about-preview--stacked) .about-preview__right {
@@ -178,9 +187,10 @@
 
   .about-layer--timeline {
     display: flex;
-    align-items: center;
+    align-items: stretch;
     justify-content: center;
-    padding-bottom: clamp(3rem, 12vh, 7rem);
+    /* leave room for the bottom description */
+    padding-bottom: 4.25rem;
   }
 
   .about-layer--timeline:not(.is-away) {
@@ -198,7 +208,6 @@
     bottom: var(--ap-bio-bottom);
     left: 50%;
     width: var(--ap-bio-width);
-    text-align: center;
     transform: translate(-50%, 0.5rem);
   }
 
@@ -229,4 +238,21 @@
   grid-column: 1 / -1;
   margin-top: 1.5rem;
   opacity: 1;
+}
+
+.about-preview__bio-line {
+  display: block;
+}
+
+.about-preview__bio-line::before {
+  content: "> ";
+  color: #67e8f9;
+}
+
+/* Desktop stage: no top/bottom edge fade, the timeline and the description sit right at the edges */
+@media (min-width: 1024px) {
+  .warp-scene-scrollport:has(.about-preview:not(.about-preview--stacked)) {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }

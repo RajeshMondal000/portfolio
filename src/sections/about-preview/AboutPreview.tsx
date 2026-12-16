@@ -11,26 +11,27 @@ const focusAreas: {
   number: string; title: string; tag: string; description: string;
   tone: Tone; icon: typeof Brain; text: string; bar: string; width: string;
 }[] = [
-  {
-    number: "01", title: "Applied AI", tag: "NEURAL SCANNER", tone: "orange", icon: Brain,
-    text: "text-orange-300", bar: "bg-orange-400", width: "w-4/5",
-    description: "Computer vision, deep learning, and machine learning applications that solve practical problems.",
-  },
-  {
-    number: "02", title: "Generative AI", tag: "COGNITIVE CORE", tone: "cyan", icon: Sparkles,
-    text: "text-cyan-300", bar: "bg-cyan-300", width: "w-3/4",
-    description: "LLM-powered applications, RAG pipelines, embeddings, and intelligent document processing.",
-  },
-  {
-    number: "03", title: "Product Engineering", tag: "DEPLOYMENT ARRAY", tone: "blue", icon: Rocket,
-    text: "text-sky-300", bar: "bg-sky-400", width: "w-[70%]",
-    description: "Building complete applications through APIs, databases, frontend-backend integration, and cloud deployment.",
-  },
-];
+    {
+      number: "01", title: "Applied AI", tag: "NEURAL SCANNER", tone: "orange", icon: Brain,
+      text: "text-orange-300", bar: "bg-orange-400", width: "w-4/5",
+      description: "Computer vision, deep learning, and machine learning applications that solve practical problems.",
+    },
+    {
+      number: "02", title: "Generative AI", tag: "COGNITIVE CORE", tone: "cyan", icon: Sparkles,
+      text: "text-cyan-300", bar: "bg-cyan-300", width: "w-3/4",
+      description: "LLM-powered applications, RAG pipelines, embeddings, and intelligent document processing.",
+    },
+    {
+      number: "03", title: "Product Engineering", tag: "DEPLOYMENT ARRAY", tone: "blue", icon: Rocket,
+      text: "text-sky-300", bar: "bg-sky-400", width: "w-[70%]",
+      description: "Building complete applications through APIs, databases, frontend-backend integration, and cloud deployment.",
+    },
+  ];
 
-const BIO =
-  "I'm Rajesh, a Computer Science undergraduate from Kolkata who likes turning AI ideas into things people can use. " +
-  "I work across computer vision, retrieval systems and full-stack development, and I explore 3D design when I step away from code.";
+const BIO_LINES = [
+  "I'm Rajesh, a Computer Science undergraduate from Kolkata turning AI ideas into things people can use.",
+  "Working across computer vision, retrieval systems, full-stack development, and exploring 3D design beyond code.",
+];
 
 interface AboutPreviewProps {
   /** Desktop stage: false = the three focus cards, true = the timeline replaces them. */
@@ -63,8 +64,8 @@ export default function AboutPreview({ showTimeline = false, stacked = false }: 
     const section = sectionRef.current;
     const observer = section
       ? new IntersectionObserver(([entry]) => {
-          if (phone.matches && entry.isIntersecting) setPlay(true);
-        }, { threshold: 0.3 })
+        if (phone.matches && entry.isIntersecting) setPlay(true);
+      }, { threshold: 0.3 })
       : null;
     if (section) observer?.observe(section);
     return () => {
@@ -96,17 +97,9 @@ export default function AboutPreview({ showTimeline = false, stacked = false }: 
 
             <Link
               className="about-preview__cta group mt-10 inline-flex items-center gap-2 rounded-md border border-orange-400/70 bg-orange-400/10 px-5 py-2.5 font-mono text-sm font-semibold text-orange-300 uppercase shadow-[0_0_20px_-6px_rgba(251,146,60,.8)] transition hover:bg-orange-400/20"
-              to={{ pathname: "/", hash: SECTION_IDS.about }}
-              onClick={(event) => {
-                event.preventDefault();
-                if (stacked) {
-                  document.getElementById("about-timeline")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                } else {
-                  window.dispatchEvent(new Event("about-show-timeline"));
-                }
-              }}
+              to={{ pathname: "/", hash: `#${SECTION_IDS.contact}` }}
             >
-              Mission Log: More About Me
+              Let's Work Together
               <ArrowUpRight size={16} className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
             </Link>
           </div>
@@ -158,7 +151,11 @@ export default function AboutPreview({ showTimeline = false, stacked = false }: 
       </div>
 
       {/* One or two lines about me, only while the timeline is showing */}
-      <p className={`about-preview__bio ${timelineOn ? "is-on" : ""}`}>{BIO}</p>
+      <p className={`about-preview__bio ${timelineOn ? "is-on" : ""}`}>
+        {BIO_LINES.map((line) => (
+          <span key={line} className="about-preview__bio-line">{line}</span>
+        ))}
+      </p>
     </section>
   );
 }

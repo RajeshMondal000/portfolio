@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 
-import HudFrame from "../../components/HudFrame";
 import "./journey.css";
 
 // One stop per year, merging education, experience and milestones.
@@ -42,13 +41,13 @@ const AUTO_ADVANCE_MS = 5000;
 
 function Card({ stop }: { stop: Stop }) {
   return (
-    <HudFrame tone="violet" className="tlv-card p-4 sm:p-5">
+    <div className="tlv-card">
       <span className="inline-block rounded border border-amber-300/50 bg-amber-300/10 px-2 py-0.5 font-mono text-[11px] text-amber-200">
         [ WAYPOINT {stop.year} // {stop.mission} ]
       </span>
-      <h3 className="mt-2 text-xl font-bold text-white">{stop.title}</h3>
-      <p className="mt-1 text-sm font-medium text-amber-200">{stop.place}</p>
-      <p className="mt-2 text-sm leading-6 text-white">{stop.text}</p>
+      <h3 className="tlv-title mt-3">{stop.title}</h3>
+      <p className="mt-2 text-sm font-medium text-cyan-300">{stop.place}</p>
+      <p className="mt-2 text-sm leading-6 text-slate-100">{stop.text}</p>
       <ul className="mt-3 flex flex-wrap gap-1.5">
         {stop.tags.map((tag) => (
           <li key={tag} className="rounded-full border border-violet-300/50 bg-violet-400/15 px-2.5 py-0.5 text-xs text-white">
@@ -56,7 +55,7 @@ function Card({ stop }: { stop: Stop }) {
           </li>
         ))}
       </ul>
-    </HudFrame>
+    </div>
   );
 }
 
@@ -69,8 +68,6 @@ export default function Journey({ running = true }: { running?: boolean }) {
   const [view, setView] = useState<{ active: number; prev: number | null; dir: 1 | -1 }>({ active: 0, prev: null, dir: 1 });
   const [paused, setPaused] = useState(false);
   const { active, prev, dir } = view;
-  // Stops are centred in equal rows; the line runs from the first to the last centre (75% of the height).
-  const trailHeight = `${(active / (STOPS.length - 1)) * 75}%`;
 
   const go = (i: number, forced?: 1 | -1) =>
     setView((v) => (i === v.active ? v : { active: i, prev: v.active, dir: forced ?? (i > v.active ? 1 : -1) }));
@@ -90,10 +87,11 @@ export default function Journey({ running = true }: { running?: boolean }) {
 
   return (
     <div className="tlv" onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}>
-      <div className="tlv-scale">
+      <div className="tlv-scale" style={{ "--tl-active": active } as React.CSSProperties}>
         <div className="tlv-ticks" />
         <div className="tlv-line" />
-        <div className="tlv-trail" style={{ height: trailHeight }} />
+        <div className="tlv-stops">
+        <div className="tlv-trail" />
         {STOPS.map((s, i) => (
           <button
             key={s.year}
@@ -113,6 +111,7 @@ export default function Journey({ running = true }: { running?: boolean }) {
             <span className="tl-node-wrap"><span className="tl-node" /></span>
           </button>
         ))}
+        </div>
       </div>
 
       <div className="tlv-detail">
