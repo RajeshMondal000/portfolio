@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LoaderCircle, Volume2, VolumeX } from "lucide-react";
 
+import { attachSpaceAudioListeners, spaceAudio } from "./spaceAudio";
+
 const WARP_SOUND_URL = "/sounds/navigation/cosmic-warp.wav";
 const WARP_SOUND_GAIN = 0.72;
 
@@ -147,10 +149,14 @@ export default function CosmicAudioController() {
     };
   }, [playWarpSound, stopCurrentPlayback]);
 
+  // Hover / click / timeline sounds for the whole site (silent until Sound is switched on)
+  useEffect(() => attachSpaceAudioListeners(), []);
+
   const toggleSound = async () => {
     if (enabledRef.current) {
       enabledRef.current = false;
       setEnabled(false);
+      spaceAudio.setEnabled(false);
       stopCurrentPlayback();
       return;
     }
@@ -162,6 +168,7 @@ export default function CosmicAudioController() {
       await ensureAudioReady();
       enabledRef.current = true;
       setEnabled(true);
+      spaceAudio.setEnabled(true);
     } catch (reason) {
       const message = reason instanceof Error ? reason.message : "Unable to initialize audio.";
       setError(message);

@@ -97,6 +97,8 @@ export default function Journey({ running = true }: { running?: boolean }) {
         {STOPS.map((s, i) => (
           <button
             key={s.year}
+            data-sound="waypoint"
+            data-step={i}
             type="button"
             className={`tlv-stop ${i === active ? "is-active" : ""}`}
             style={{ animationDelay: `${0.3 + i * 0.12}s` }}
