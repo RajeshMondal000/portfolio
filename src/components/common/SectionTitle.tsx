@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const REPEAT_MS = 20_000;
 const LETTER_MS = 110;
@@ -10,8 +10,10 @@ window.addEventListener("cosmic-warp-progress", (event) => {
 });
 
 /** Types the section name once the page has landed, then again every 20 seconds. */
-export default function SectionTitle({ text }: { text: string }) {
+/** `inline` (phones) starts when scrolled into view instead of when a warp lands. */
+export default function SectionTitle({ text, inline = false }: { text: string; inline?: boolean }) {
   const [count, setCount] = useState(0);
+  const ref = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     let typing = 0;
@@ -45,16 +47,30 @@ export default function SectionTitle({ text }: { text: string }) {
         setCount(0);
       } else begin();
     };
+    if (inline) {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) begin();
+        else {
+          stop();
+          setCount(0);
+        }
+      });
+      if (ref.current) observer.observe(ref.current);
+      return () => {
+        observer.disconnect();
+        stop();
+      };
+    }
     if (!warping) begin();
     window.addEventListener("cosmic-warp-progress", onWarp);
     return () => {
       stop();
       window.removeEventListener("cosmic-warp-progress", onWarp);
     };
-  }, [text]);
+  }, [text, inline]);
 
   return (
-    <h2 className="section-title" aria-label={text}>
+    <h2 ref={ref} className={`section-title ${inline ? "section-title--inline" : ""}`} aria-label={text}>
       <span aria-hidden="true">{text.slice(0, count)}</span>
     </h2>
   );

@@ -602,7 +602,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
                 inert={loopCount > 1 && copy !== 1}
                 aria-hidden={loopCount > 1 && copy !== 1 ? true : undefined}
               >
-                <div className="fcm-image" onClick={() => setZoomed(project)}>
+                <div className="fcm-image">
                   <span className="fc-card-module">MODULE {String(index + 1).padStart(2, "0")}</span>
                   <img src={project.image} alt="" loading={copy === 1 && index === 0 ? "eager" : "lazy"} decoding="async" draggable={false} />
                 </div>

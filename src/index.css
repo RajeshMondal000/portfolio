@@ -424,7 +424,7 @@ h6 {
 /* Section name: shares the navbar container, so it lines up with the logo */
 .section-title { display: none; }
 
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .section-title {
     display: block; position: absolute; top: 0.6rem; left: 0; pointer-events: none;
     font-family: Oxanium, sans-serif; font-size: 1.75rem; font-weight: 700;
@@ -436,30 +436,45 @@ h6 {
   .featured-mission-heading, .giant-heading { visibility: hidden; }
 }
 
+/* Phones: typed title and a glowing divider for every section */
+@media (max-width: 767px) {
+  .section-title--inline {
+    display: block; min-height: 2.2rem; margin: 0; padding: 1.25rem 1rem 0;
+    font: 700 1.5rem Oxanium, sans-serif; letter-spacing: 0.16em; text-transform: uppercase; color: #e8f9ff;
+  }
+  .section-title--inline::after { content: "_"; color: #22d3ee; animation: caret 1s steps(1) infinite; }
+  .warp-mobile .featured-mission-heading, .warp-mobile .giant-heading { display: none; }
+  .warp-mobile .mobile-scene + .mobile-scene { position: relative; margin-top: 2rem; border-top: 1px solid rgba(103, 232, 249, 0.35); }
+  .warp-mobile .mobile-scene + .mobile-scene::before {
+    content: ""; position: absolute; top: -5px; left: 50%; width: 9px; height: 9px; translate: -50% 0; rotate: 45deg;
+    background: #67e8f9; box-shadow: 0 0 14px 3px rgba(34, 211, 238, 0.7);
+  }
+}
+
 @keyframes caret { 50% { opacity: 0; } }
 
-/* 3D buttons: solid glossy pill, lit from above, pressed in on click */
+/* Cockpit-console buttons */
 :is(header nav ul a, .hud-btn, .about-preview__cta, .project-panel-live, .project-panel-github, .lightbox-actions a,
-    a[class*="rounded"], button[class*="rounded"], button[type="submit"], main button:not(.fc-card, .tlv-stop, .lightbox-image, [class*="chat"])) {
-  background: linear-gradient(180deg, #4d9fc4 0%, #23698f 45%, #174b6e 100%) !important;
-  border: 1px solid rgba(186, 230, 253, 0.45) !important;
-  border-radius: 999px !important;
-  color: #fff !important;
-  box-shadow: inset 0 6px 8px -3px rgba(255, 255, 255, 0.5), inset 0 -7px 10px -4px rgba(0, 10, 30, 0.7),
-    0 6px 12px -4px rgba(0, 0, 0, 0.8) !important;
-  transition: scale 0.12s ease, box-shadow 0.12s ease, filter 0.2s !important;
+    a[class*="rounded"][class*="px-"], button[class*="rounded"]:not(.chat-suggestion-in), button[type="submit"], main button:not(.fc-card, .tlv-stop, .lightbox-image, [class*="chat"])) {
+  --tick: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2722%27%20height%3D%273%27%20fill%3D%27%235cc8ff%27%3E%3Cpath%20d%3D%27M0%200h4v3H0zM6%200h4v3H6zM12%200h4v3h-4zM18%200h4v3h-4z%27/%3E%3C/svg%3E"); --frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20200%2050%27%20preserveAspectRatio%3D%27none%27%3E%3Cg%20stroke%3D%27%235cc8ff%27%20vector-effect%3D%27non-scaling-stroke%27%3E%3Cpath%20d%3D%27M18%201H182L199%2020L188%2049H12L1%2030Z%27%20fill%3D%27%235cc8ff%27%20fill-opacity%3D%27.14%27%20stroke-width%3D%271.5%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M22%206H178L191%2021L183%2044H17L9%2029Z%27%20fill%3D%27%235cc8ff%27%20fill-opacity%3D%27.1%27%20stroke-opacity%3D%27.45%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/g%3E%3C/svg%3E"); --glow: #5cc8ff;
+  background: var(--tick) right 18% top 3px no-repeat, var(--tick) left 14% bottom 3px no-repeat,
+    var(--frame) center / 100% 100% no-repeat !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #eaf7ff !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--glow) 55%, transparent));
+  transition: scale 0.12s ease, filter 0.2s !important;
 }
-:is(header nav ul a[aria-current], .about-preview__cta) {
-  background: linear-gradient(180deg, #ff9a4d 0%, #dd5a14 45%, #a93b08 100%) !important;
-}
+.hud-btn + .hud-btn { --tick: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2722%27%20height%3D%273%27%20fill%3D%27%23b57bff%27%3E%3Cpath%20d%3D%27M0%200h4v3H0zM6%200h4v3H6zM12%200h4v3h-4zM18%200h4v3h-4z%27/%3E%3C/svg%3E") !important; --frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20200%2050%27%20preserveAspectRatio%3D%27none%27%3E%3Cg%20stroke%3D%27%23b57bff%27%20vector-effect%3D%27non-scaling-stroke%27%3E%3Cpath%20d%3D%27M18%201H182L199%2020L188%2049H12L1%2030Z%27%20fill%3D%27%23b57bff%27%20fill-opacity%3D%27.14%27%20stroke-width%3D%271.5%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M22%206H178L191%2021L183%2044H17L9%2029Z%27%20fill%3D%27%23b57bff%27%20fill-opacity%3D%27.1%27%20stroke-opacity%3D%27.45%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/g%3E%3C/svg%3E") !important; --glow: #b57bff !important; }
+button[aria-label*="sound" i] { --tick: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2722%27%20height%3D%273%27%20fill%3D%27%234fe0c1%27%3E%3Cpath%20d%3D%27M0%200h4v3H0zM6%200h4v3H6zM12%200h4v3h-4zM18%200h4v3h-4z%27/%3E%3C/svg%3E") !important; --frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20200%2050%27%20preserveAspectRatio%3D%27none%27%3E%3Cg%20stroke%3D%27%234fe0c1%27%20vector-effect%3D%27non-scaling-stroke%27%3E%3Cpath%20d%3D%27M18%201H182L199%2020L188%2049H12L1%2030Z%27%20fill%3D%27%234fe0c1%27%20fill-opacity%3D%27.14%27%20stroke-width%3D%271.5%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M22%206H178L191%2021L183%2044H17L9%2029Z%27%20fill%3D%27%234fe0c1%27%20fill-opacity%3D%27.1%27%20stroke-opacity%3D%27.45%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/g%3E%3C/svg%3E") !important; --glow: #4fe0c1 !important; }
+:is(header nav ul a[aria-current], .about-preview__cta) { --tick: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2722%27%20height%3D%273%27%20fill%3D%27%23ffa53d%27%3E%3Cpath%20d%3D%27M0%200h4v3H0zM6%200h4v3H6zM12%200h4v3h-4zM18%200h4v3h-4z%27/%3E%3C/svg%3E") !important; --frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20200%2050%27%20preserveAspectRatio%3D%27none%27%3E%3Cg%20stroke%3D%27%23ffa53d%27%20vector-effect%3D%27non-scaling-stroke%27%3E%3Cpath%20d%3D%27M18%201H182L199%2020L188%2049H12L1%2030Z%27%20fill%3D%27%23ffa53d%27%20fill-opacity%3D%27.14%27%20stroke-width%3D%271.5%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M22%206H178L191%2021L183%2044H17L9%2029Z%27%20fill%3D%27%23ffa53d%27%20fill-opacity%3D%27.1%27%20stroke-opacity%3D%27.45%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/g%3E%3C/svg%3E") !important; --glow: #ffa53d !important; }
 :is(header nav ul a, .hud-btn, .about-preview__cta, .project-panel-live, .project-panel-github, .lightbox-actions a,
-    a[class*="rounded"], button[class*="rounded"], button[type="submit"], main button:not(.fc-card, .tlv-stop, .lightbox-image, [class*="chat"])):hover { filter: brightness(1.12); }
+    a[class*="rounded"][class*="px-"], button[class*="rounded"]:not(.chat-suggestion-in), button[type="submit"], main button:not(.fc-card, .tlv-stop, .lightbox-image, [class*="chat"])):hover { filter: brightness(1.25) drop-shadow(0 0 9px var(--glow)); }
 :is(header nav ul a, .hud-btn, .about-preview__cta, .project-panel-live, .project-panel-github, .lightbox-actions a,
-    a[class*="rounded"], button[class*="rounded"], button[type="submit"], main button:not(.fc-card, .tlv-stop, .lightbox-image, [class*="chat"])):active {
-  scale: 0.94;
-  box-shadow: inset 0 7px 12px -3px rgba(0, 0, 0, 0.75), inset 0 -3px 6px -3px rgba(255, 255, 255, 0.4),
-    0 1px 3px rgba(0, 0, 0, 0.6) !important;
-}
+    a[class*="rounded"][class*="px-"], button[class*="rounded"]:not(.chat-suggestion-in), button[type="submit"], main button:not(.fc-card, .tlv-stop, .lightbox-image, [class*="chat"])):active { scale: 0.93; filter: brightness(0.8) drop-shadow(0 0 2px var(--glow)); }
 
 /* Enlarged project image */
 .lightbox {

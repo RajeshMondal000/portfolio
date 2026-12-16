@@ -36,11 +36,9 @@ interface AboutPreviewProps {
   shown?: boolean;
   /** Phones/tablets: no stage, cards and timeline are simply stacked. */
   stacked?: boolean;
-  /** Desktop: the introduction is still on screen. */
-  intro?: boolean;
 }
 
-export default function AboutPreview({ step = 0, moved = false, shown = false, stacked = false, intro = false }: AboutPreviewProps) {
+export default function AboutPreview({ step = 0, moved = false, shown = false, stacked = false }: AboutPreviewProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
   const [cardsInView, setCardsInView] = useState(false);
@@ -60,15 +58,14 @@ export default function AboutPreview({ step = 0, moved = false, shown = false, s
     return () => observer.disconnect();
   }, [stacked]);
 
-  const live = shown && !intro;
-  const timelineOn = stacked || (live && step === 1);
+  const timelineOn = stacked || (shown && step === 1);
   const cardsAway = !stacked && step === 1;
 
   // Which CSS animation each side is running (see about-preview.css).
   let cardPhase = "loop";
   let timelinePhase = "static";
   if (!stacked) {
-    if (!live) cardPhase = timelinePhase = "waiting";
+    if (!shown) cardPhase = timelinePhase = "waiting";
     else if (step === 0) {
       cardPhase = moved ? "return" : "in";
       timelinePhase = moved ? "out" : "waiting";
@@ -82,14 +79,7 @@ export default function AboutPreview({ step = 0, moved = false, shown = false, s
     <section
       className={`about-preview relative flex flex-1 overflow-hidden ${stacked ? "about-preview--stacked flex-col py-10" : ""}`}
     >
-      {(stacked || intro) && (
-        <div className="about-hello">
-          <h2 className="about-hello__name">Hi, I’m <span>Rajesh.</span></h2>
-          <p>I’m a Computer Science undergraduate at RCC Institute of Information Technology, Kolkata, and a research and development intern at IIT Patna’s PLANR Lab.</p>
-          <p>I like turning AI ideas into things people can use. My work spans machine learning, full stack development and research on how graphs change over time, and I explore 3D design beyond code.</p>
-        </div>
-      )}
-      <div className={`about-preview__inner mx-auto w-full px-4 sm:px-6 ${stacked ? "" : intro ? "about-main--below" : "about-main--rise"}`}>
+      <div className={`about-preview__inner mx-auto w-full px-4 sm:px-6`}>
         <div className="about-preview__layout grid h-full w-full grid-cols-1 gap-10 lg:grid-cols-2">
           {/* Introduction (stays put while the right side changes) */}
           <div className="about-preview__intro flex min-w-0 flex-col items-start justify-center">

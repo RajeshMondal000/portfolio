@@ -1,3 +1,4 @@
+import SectionTitle from "../common/SectionTitle";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useLocation } from "react-router-dom";
@@ -129,6 +130,13 @@ function applyForegroundWarp(root: HTMLElement, from: number, to: number, progre
   incoming.style.transform = `scale(${0.3 + arrive * 0.7})`;
   incoming.style.filter = `blur(${(1 - arrive) * 8}px)`;
 }
+
+const MOBILE_TITLES: Record<string, string> = {
+  about: "About",
+  "featured-projects": "Projects",
+  resume: "Resume",
+  contact: "Contact",
+};
 
 export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) {
   const location = useLocation();
@@ -601,6 +609,7 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
             className="mobile-scene"
             aria-label={scene.label}
           >
+            {MOBILE_TITLES[scene.id] && <SectionTitle text={MOBILE_TITLES[scene.id]} inline />}
             {mountedSceneIndices.has(index) && (
               <div className="warp-scene-content">{scene.content}</div>
             )}

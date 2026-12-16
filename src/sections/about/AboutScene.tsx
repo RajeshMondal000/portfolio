@@ -7,8 +7,6 @@ const ENVIRONMENT = "discovery";
 const NEXT_ENVIRONMENT = "frontier";
 /** Desktop: how long each side stays before switching by itself. */
 const AUTO_SWITCH_MS = 45_000;
-/** The intro screen gives way to the About content by itself after this. */
-const INTRO_MS = 30_000;
 /** Input is ignored while a switch is animating (keep >= the CSS durations). */
 const SWITCH_MS = 1800;
 /** A wheel/trackpad gesture is over after this much silence. */
@@ -30,8 +28,6 @@ export default function AboutScene() {
   const [wide, setWide] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
   const [view, setView] = useState<View>({ step: 0, moved: false });
   const [shown, setShown] = useState(false);
-  const introRef = useRef(true);
-  const [intro, setIntro] = useState(true);
   const [stageHeight, setStageHeight] = useState(0);
 
   useEffect(() => {
@@ -54,15 +50,9 @@ export default function AboutScene() {
     let wheelSum = 0;
     let touchY: number | null = null;
     let autoTimer = 0;
-    let introTimer = 0;
 
     const isCurrent = () => scene.getAttribute("aria-hidden") === "false";
-    const canStep = (dir: number) =>
-      introRef.current ? dir > 0 : dir > 0 ? viewRef.current.step === 0 : viewRef.current.step === 1;
-    const showIntro = (value: boolean) => {
-      introRef.current = value;
-      setIntro(value);
-    };
+    const canStep = (dir: number) => (dir > 0 ? viewRef.current.step === 0 : viewRef.current.step === 1);
 
     const apply = (next: View) => {
       viewRef.current = next;
@@ -82,14 +72,6 @@ export default function AboutScene() {
       apply({ step, moved: true });
       schedule();
     };
-
-    const reveal = () => {
-      window.clearTimeout(introTimer);
-      busyUntil = performance.now() + (reduceMotion.matches ? 300 : 1400);
-      showIntro(false);
-      schedule();
-    };
-    const advance = (dir: number) => (introRef.current ? reveal() : go(dir > 0 ? 1 : 0));
 
     const consume = (event: Event) => {
       event.preventDefault();
@@ -116,7 +98,7 @@ export default function AboutScene() {
       if (Math.abs(wheelSum) < WHEEL_THRESHOLD) return;
       wheelSum = 0;
       swallowing = true;
-      advance(dir);
+      go(dir > 0 ? 1 : 0);
     };
 
     const onTouchStart = (event: TouchEvent) => {
@@ -133,7 +115,7 @@ export default function AboutScene() {
         event.stopPropagation();
       } else if (canStep(dir)) {
         event.stopPropagation();
-        advance(dir);
+        go(dir > 0 ? 1 : 0);
       }
     };
 
@@ -151,7 +133,7 @@ export default function AboutScene() {
         consume(event);
       } else if (canStep(dir)) {
         consume(event);
-        advance(dir);
+        go(dir > 0 ? 1 : 0);
       }
     };
 
@@ -160,24 +142,14 @@ export default function AboutScene() {
       if (isTransitioning) return;
       if (toId !== ENVIRONMENT) {
         window.clearTimeout(autoTimer);
-        window.clearTimeout(introTimer);
-        showIntro(toId !== NEXT_ENVIRONMENT);
         setShown(false);
         return;
       }
       apply({ step: fromId === NEXT_ENVIRONMENT ? 1 : 0, moved: false });
       setShown(true);
-      window.clearTimeout(introTimer);
-      showIntro(fromId !== NEXT_ENVIRONMENT);
-      if (introRef.current) {
-        window.clearTimeout(autoTimer);
-        introTimer = window.setTimeout(() => isCurrent() && reveal(), INTRO_MS);
-      } else schedule();
+      schedule();
     };
-    const onShowTimeline = () => {
-      if (introRef.current) reveal();
-      go(1);
-    };
+    const onShowTimeline = () => go(1);
 
     const measure = () => setStageHeight(port.clientHeight);
     const resizeObserver = new ResizeObserver(measure);
@@ -191,7 +163,6 @@ export default function AboutScene() {
     window.addEventListener("about-show-timeline", onShowTimeline);
     return () => {
       window.clearTimeout(autoTimer);
-      window.clearTimeout(introTimer);
       resizeObserver.disconnect();
       port.removeEventListener("wheel", onWheel);
       port.removeEventListener("touchstart", onTouchStart);
@@ -207,14 +178,14 @@ export default function AboutScene() {
   return (
     <div
       ref={stageRef}
-      className="relative flex flex-col overflow-hidden"
+      className="flex flex-col overflow-hidden"
       style={{
         height: stageHeight || undefined,
         // cancel the scene's own vertical padding so the stage fits exactly
         marginBlock: "calc(-1 * clamp(0.75rem, 2vh, 1.5rem))",
       }}
     >
-      <AboutPreview step={view.step} moved={view.moved} shown={shown} intro={intro} />
+      <AboutPreview step={view.step} moved={view.moved} shown={shown} />
     </div>
   );
 }

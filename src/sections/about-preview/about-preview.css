@@ -362,17 +362,3 @@
     transform: none;
   }
 }
-/* Intro screen, then the About content rises from below */
-.about-hello { padding: 0 1.5rem 2rem; text-align: center; color: #e2e8f0; }
-.about-hello__name { font-size: clamp(2.5rem, 6vw, 5.5rem); font-weight: 800; line-height: 1.1; color: #fff; }
-.about-hello__name span { color: #67e8f9; }
-.about-hello p { max-width: 52rem; margin: 1.25rem auto 0; font-size: clamp(1rem, 1.6vw, 1.5rem); line-height: 1.6; }
-@media (min-width: 1024px) {
-  .about-preview:not(.about-preview--stacked) .about-hello {
-    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
-  }
-}
-.about-main--below { visibility: hidden; }
-.about-main--rise { animation: about-rise 1s cubic-bezier(0.2, 0.7, 0.25, 1) backwards; }
-@keyframes about-rise { from { translate: 0 100vh; } }
-@media (prefers-reduced-motion: reduce) { .about-main--rise { animation: none; } }
