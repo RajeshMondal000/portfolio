@@ -6,8 +6,7 @@ import WarpSceneNavigator, {
   type WarpScene,
 } from "../components/navigation/WarpSceneNavigator";
 import { SECTION_IDS } from "../constants/sections";
-import AboutSection from "../sections/about/AboutSection";
-import AboutPreview from "../sections/about-preview/AboutPreview";
+import AboutScene from "../sections/about/AboutScene";
 import ContactSection from "../sections/contact/ContactSection";
 import FeaturedProjects from "../sections/featured-projects/FeaturedProjects";
 import Hero from "../sections/hero/Hero";
@@ -29,11 +28,12 @@ export default function Home() {
         content: <FitScene><Hero /></FitScene>,
       },
       {
-        id: "about-preview",
-        label: "About preview",
+        id: "about",
+        label: "About me",
         environmentId: "discovery",
-        sectionId: null,
-        content: <FitScene><AboutPreview /></FitScene>,
+        anchorHash: SECTION_IDS.about,
+        sectionId: SECTION_IDS.about,
+        content: <AboutScene />,
       },
       {
         id: "featured-projects",
@@ -42,14 +42,6 @@ export default function Home() {
         anchorHash: SECTION_IDS.featuredProjects,
         sectionId: SECTION_IDS.featuredProjects,
         content: <FeaturedProjects />,
-      },
-      {
-        id: "about",
-        label: "About me",
-        environmentId: "wayfinder",
-        anchorHash: SECTION_IDS.about,
-        sectionId: SECTION_IDS.about,
-        content: <FitScene><AboutSection /></FitScene>,
       },
       {
         id: "resume",

@@ -32,7 +32,7 @@ function environmentForLocation(pathname: string, hash: string) {
 
   switch (hash.replace(/^#/, "").toLowerCase()) {
     case "featured-projects": return "frontier";
-    case "about": return "wayfinder";
+    case "about": return "discovery";
     case "resume": return "archive";
     case "contact": return "horizon";
     default: return "origin";

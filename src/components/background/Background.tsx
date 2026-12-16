@@ -733,7 +733,7 @@ function getInitialEnvironmentId(): string {
     case "#featured-projects":
       return "frontier";
     case "#about":
-      return "wayfinder";
+      return "discovery";
     case "#resume":
       return "archive";
     case "#contact":

@@ -3,14 +3,9 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, Brain, Rocket, Sparkles } from "lucide-react";
 import HudFrame, { type Tone } from "../../components/HudFrame";
 import { SECTION_IDS } from "../../constants/sections";
-import PlanetBackdrop from "./PlanetBackdrop";
 import "./about-preview.css";
 
 const ENVIRONMENT = "discovery";
-// Translate the cards without changing their width; margins here used to
-// squeeze the last card into a narrow column on desktop.
-const CARD_OFFSETS = ["0px", "clamp(0.75rem, 2vw, 3rem)", "clamp(3rem, 17vw, 18rem)"];
-
 const focusAreas: {
   number: string; title: string; tag: string; description: string;
   tone: Tone; icon: typeof Brain; text: string; bar: string; width: string;
@@ -67,17 +62,16 @@ export default function AboutPreview() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="about-preview relative flex min-h-[min(100svh,58rem)] items-center overflow-x-clip py-10 sm:py-12">
-      <PlanetBackdrop className="pointer-events-none absolute top-1/2 right-[-18%] z-0 w-[115vw] -translate-y-1/2 opacity-35 md:right-[4%] md:w-[min(58vw,66rem)] md:opacity-90" />
-      <div className="mx-auto w-full max-w-[min(88vw,160rem)] px-4 sm:px-6">
-        <div className="relative z-10 grid w-full grid-cols-1 gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-12">
+    <section ref={sectionRef} className="about-preview relative flex flex-1 items-center overflow-hidden py-10 sm:py-12">
+      <div className="about-preview__inner mx-auto w-full px-4 sm:px-6">
+        <div className="about-preview__layout grid w-full grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center">
           {/* Introduction */}
-          <div className="flex min-w-0 flex-col items-start justify-center">
+          <div className="about-preview__intro flex min-w-0 flex-col items-start justify-center">
             <span className="about-preview__eyebrow rounded-md border border-orange-400/60 bg-orange-400/10 px-3 py-1 font-mono text-xs tracking-wider text-orange-300 shadow-[0_0_16px_-4px_rgba(251,146,60,.7)]">
               EXPEDITION // BEYOND THE CODE
             </span>
 
-            <h2 className="about-preview__title mt-6 max-w-[16ch] text-3xl leading-[1.04] font-extrabold tracking-tight text-white uppercase drop-shadow-[0_0_18px_rgba(255,255,255,.25)] sm:text-4xl lg:text-[clamp(3rem,3.2vw,6rem)]">
+            <h2 className="about-preview__title mt-6 max-w-[14ch] text-3xl leading-[1.04] font-extrabold tracking-tight text-white uppercase drop-shadow-[0_0_18px_rgba(255,255,255,.25)] sm:text-4xl">
               Turning complex ideas into{" "}
               <span className="text-cyan-300">intelligent products.</span>
             </h2>
@@ -85,6 +79,13 @@ export default function AboutPreview() {
             <Link
               className="about-preview__cta group mt-10 inline-flex items-center gap-2 rounded-md border border-orange-400/70 bg-orange-400/10 px-5 py-2.5 font-mono text-sm font-semibold text-orange-300 uppercase shadow-[0_0_20px_-6px_rgba(251,146,60,.8)] transition hover:bg-orange-400/20"
               to={{ pathname: "/", hash: SECTION_IDS.about }}
+              onClick={(event) => {
+                // Same scene: just scroll down to the timeline.
+                const timeline = document.getElementById(SECTION_IDS.about);
+                if (!timeline) return;
+                event.preventDefault();
+                timeline.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
             >
               Mission Log: More About Me
               <ArrowUpRight size={16} className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
@@ -92,19 +93,19 @@ export default function AboutPreview() {
           </div>
 
           {/* Focus areas */}
-          <div className="about-preview__cards flex min-w-0 flex-col items-stretch justify-center lg:items-end">
-            <div className="flex w-full flex-col gap-4 sm:gap-5 lg:max-w-[min(100%,56rem)]">
+          <div className="about-preview__cards flex min-w-0 flex-col items-stretch justify-center">
+            <div className="about-preview__card-list flex w-full flex-col">
               {focusAreas.map((a, i) => (
                 <div
                   key={a.number}
                   className="about-preview__card-wrap"
-                  style={{ "--ap-offset": CARD_OFFSETS[i] } as React.CSSProperties}
+                  data-card-index={i + 1}
                 >
                 <div
                   className={`ap-card ${play ? "ap-card--in" : ""}`}
                   style={{ "--ap-i": i } as React.CSSProperties}
                 >
-                <HudFrame tone={a.tone} className="flex gap-4 p-4 sm:p-5">
+                <HudFrame tone={a.tone} className="about-preview__card flex gap-4 p-4 sm:p-5">
                   <div className={`grid h-14 w-14 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 sm:h-16 sm:w-16 ${a.text}`}>
                     <a.icon size={28} />
                   </div>
