@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Brain, Code2, FlaskConical } from "lucide-react";
+import { Brain, Code2, FlaskConical } from "lucide-react";
 import HudFrame, { type Tone } from "../../components/HudFrame";
 import { SECTION_IDS } from "../../constants/sections";
 import Journey from "../about/Journey";
@@ -94,7 +94,6 @@ export default function AboutPreview({ step = 0, moved = false, shown = false, s
               to={{ pathname: "/", hash: `#${SECTION_IDS.contact}` }}
             >
               Let's Work Together
-              <ArrowUpRight size={16} className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
             </Link>
           </div>
 

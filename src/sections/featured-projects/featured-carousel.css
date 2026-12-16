@@ -556,3 +556,7 @@
     height: 12px;
   }
 }
+@media (max-width: 900px) {
+  .fcm-list { display: flex; flex-direction: column; gap: 1.25rem; padding: 0.25rem 0.75rem; }
+  .fcm-list .fcm-card { flex: none; }
+}

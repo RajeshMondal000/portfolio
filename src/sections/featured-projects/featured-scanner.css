@@ -27,7 +27,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.7rem 1.1rem;
+  padding: 0.58rem 0.95rem;
+  line-height: 1;
   border: 1px solid rgb(103 232 249 / 0.6);
   border-radius: 10px;
   color: #d9f7ff;

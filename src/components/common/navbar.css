@@ -12,15 +12,17 @@
 .nav-btn {
   position: relative;
   display: flex;
+  align-items: center;
   justify-content: center;
+  line-height: 1;
   width: 100%;
-  padding: .45rem 1.1rem;
+  padding: .3rem 1.1rem;
   font-size: .875rem;
   border-radius: 6px;
   border: 1px solid rgb(120 170 255 / .2);
   background: rgb(30 60 100 / .3);
   color: #dbe7ff;
-  transition: all .3s;
+  transition: color .3s, border-color .3s, background-color .3s;
 }
 
 .nav-btn:hover,

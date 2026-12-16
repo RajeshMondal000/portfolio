@@ -839,6 +839,11 @@
   color: #d6f6fd;
   font-size: 0.76rem;
   font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.project-panel-actions .project-panel-details.hud-btn {
   text-decoration: none;
 }
 

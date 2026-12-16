@@ -3,15 +3,15 @@
 .tlv {
   --tl-step: clamp(7rem, 13.5vh, 8.25rem);
   /* distance between two years */
-  --tl-gap: clamp(3.5rem, 3vw, 3.5rem);
+  --tl-gap: clamp(1.5rem, 1vw, 1.25rem);
   /* space between scale and description */
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr);
   column-gap: var(--tl-gap);
   align-items: center;
   width: 100%;
   height: 100%;
-  max-width: 72rem;
+  max-width: none;
   margin-inline: auto;
 }
 
@@ -144,6 +144,7 @@
   overflow: hidden;
   padding: .25rem;
   min-height: 15rem;
+  min-width: 0;
   display: flex;
   align-items: center;
 }
@@ -153,13 +154,14 @@
 }
 
 .tlv-card {
-  max-width: 30rem;
+  width: 100%;
+  max-width: none;
 }
 
 .tlv-title {
   margin: 0;
   color: #fff;
-  font-size: clamp(1.15rem, 1.5vw, 1.6rem);
+  font-size: clamp(1.7rem, 1.5vw, 1.6rem);
   font-weight: 800;
   line-height: 1.2;
   text-transform: uppercase;
@@ -250,7 +252,55 @@
     transition: none;
   }
 }
+
 /* The current position stands out in green */
-.tlv-stop.is-latest .tl-year { color: #34d399; }
-.tlv-stop.is-latest .tl-tag { color: #6ee7b7; border-color: #34d399; }
-.tlv-stop.is-latest .tl-node { border-color: #34d399; background: #34d399; box-shadow: 0 0 16px #10b981; }
+.tlv-stop.is-latest .tl-year {
+  color: #34d399;
+}
+
+.tlv-stop.is-latest .tl-tag {
+  color: #6ee7b7;
+  border-color: #34d399;
+}
+
+.tlv-stop.is-latest .tl-node {
+  border-color: #34d399;
+  background: #34d399;
+  box-shadow: 0 0 16px #10b981;
+}
+
+/* Highlighted heading; description pinned level with the top year so nothing re-centres */
+.tlv-card .tlv-title {
+  color: #ffffff;
+  text-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+}
+
+.tlv-detail>.tl-slide.absolute {
+  display: none;
+}
+
+.tlv-detail>.tl-slide {
+  animation: tl-soft 0.6s ease-out both !important;
+}
+
+@keyframes tl-soft {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .tlv-detail {
+    display: block;
+    align-self: stretch;
+    position: relative;
+  }
+
+  .tlv-detail>.tl-slide:not(.absolute) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(50% - 1.5 * var(--tl-step) - 1rem);
+  }
+}

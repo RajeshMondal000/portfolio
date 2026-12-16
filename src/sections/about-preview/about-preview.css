@@ -22,6 +22,7 @@
   --ap-stage-bottom: clamp(5rem, 17vh, 10rem);
   --ap-bio-width: min(60vw, 66rem);
   --ap-bio-bottom: 0.6rem;
+  --ap-timeline-x: -5rem;
   --ap-bio-border: 1px solid rgb(103 232 249 / 0.6);
   /* set to "none" for no frame */
 }
@@ -145,6 +146,10 @@
     justify-content: center;
     /* leave room for the bottom description */
     padding-bottom: 4.25rem;
+  }
+
+  .about-layer--timeline .tlv {
+    translate: var(--ap-timeline-x) 0;
   }
 
   .about-preview:not(.about-preview--stacked) .about-preview__bio {

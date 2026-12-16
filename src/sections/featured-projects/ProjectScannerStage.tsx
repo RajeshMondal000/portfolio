@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, Crosshair, ExternalLink, Radio, Sparkles } from "lucide-react";
+import { Check, Crosshair, Radio, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
@@ -98,7 +98,7 @@ function PanelContent({ project }: { project: Project }) {
           <Sparkles size={12} /> MISSION // PROJECT PROFILE
         </span>
         <Link className="project-panel-details" to="/projects">
-          All projects <ArrowUpRight size={16} />
+          All projects
         </Link>
       </div>
 
@@ -144,17 +144,17 @@ function PanelContent({ project }: { project: Project }) {
       </div>
 
       <div className="project-panel-actions">
-        <Link className="project-panel-details" to={`/projects/${project.slug}`}>
-          View details <ArrowUpRight size={16} />
+        <Link className="project-panel-details hud-btn" to={`/projects/${project.slug}`}>
+          View details
         </Link>
         {project.demo && (
           <a className="project-panel-live" href={project.demo} target="_blank" rel="noopener noreferrer">
-            Live Website <ExternalLink size={14} />
+            Live Website
           </a>
         )}
         {project.github && (
           <a className="project-panel-github" href={project.github} target="_blank" rel="noopener noreferrer">
-            GitHub <ExternalLink size={14} />
+            GitHub
           </a>
         )}
       </div>
@@ -284,57 +284,6 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
   const selectedRealIndexRef = useRef<number>(initialIndex);
 
   const [isPhone, setIsPhone] = useState(() => typeof window !== "undefined" && window.innerWidth <= MOBILE_MAX);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const loopCount = projects.length > 1 ? 3 : 1;
-  // Infinite circular swipe on phones: three copies of the list; whenever the
-  // scroll goes idle it is silently moved back to the middle copy.
-  useEffect(() => {
-    const track = trackRef.current;
-    const n = projects.length;
-    if (!isPhone || !track || loopCount === 1) return;
-
-    const geometry = () => {
-      const first = track.children[0] as HTMLElement | undefined;
-      const middle = track.children[n] as HTMLElement | undefined;
-      if (!first || !middle) return null;
-      const set = middle.offsetLeft - first.offsetLeft;
-      return { set, pitch: set / n };
-    };
-    const recenter = () => {
-      const g = geometry();
-      if (!g || g.set <= 0) return;
-      const index = Math.round(track.scrollLeft / g.pitch);
-      if (index < n) track.scrollLeft += g.set;
-      else if (index >= 2 * n) track.scrollLeft -= g.set;
-    };
-
-    recenter();
-    const start = geometry();
-    if (start) track.scrollLeft = start.set; // begin on project 1 of the middle copy
-
-    let timer = 0;
-    let lastIndex = -1;
-    const onScroll = () => {
-      const g = geometry();
-      if (g && g.pitch > 0) {
-        const index = Math.round(track.scrollLeft / g.pitch) % n;
-        if (lastIndex >= 0 && index !== lastIndex) spaceAudio.swipe();
-        lastIndex = index;
-      }
-      window.clearTimeout(timer);
-      timer = window.setTimeout(recenter, 140);
-    };
-    track.addEventListener("scroll", onScroll, { passive: true });
-    track.addEventListener("scrollend", recenter);
-    window.addEventListener("resize", recenter);
-    return () => {
-      window.clearTimeout(timer);
-      track.removeEventListener("scroll", onScroll);
-      track.removeEventListener("scrollend", recenter);
-      window.removeEventListener("resize", recenter);
-    };
-  }, [isPhone, loopCount, projects.length]);
-
   const [scale, setScale] = useState(getCarouselScale);
   const scaleRef = useRef(scale);
   useEffect(() => {
@@ -593,30 +542,18 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
           </div>
         </header>
 
-        <div className="fcm-wrap">
-          <div ref={trackRef} className="fcm-track" role="region" aria-label="Featured projects, swipe sideways" tabIndex={0}>
-            {Array.from({ length: loopCount }, (_, copy) => projects.map((project, index) => (
-              <article
-                className="fcm-card"
-                key={`${copy}-${project.slug}`}
-                inert={loopCount > 1 && copy !== 1}
-                aria-hidden={loopCount > 1 && copy !== 1 ? true : undefined}
-              >
-                <div className="fcm-image">
-                  <span className="fc-card-module">MODULE {String(index + 1).padStart(2, "0")}</span>
-                  <img src={project.image} alt="" loading={copy === 1 && index === 0 ? "eager" : "lazy"} decoding="async" draggable={false} />
-                </div>
-                <div className="fcm-body">
-                  <PanelContent project={project} />
-                </div>
-              </article>
-            ))).flat()}
-          </div>
-
-          <div className="fc-ship fcm-ship" aria-hidden="true">
-            <span className="fc-beam" />
-            <img className="fc-ship-img" src={shipImage} alt="" draggable={false} />
-          </div>
+        <div className="fcm-list">
+          {projects.map((project, index) => (
+            <article className="fcm-card" key={project.slug}>
+              <div className="fcm-image">
+                <span className="fc-card-module">MODULE {String(index + 1).padStart(2, "0")}</span>
+                <img src={project.image} alt="" loading="lazy" decoding="async" draggable={false} />
+              </div>
+              <div className="fcm-body">
+                <PanelContent project={project} />
+              </div>
+            </article>
+          ))}
         </div>
         {lightbox}
       </div>

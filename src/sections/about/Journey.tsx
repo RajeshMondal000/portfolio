@@ -45,12 +45,9 @@ const AUTO_ADVANCE_MS = 5000;
 function Card({ stop }: { stop: Stop }) {
   return (
     <div className="tlv-card">
-      <span className="inline-block rounded border border-amber-300/50 bg-amber-300/10 px-2 py-0.5 font-mono text-[11px] text-amber-200">
-        [ WAYPOINT {stop.year} // {stop.mission} ]
-      </span>
-      <h3 className="tlv-title mt-3">{stop.title}</h3>
-      <p className="mt-2 text-sm font-medium text-cyan-300">{stop.place}</p>
-      <p className="mt-2 text-sm leading-6 text-slate-100">{stop.text}</p>
+      <h3 className="tlv-title">{stop.title}</h3>
+      <p className="mt-2 text-sm font-medium text-cyan-300 sm:text-base">{stop.place}</p>
+      <p className="mt-2 text-sm leading-6 text-slate-100 sm:text-base">{stop.text}</p>
       <ul className="mt-3 flex flex-wrap gap-1.5">
         {stop.tags.map((tag) => (
           <li key={tag} className="rounded-full border border-violet-300/50 bg-violet-400/15 px-2.5 py-0.5 text-xs text-white">
@@ -96,29 +93,29 @@ export default function Journey({ running = true }: { running?: boolean }) {
         <div className="tlv-ticks" />
         <div className="tlv-line" />
         <div className="tlv-stops">
-        <div className="tlv-trail" />
-        {STOPS.map((s, i) => (
-          <button
-            key={s.year}
-            data-sound="waypoint"
-            data-step={i}
-            type="button"
-            className={`tlv-stop ${i === active ? "is-active" : ""} ${i === 0 ? "is-latest" : ""}`}
-            style={{ animationDelay: `${0.3 + i * 0.12}s` }}
-            aria-pressed={i === active}
-            aria-label={`${s.year}: ${s.title}`}
-            onClick={() => go(i)}
-            // moving the mouse selects; a year sliding under a resting cursor does not
-            onPointerMove={(e) => e.pointerType === "mouse" && go(i)}
-            onFocus={() => go(i)}
-          >
-            <span className="tlv-label">
-              <span className="tl-year">{s.year}</span>
-              <span className="tl-tag">[ {s.tag} ]</span>
-            </span>
-            <span className="tl-node-wrap"><span className="tl-node" /></span>
-          </button>
-        ))}
+          <div className="tlv-trail" />
+          {STOPS.map((s, i) => (
+            <button
+              key={s.year}
+              data-sound="waypoint"
+              data-step={i}
+              type="button"
+              className={`tlv-stop ${i === active ? "is-active" : ""} ${i === 0 ? "is-latest" : ""}`}
+              style={{ animationDelay: `${0.3 + i * 0.12}s` }}
+              aria-pressed={i === active}
+              aria-label={`${s.year}: ${s.title}`}
+              onClick={() => go(i)}
+              // moving the mouse selects; a year sliding under a resting cursor does not
+              onPointerMove={(e) => e.pointerType === "mouse" && go(i)}
+              onFocus={() => go(i)}
+            >
+              <span className="tlv-label">
+                <span className="tl-year">{s.year}</span>
+                <span className="tl-tag">[ {s.tag} ]</span>
+              </span>
+              <span className="tl-node-wrap"><span className="tl-node" /></span>
+            </button>
+          ))}
         </div>
       </div>
 

@@ -1,9 +1,6 @@
 
 import { Link } from "react-router-dom";
-import {
-  ArrowUpRight,
-  Globe,
-} from "lucide-react";
+import { Globe } from "lucide-react";
 
 import type { Project } from "../../types";
 import TechBadge from "./TechBadge";
@@ -109,11 +106,6 @@ export default function ProjectCard({ project }: ProjectCardProps) {
             className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--secondary)] transition hover:gap-3"
           >
             View details
-
-            <ArrowUpRight
-              size={17}
-              aria-hidden="true"
-            />
           </Link>
 
           {project.demo && (
@@ -127,11 +119,6 @@ export default function ProjectCard({ project }: ProjectCardProps) {
               <Globe size={16} aria-hidden="true" />
 
               Live Website
-
-              <ArrowUpRight
-                size={15}
-                aria-hidden="true"
-              />
             </a>
           )}
 

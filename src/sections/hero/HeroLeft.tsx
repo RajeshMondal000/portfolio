@@ -1,4 +1,4 @@
-import { ArrowUpRight, BrainCircuit, Cpu, Download, FlaskConical } from "lucide-react";
+import { BrainCircuit, Cpu, Download, FlaskConical } from "lucide-react";
 import { useEffect, useState } from "react";
 import { m, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
@@ -311,7 +311,7 @@ export default function HeroLeft() {
 
       <m.div className="hud-row" {...(reduce ? {} : emerge(2.7))}>
         <Link to={{ pathname: "/", hash: SECTION_IDS.featuredProjects }} className="hud-btn">
-          {profile.buttons.projects.text} <ArrowUpRight size={18} />
+          {profile.buttons.projects.text}
         </Link>
         <a href={profile.assets.resume} download="Rajesh-Mondal-Resume.pdf" className="hud-btn">
           {profile.buttons.resume.text} <Download size={18} />
