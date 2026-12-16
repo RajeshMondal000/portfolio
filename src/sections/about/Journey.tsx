@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import "./journey.css";
 
 // One stop per year, merging education, experience and milestones.
-const STOPS = [
+const TIMELINE = [
   {
     year: "2023", tag: "LAUNCH", mission: "MISSION START",
     title: "Started B.Tech in Computer Science",
@@ -33,6 +33,9 @@ const STOPS = [
     tags: ["Research", "Spatio-Temporal Graphs", "Deep Learning"],
   },
 ];
+
+/** Newest first. */
+const STOPS = [...TIMELINE].reverse();
 
 type Stop = (typeof STOPS)[number];
 
@@ -100,7 +103,7 @@ export default function Journey({ running = true }: { running?: boolean }) {
             data-sound="waypoint"
             data-step={i}
             type="button"
-            className={`tlv-stop ${i === active ? "is-active" : ""}`}
+            className={`tlv-stop ${i === active ? "is-active" : ""} ${i === 0 ? "is-latest" : ""}`}
             style={{ animationDelay: `${0.3 + i * 0.12}s` }}
             aria-pressed={i === active}
             aria-label={`${s.year}: ${s.title}`}

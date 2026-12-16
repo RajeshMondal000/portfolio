@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Brain, Rocket, Sparkles } from "lucide-react";
+import { ArrowUpRight, Brain, Code2, FlaskConical } from "lucide-react";
 import HudFrame, { type Tone } from "../../components/HudFrame";
 import { SECTION_IDS } from "../../constants/sections";
 import Journey from "../about/Journey";
@@ -11,26 +11,21 @@ const focusAreas: {
   tone: Tone; icon: typeof Brain; text: string; bar: string; width: string;
 }[] = [
     {
-      number: "01", title: "Applied AI", tag: "NEURAL SCANNER", tone: "orange", icon: Brain,
+      number: "01", title: "Artificial Intelligence", tag: "NEURAL SCANNER", tone: "orange", icon: Brain,
       text: "text-orange-300", bar: "bg-orange-400", width: "w-4/5",
-      description: "Computer vision, deep learning, and machine learning applications that solve practical problems.",
+      description: "Building intelligent systems with machine learning, deep learning, computer vision and generative AI to solve practical problems.",
     },
     {
-      number: "02", title: "Generative AI", tag: "COGNITIVE CORE", tone: "cyan", icon: Sparkles,
+      number: "02", title: "Full Stack Development", tag: "DEPLOYMENT ARRAY", tone: "cyan", icon: Code2,
       text: "text-cyan-300", bar: "bg-cyan-300", width: "w-3/4",
-      description: "LLM-powered applications, RAG pipelines, embeddings, and intelligent document processing.",
+      description: "Creating complete applications, from responsive interfaces to APIs, databases and cloud deployment.",
     },
     {
-      number: "03", title: "Product Engineering", tag: "DEPLOYMENT ARRAY", tone: "blue", icon: Rocket,
+      number: "03", title: "Research", tag: "COGNITIVE CORE", tone: "blue", icon: FlaskConical,
       text: "text-sky-300", bar: "bg-sky-400", width: "w-[70%]",
-      description: "Building complete applications through APIs, databases, frontend-backend integration, and cloud deployment.",
+      description: "Exploring how connected systems change over time, with a focus on spatio-temporal graph learning and careful experimentation.",
     },
   ];
-
-const BIO_LINES = [
-  "I'm Rajesh, a Computer Science undergraduate from Kolkata turning AI ideas into things people can use.",
-  "Working across computer vision, retrieval systems, full-stack development, and exploring 3D design beyond code.",
-];
 
 interface AboutPreviewProps {
   /** Desktop stage: 0 = the three focus cards, 1 = the timeline replaces them. */
@@ -41,9 +36,11 @@ interface AboutPreviewProps {
   shown?: boolean;
   /** Phones/tablets: no stage, cards and timeline are simply stacked. */
   stacked?: boolean;
+  /** Desktop: the introduction is still on screen. */
+  intro?: boolean;
 }
 
-export default function AboutPreview({ step = 0, moved = false, shown = false, stacked = false }: AboutPreviewProps) {
+export default function AboutPreview({ step = 0, moved = false, shown = false, stacked = false, intro = false }: AboutPreviewProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
   const [cardsInView, setCardsInView] = useState(false);
@@ -63,14 +60,15 @@ export default function AboutPreview({ step = 0, moved = false, shown = false, s
     return () => observer.disconnect();
   }, [stacked]);
 
-  const timelineOn = stacked || (shown && step === 1);
+  const live = shown && !intro;
+  const timelineOn = stacked || (live && step === 1);
   const cardsAway = !stacked && step === 1;
 
   // Which CSS animation each side is running (see about-preview.css).
   let cardPhase = "loop";
   let timelinePhase = "static";
   if (!stacked) {
-    if (!shown) cardPhase = timelinePhase = "waiting";
+    if (!live) cardPhase = timelinePhase = "waiting";
     else if (step === 0) {
       cardPhase = moved ? "return" : "in";
       timelinePhase = moved ? "out" : "waiting";
@@ -84,13 +82,17 @@ export default function AboutPreview({ step = 0, moved = false, shown = false, s
     <section
       className={`about-preview relative flex flex-1 overflow-hidden ${stacked ? "about-preview--stacked flex-col py-10" : ""}`}
     >
-      <div className="about-preview__inner mx-auto w-full px-4 sm:px-6">
+      {(stacked || intro) && (
+        <div className="about-hello">
+          <h2 className="about-hello__name">Hi, I’m <span>Rajesh.</span></h2>
+          <p>I’m a Computer Science undergraduate at RCC Institute of Information Technology, Kolkata, and a research and development intern at IIT Patna’s PLANR Lab.</p>
+          <p>I like turning AI ideas into things people can use. My work spans machine learning, full stack development and research on how graphs change over time, and I explore 3D design beyond code.</p>
+        </div>
+      )}
+      <div className={`about-preview__inner mx-auto w-full px-4 sm:px-6 ${stacked ? "" : intro ? "about-main--below" : "about-main--rise"}`}>
         <div className="about-preview__layout grid h-full w-full grid-cols-1 gap-10 lg:grid-cols-2">
           {/* Introduction (stays put while the right side changes) */}
           <div className="about-preview__intro flex min-w-0 flex-col items-start justify-center">
-            <span className="about-preview__eyebrow rounded-md border border-orange-400/60 bg-orange-400/10 px-3 py-1 font-mono text-xs tracking-wider text-orange-300 shadow-[0_0_16px_-4px_rgba(251,146,60,.7)]">
-              EXPEDITION // BEYOND THE CODE
-            </span>
 
             <h2 className="about-preview__title mt-6 max-w-[14ch] text-3xl leading-[1.04] font-extrabold tracking-tight text-white uppercase drop-shadow-[0_0_18px_rgba(255,255,255,.25)] sm:text-4xl">
               Turning complex ideas into{" "}
@@ -158,13 +160,6 @@ export default function AboutPreview({ step = 0, moved = false, shown = false, s
           </div>
         </div>
       </div>
-
-      {/* One or two lines about me, only while the timeline is showing */}
-      <p className={`about-preview__bio about-slide--${timelinePhase}`}>
-        {BIO_LINES.map((line) => (
-          <span key={line} className="about-preview__bio-line">{line}</span>
-        ))}
-      </p>
     </section>
   );
 }

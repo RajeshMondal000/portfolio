@@ -250,3 +250,7 @@
     transition: none;
   }
 }
+/* The current position stands out in green */
+.tlv-stop.is-latest .tl-year { color: #34d399; }
+.tlv-stop.is-latest .tl-tag { color: #6ee7b7; border-color: #34d399; }
+.tlv-stop.is-latest .tl-node { border-color: #34d399; background: #34d399; box-shadow: 0 0 16px #10b981; }

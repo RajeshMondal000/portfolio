@@ -3,12 +3,25 @@ import { useEffect, useState } from "react";
 const REPEAT_MS = 20_000;
 const LETTER_MS = 110;
 
-/** Types the section name on arrival, then again every 20 seconds. */
+// Tracked from module load, so a title mounted mid-warp knows it has to wait.
+let warping = false;
+window.addEventListener("cosmic-warp-progress", (event) => {
+  warping = (event as CustomEvent).detail.isTransitioning;
+});
+
+/** Types the section name once the page has landed, then again every 20 seconds. */
 export default function SectionTitle({ text }: { text: string }) {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
     let typing = 0;
+    let start = 0;
+    let repeat = 0;
+    const stop = () => {
+      window.clearTimeout(start);
+      window.clearInterval(typing);
+      window.clearInterval(repeat);
+    };
     const type = () => {
       let i = 0;
       setCount(0);
@@ -18,11 +31,25 @@ export default function SectionTitle({ text }: { text: string }) {
         if (i >= text.length) window.clearInterval(typing);
       }, LETTER_MS);
     };
-    type();
-    const repeat = window.setInterval(type, REPEAT_MS);
+    // the short delay lets a warp that is just starting cancel it
+    const begin = () => {
+      stop();
+      start = window.setTimeout(() => {
+        type();
+        repeat = window.setInterval(type, REPEAT_MS);
+      }, 200);
+    };
+    const onWarp = (event: Event) => {
+      if ((event as CustomEvent).detail.isTransitioning) {
+        stop();
+        setCount(0);
+      } else begin();
+    };
+    if (!warping) begin();
+    window.addEventListener("cosmic-warp-progress", onWarp);
     return () => {
-      window.clearInterval(typing);
-      window.clearInterval(repeat);
+      stop();
+      window.removeEventListener("cosmic-warp-progress", onWarp);
     };
   }, [text]);
 
