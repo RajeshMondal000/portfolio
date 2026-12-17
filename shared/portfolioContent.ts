@@ -15,7 +15,7 @@
 export const portfolioIdentity = {
     name: "Rajesh Mondal",
     location: "Kolkata, India",
-    email: "rajeshmondal10102004@gmail.com",
+    email: "mondalrajesh10102004@gmail.com",
     github: "https://github.com/RajeshMondal000",
     linkedin: "https://www.linkedin.com/in/rajeshmondal000/",
 };
