@@ -90,52 +90,25 @@
   will-change: transform, filter, opacity;
 }
 
-.fc-card-module {
-  position: absolute;
-  top: -1.1rem;
-  left: 0.3rem;
-  color: #8fe8f7;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.58rem;
-  letter-spacing: 0.2em;
-}
-
-.fc-card-frame {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border: 1.5px solid rgb(103 232 249 / 0.7);
-  background: #04101d;
-  box-shadow: 0 0 18px rgb(34 211 238 / 0.35), inset 0 0 14px rgb(34 211 238 / 0.12);
-}
-
-.fc-card.is-center-focus .fc-card-frame {
-  border-color: #8cf3ff;
-  box-shadow: 0 0 30px rgb(34 211 238 / 0.6), inset 0 0 16px rgb(34 211 238 / 0.18);
-}
-
-.fc-card-frame img {
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-  object-fit: cover;
-  object-position: top;
-}
-
-.fc-card-title {
-  padding: 0.35rem 0.6rem;
-  border-top: 1px solid rgb(103 232 249 / 0.35);
-  background: rgb(3 14 29 / 0.92);
-  color: #d9f7ff;
-  font-family: "Oxanium", "Space Grotesk", sans-serif;
-  font-size: 0.7rem;
-  text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+/* Holder frame (ProjectFrame.tsx): the image sits under an SVG bezel */
+.pf { position: relative; width: 100%; height: 100%; }
+.pf-screen { position: absolute; display: block; border-radius: 1.2%; object-fit: cover; object-position: top; background: #04101d; }
+.pf-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--pf-a) 55%, transparent)); }
+.fc-card.is-center-focus .pf-svg { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--pf-a) 85%, transparent)); }
+.pf-tint { fill: var(--pf-a); opacity: 0.08; }
+.pf-edge { fill: none; stroke-width: 5; stroke-linejoin: round; }
+.pf-edge--inner { stroke-width: 3; opacity: 0.85; }
+.pf-inset { fill: none; stroke: #000; stroke-opacity: 0.5; stroke-width: 10; }
+.pf-guide path { fill: none; stroke: var(--pf-a); stroke-opacity: 0.55; stroke-width: 3; }
+.pf-trim path { fill: var(--pf-a); fill-opacity: 0.6; }
+.pf-trim .pf-slash, .pf-trim .pf-bars, .pf-trim .pf-glowbar, .pf-trim .pf-ticks, .pf-trim .pf-outer-corner { fill: none; stroke: var(--pf-a); stroke-linecap: round; }
+.pf-trim .pf-slash { stroke: #e6fbff; stroke-width: 7; }
+.pf-trim .pf-bars { stroke-opacity: 0.7; stroke-width: 6; }
+.pf-trim .pf-glowbar { stroke: #e6fbff; stroke-opacity: 0.75; stroke-width: 5; }
+.pf-trim .pf-side { fill: #06121f; stroke: var(--pf-a); stroke-opacity: 0.6; stroke-width: 3; }
+.pf-trim .pf-ticks { stroke-opacity: 0.6; stroke-width: 3; }
+.pf-trim .pf-outer-corner { stroke-opacity: 0.55; stroke-width: 5; }
+.pf-text text { fill: #d9f7ff; font-family: "Oxanium", "IBM Plex Mono", sans-serif; font-size: 36px; font-weight: 500; letter-spacing: 1.5px; }
 
 /* Description panel: star box morphs into plain text, frame is configurable --- */
 .project-scanner-stage .project-projection-panel {
@@ -239,16 +212,6 @@
   .fc-ship {
     width: min(92%, 420px);
     bottom: 0;
-  }
-
-  .fc-card-module {
-    font-size: 0.5rem;
-    top: -0.9rem;
-  }
-
-  .fc-card-title {
-    padding: 0.2rem 0.4rem;
-    font-size: 0.58rem;
   }
 
   .project-scanner-stage .project-projection-column {
@@ -379,26 +342,9 @@
   .fcm-image {
     position: relative;
     flex: 0 0 auto;
-    aspect-ratio: 16 / 9;
-    border-bottom: 1px solid rgb(103 232 249 / 0.4);
-    background: #04101d;
-  }
-
-  .fcm-image img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
-  }
-
-  .fcm-image .fc-card-module {
-    top: 0.4rem;
-    left: 0.5rem;
-    z-index: 1;
-    padding: 0.1rem 0.35rem;
-    border-radius: 4px;
-    background: rgb(3 14 29 / 0.7);
+    padding: 0.3rem 0.3rem 0;
+    aspect-ratio: 2550 / 1510;
+    box-sizing: content-box;
   }
 
   .fcm-body {
@@ -471,10 +417,6 @@
   .fcm-card {
     flex: 0 0 100%;
     scroll-snap-stop: normal;
-  }
-
-  .fcm-image {
-    aspect-ratio: 2 / 1;
   }
 
   .fcm-body {

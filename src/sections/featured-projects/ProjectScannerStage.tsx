@@ -7,6 +7,7 @@ import { spaceAudio } from "../../components/audio/spaceAudio";
 import shipImage from "../../assets/images/featured/spaceship.webp";
 import type { Project } from "../../types";
 import { FEATURED_CONFIG } from "./featuredCarousel.config.ts";
+import ProjectFrame from "./ProjectFrame";
 import "./featured-carousel.css";
 import "./featured-scanner.css";
 
@@ -244,11 +245,7 @@ function ProjectScreen({
       aria-pressed={isSelected}
       aria-label={`${project.title} (${project.category})`}
     >
-      <span className="fc-card-module">MODULE {String(realIndex + 1).padStart(2, "0")}</span>
-      <div className="fc-card-frame" style={{ borderRadius: carousel.borderRadius }}>
-        <img src={project.image} alt="" loading="lazy" draggable={false} />
-        <span className="fc-card-title">{project.title}</span>
-      </div>
+      <ProjectFrame project={project} index={realIndex} />
     </button>
   );
 }
@@ -546,8 +543,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
           {projects.map((project, index) => (
             <article className="fcm-card" key={project.slug}>
               <div className="fcm-image">
-                <span className="fc-card-module">MODULE {String(index + 1).padStart(2, "0")}</span>
-                <img src={project.image} alt="" loading="lazy" decoding="async" draggable={false} />
+                <ProjectFrame project={project} index={index} />
               </div>
               <div className="fcm-body">
                 <PanelContent project={project} />

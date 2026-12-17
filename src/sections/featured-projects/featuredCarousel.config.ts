@@ -39,15 +39,33 @@ export const FEATURED_CONFIG = {
     opacity: 0.4,
   },
 
+  /** The sci-fi holder drawn around every project screen (ProjectFrame.tsx) */
+  frame: {
+    /** [main colour, second colour] per screen; the list repeats for more projects. */
+    accents: [
+      ["#22d3ee", "#3b82f6"], // cyan to blue
+      ["#2dd4bf", "#22c55e"], // teal to green
+      ["#a78bfa", "#ec4899"], // violet to pink
+      ["#fb923c", "#facc15"], // orange to gold
+    ],
+    /** Text after "[ MODULE 01 // ... ]" in the top-left corner. */
+    headerLabel: "PROJECT PREVIEW",
+    /** Top-right text: "[ STATUS: ... ]". */
+    status: "ONLINE",
+    /** Bottom-right text. */
+    footerLabel: "PROJECT // DEMO",
+    /** Glass reflection and scanlines over the screen. */
+    glare: true,
+  },
+
   /** The horizontally scrollable project screens */
   carousel: {
     /** Vertical position of the centre screen, % from the top of the left column. */
     centerYPercent: 39,
     /** Centre (focused) screen size in px. */
-    cardWidth: 500,
-    cardHeight: 270,
-    /** Screen corner radius in px. */
-    borderRadius: 12,
+    cardWidth: 540,
+    /** Keep this about cardWidth / 1.69 so the holder frame is not stretched. */
+    cardHeight: 320,
     /** Camera depth in px. Lower = stronger 3D distortion on the side screens. */
     perspective: 1100,
   },
