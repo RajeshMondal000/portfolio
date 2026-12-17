@@ -37,8 +37,6 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    -webkit-mask-image: linear-gradient(#000 85%, transparent 99%);
-    mask-image: linear-gradient(#000 85%, transparent 99%);
 }
 
 .giant-art {
@@ -176,7 +174,7 @@
 .giant-card>button {
     display: block;
     width: 100%;
-    padding: .4cqw;
+    padding: 0;
     cursor: zoom-in;
     border: 0;
     border-radius: 0;
@@ -201,38 +199,42 @@
     justify-content: center;
     gap: .38em;
 
-    padding: .42em 1em;
+    padding: .42em 1em !important;
     min-height: 2.25em;
-
-    border-radius: 999px;
 
     font-size: clamp(11px, 1.05cqw, 15px);
     font-weight: 650;
 
-    color: #fff;
+    color: #fff !important;
     white-space: nowrap;
     cursor: pointer;
 
     translate: -50% -50%;
 
-    transition:
-        opacity .8s,
-        transform 1s cubic-bezier(.2, .9, .2, 1),
-        filter 1s,
-        visibility 1s;
+    transition: opacity .8s, transform 1s cubic-bezier(.2, .9, .2, 1), filter 1s, visibility 1s !important;
 }
 
-.pill-blue {
-    background: linear-gradient(#2d8fe8, #175aa8);
-    border: 1px solid rgb(130 205 255 / .65);
-    box-shadow: 0 0 24px rgb(56 160 255 / .55);
+.giant-pill.pill-red,
+.giant-pill.pill-blue {
+    --glow: #39ff14;
+    left: 15.4%;
+    background: var(--frame) center / 100% 100% no-repeat !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    filter: hue-rotate(-70deg) drop-shadow(0 0 8px color-mix(in srgb, var(--glow) 75%, transparent)) !important;
 }
 
-.pill-download { left: 15.4%; }
-.pill-view { left: 83.9%; }
-.resume-neon { --glow: #39ff14; filter: hue-rotate(-85deg) saturate(1.35) drop-shadow(0 0 9px #39ff14) !important; }
-.resume-neon:hover,
-.resume-neon:focus-visible { filter: hue-rotate(-85deg) saturate(1.5) drop-shadow(0 0 14px #39ff14) !important; }
+.giant-pill.pill-red:hover,
+.giant-pill.pill-blue:hover {
+    filter: hue-rotate(-70deg) brightness(1.2) drop-shadow(0 0 13px var(--glow)) !important;
+}
+
+.giant-pill.pill-blue {
+    left: 83.9%;
+}
 
 /* Portrait screens: the tall giant holds the resume above its cupped hands. */
 .giant-box[data-mode="tall"] {
@@ -266,11 +268,11 @@
     padding: .42em .95em;
 }
 
-.giant-box[data-mode="tall"] .pill-download {
+.giant-box[data-mode="tall"] .pill-red {
     left: 29%;
 }
 
-.giant-box[data-mode="tall"] .pill-view {
+.giant-box[data-mode="tall"] .pill-blue {
     left: 71%;
 }
 

@@ -7,7 +7,7 @@ import { resume } from "../../data/resume";
 import art from "../../assets/images/resume/giant.webp";
 import artTall from "../../assets/images/resume/giant-portrait.webp";
 import page from "../../assets/images/resume/resume-preview.webp";
-import { artReveal, createGiant, TALL, WIDE } from "./giantCanvas";
+import { artReveal, createGiant, nebulaScale, TALL, WIDE } from "./giantCanvas";
 import SkillRings from "./SkillRings";
 import ResumeViewer from "./ResumeViewer";
 import "./resume.css";
@@ -27,8 +27,12 @@ export default function ResumeSection() {
     if (!stage || !canvas) return;
 
     let draw: ReturnType<typeof createGiant> = null;
+    let lastReveal = -1;
+    let lastDraw = 0;
     let current: typeof WIDE | null = null;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     let frame = 0;
     let start = 0;
     let visits = 0;
@@ -39,12 +43,25 @@ export default function ResumeSection() {
       if (artRef.current) {
         // The painted giant condenses out of the gas: blurred and glowing at first.
         const v = artReveal(time);
-        artRef.current.style.opacity = String(v);
-        artRef.current.style.filter = `blur(${((1 - v) * 10).toFixed(1)}px) brightness(${(1 + (1 - v) * 0.9).toFixed(2)})`;
+        if (v !== lastReveal) {
+          lastReveal = v;
+          artRef.current.style.opacity = String(v);
+          // The blur is costly on phones, so only the wide view gets it, and only while it fades in.
+          artRef.current.style.filter =
+            v >= 1 || current === TALL
+              ? "none"
+              : `blur(${((1 - v) * 10).toFixed(1)}px) brightness(${(1 + (1 - v) * 0.9).toFixed(2)})`;
+        }
       }
       setShown(!draw || time > 3.4);
     };
     const tick = (now: number) => {
+      // Once the painted giant covers the gas, the nebula only needs a gentle ~15 fps drift.
+      if (time > 5.2 && now - lastDraw < 66) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      lastDraw = now;
       if (!start) start = now;
       // Full length the first time, quicker on return visits.
       const t = (now - start) / 1000;
@@ -85,12 +102,16 @@ export default function ResumeSection() {
         draw = createGiant(canvas, variant);
         setTall(variant === TALL);
       }
-      const fit = Math.min(stage.clientWidth / variant.W, stage.clientHeight / variant.H);
+      const fit = Math.min(
+        stage.clientWidth / variant.W,
+        stage.clientHeight / variant.H,
+      );
       boxRef.current.style.width = `${variant.W * fit}px`;
       boxRef.current.style.height = `${variant.H * fit}px`;
       // Nebula gas is soft, so a lower resolution looks the same and runs faster.
-      canvas.width = Math.ceil(variant.W * fit * 0.65);
-      canvas.height = Math.ceil(variant.H * fit * 0.65);
+      const scale = nebulaScale(variant.W * fit, variant.H * fit);
+      canvas.width = Math.ceil(variant.W * fit * scale);
+      canvas.height = Math.ceil(variant.H * fit * scale);
       render();
     });
     observer.observe(stage);
@@ -104,31 +125,34 @@ export default function ResumeSection() {
     const COOLDOWN_MS = 10000;
     let leftAt = -Infinity;
     let elapsedMs = 0;
-    const viewObserver = new IntersectionObserver(([entry]) => {
-      if (!phone.matches || reduce) return;
-      if (entry.isIntersecting) {
-        if (frame) return;
-        const cooling = performance.now() - leftAt < COOLDOWN_MS;
-        if (cooling && time > 3.4) return;
-        if (cooling && elapsedMs > 0) {
-          frame = requestAnimationFrame((now) => {
-            start = now - elapsedMs;
-            tick(now);
-          });
+    const viewObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (!phone.matches || reduce) return;
+        if (entry.isIntersecting) {
+          if (frame) return;
+          const cooling = performance.now() - leftAt < COOLDOWN_MS;
+          if (cooling && time > 3.4) return;
+          if (cooling && elapsedMs > 0) {
+            frame = requestAnimationFrame((now) => {
+              start = now - elapsedMs;
+              tick(now);
+            });
+          } else {
+            visits += 1;
+            start = 0;
+            elapsedMs = 0;
+            frame = requestAnimationFrame(tick);
+          }
+        } else if (frame) {
+          elapsedMs = start ? performance.now() - start : 0;
+          leftAt = performance.now();
+          stop();
         } else {
-          visits += 1;
-          start = 0;
-          elapsedMs = 0;
-          frame = requestAnimationFrame(tick);
+          leftAt = performance.now();
         }
-      } else if (frame) {
-        elapsedMs = start ? performance.now() - start : 0;
-        leftAt = performance.now();
-        stop();
-      } else {
-        leftAt = performance.now();
-      }
-    }, { threshold: 0.15 });
+      },
+      { threshold: 0.15 },
+    );
     viewObserver.observe(stage);
     return () => {
       stop();
@@ -146,40 +170,72 @@ export default function ResumeSection() {
   }, [reading]);
 
   return (
-    <section id={SECTION_IDS.resume} aria-label="Resume" tabIndex={-1} className="outline-none">
+    <section
+      id={SECTION_IDS.resume}
+      aria-label="Resume"
+      tabIndex={-1}
+      className="outline-none"
+    >
       <div ref={stageRef} className="giant-stage">
         <h2 className="giant-heading">Resume</h2>
-        <div ref={boxRef} className="giant-box" data-mode={tall ? "tall" : "wide"}>
+        <div
+          ref={boxRef}
+          className="giant-box"
+          data-mode={tall ? "tall" : "wide"}
+        >
           <SkillRings visible={shown} />
           <canvas ref={canvasRef} aria-hidden="true" />
           <div className="giant-art">
-            <img ref={artRef} src={tall ? artTall : art} alt="" aria-hidden="true" style={{ opacity: 0 }} />
+            <img
+              ref={artRef}
+              src={tall ? artTall : art}
+              alt=""
+              aria-hidden="true"
+              style={{ opacity: 0 }}
+            />
           </div>
           <div className={`giant-card ${shown ? "is-shown" : ""}`}>
-            <button type="button" className="resume-preview-button" onClick={() => setReading(true)} aria-label="Read the full resume">
+            <button
+              type="button"
+              className="resume-preview-button"
+              onClick={() => setReading(true)}
+              aria-label="Read the full resume"
+            >
               <img src={page} alt="Preview of Rajesh Mondal's resume" />
             </button>
           </div>
           <a
-            className={`giant-pill hud-btn resume-neon pill-download ${shown ? "is-shown" : ""}`}
+            className={`giant-pill pill-red ${shown ? "is-shown" : ""}`}
             href={resume.pdf}
             download="Rajesh-Mondal-Resume.pdf"
           >
             <Download size="1.1em" aria-hidden="true" /> Download
           </a>
-          <button type="button" className={`giant-pill pill-blue resume-neon pill-view ${shown ? "is-shown" : ""}`} onClick={() => setReading(true)}>
+          <button
+            type="button"
+            className={`giant-pill pill-blue ${shown ? "is-shown" : ""}`}
+            onClick={() => setReading(true)}
+          >
             <Eye size="1.1em" aria-hidden="true" /> View
           </button>
         </div>
       </div>
 
-      {reading && createPortal(
-        <div className="resume-reader" role="dialog" aria-modal="true" aria-label="Resume">
-          <button type="button" autoFocus onClick={() => setReading(false)}>Close</button>
-          <ResumeViewer />
-        </div>,
-        document.body,
-      )}
+      {reading &&
+        createPortal(
+          <div
+            className="resume-reader"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Resume"
+          >
+            <button type="button" autoFocus onClick={() => setReading(false)}>
+              Close
+            </button>
+            <ResumeViewer />
+          </div>,
+          document.body,
+        )}
     </section>
   );
 }
