@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, Crosshair, Radio, Sparkles } from "lucide-react";
+import { Check, Crosshair, Radio, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
