@@ -1,4 +1,4 @@
-import { Check, Crosshair, Radio, Sparkles } from "lucide-react";
+import { ArrowUpRight, Check, Crosshair, Radio, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
@@ -55,9 +55,11 @@ function Lightbox({ project, onClose }: { project: Project; onClose: () => void 
         <img src={project.image} alt={project.title} />
       </button>
       <div className="lightbox-actions" onClick={(e) => e.stopPropagation()}>
-        {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer">GitHub</a>}
-        <Link to={`/projects/${project.slug}`}>More details</Link>
-        {project.demo && <a href={project.demo} target="_blank" rel="noopener noreferrer">Live Website</a>}
+        {project.demo && (
+          <a href={project.demo} target="_blank" rel="noopener noreferrer">
+            Try for yourself
+          </a>
+        )}
       </div>
     </div>,
     document.body,
@@ -297,7 +299,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
-  const kickRef = useRef<() => void>(() => {});
+  const kickRef = useRef<() => void>(() => { });
   // Card poses are written straight to the DOM while spinning; React only
   // re-renders when the selection or phase changes.
   const [scrollPos, setScrollPos] = useState<number>(initialIndex);
@@ -404,16 +406,16 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
     const viewport = viewportRef.current;
     const observer = viewport && typeof IntersectionObserver !== "undefined"
       ? new IntersectionObserver(([entry]) => {
-          visible = entry.isIntersecting;
-          if (visible) kick();
-        })
+        visible = entry.isIntersecting;
+        if (visible) kick();
+      })
       : null;
     if (viewport) observer?.observe(viewport);
 
     kick();
     return () => {
       observer?.disconnect();
-      kickRef.current = () => {};
+      kickRef.current = () => { };
       running = false;
       window.cancelAnimationFrame(rafId);
     };

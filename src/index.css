@@ -586,7 +586,7 @@ button[aria-label*="sound" i] {
 }
 
 .lightbox-actions a {
-  padding: 0.7rem 1.4rem;
+  padding: 0.55rem 2rem;
   border: 1px solid #22d3ee;
   border-radius: 999px;
   color: #e8f9ff;

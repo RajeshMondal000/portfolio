@@ -91,24 +91,120 @@
 }
 
 /* Holder frame (ProjectFrame.tsx): the image sits under an SVG bezel */
-.pf { position: relative; width: 100%; height: 100%; }
-.pf-screen { position: absolute; display: block; border-radius: 1.2%; object-fit: cover; object-position: top; background: #04101d; }
-.pf-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--pf-a) 55%, transparent)); }
-.fc-card.is-center-focus .pf-svg { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--pf-a) 85%, transparent)); }
-.pf-tint { fill: var(--pf-a); opacity: 0.08; }
-.pf-edge { fill: none; stroke-width: 5; stroke-linejoin: round; }
-.pf-edge--inner { stroke-width: 3; opacity: 0.85; }
-.pf-inset { fill: none; stroke: #000; stroke-opacity: 0.5; stroke-width: 10; }
-.pf-guide path { fill: none; stroke: var(--pf-a); stroke-opacity: 0.55; stroke-width: 3; }
-.pf-trim path { fill: var(--pf-a); fill-opacity: 0.6; }
-.pf-trim .pf-slash, .pf-trim .pf-bars, .pf-trim .pf-glowbar, .pf-trim .pf-ticks, .pf-trim .pf-outer-corner { fill: none; stroke: var(--pf-a); stroke-linecap: round; }
-.pf-trim .pf-slash { stroke: #e6fbff; stroke-width: 7; }
-.pf-trim .pf-bars { stroke-opacity: 0.7; stroke-width: 6; }
-.pf-trim .pf-glowbar { stroke: #e6fbff; stroke-opacity: 0.75; stroke-width: 5; }
-.pf-trim .pf-side { fill: #06121f; stroke: var(--pf-a); stroke-opacity: 0.6; stroke-width: 3; }
-.pf-trim .pf-ticks { stroke-opacity: 0.6; stroke-width: 3; }
-.pf-trim .pf-outer-corner { stroke-opacity: 0.55; stroke-width: 5; }
-.pf-text text { fill: #d9f7ff; font-family: "Oxanium", "IBM Plex Mono", sans-serif; font-size: 36px; font-weight: 500; letter-spacing: 1.5px; }
+.pf {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.pf-screen {
+  position: absolute;
+  display: block;
+  border-radius: 1.2%;
+  object-fit: cover;
+  object-position: top;
+  background: #04101d;
+}
+
+.pf-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--pf-a) 55%, transparent));
+}
+
+.fc-card.is-center-focus .pf-svg {
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--pf-a) 85%, transparent));
+}
+
+.pf-tint {
+  fill: var(--pf-a);
+  opacity: 0.08;
+}
+
+.pf-edge {
+  fill: none;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.pf-edge--inner {
+  stroke-width: 3;
+  opacity: 0.85;
+}
+
+.pf-inset {
+  fill: none;
+  stroke: #000;
+  stroke-opacity: 0.5;
+  stroke-width: 10;
+}
+
+.pf-guide path {
+  fill: none;
+  stroke: var(--pf-a);
+  stroke-opacity: 0.55;
+  stroke-width: 3;
+}
+
+.pf-trim path {
+  fill: var(--pf-a);
+  fill-opacity: 0.6;
+}
+
+.pf-trim .pf-slash,
+.pf-trim .pf-bars,
+.pf-trim .pf-glowbar,
+.pf-trim .pf-ticks,
+.pf-trim .pf-outer-corner {
+  fill: none;
+  stroke: var(--pf-a);
+  stroke-linecap: round;
+}
+
+.pf-trim .pf-slash {
+  stroke: #e6fbff;
+  stroke-width: 7;
+}
+
+.pf-trim .pf-bars {
+  stroke-opacity: 0.7;
+  stroke-width: 6;
+}
+
+.pf-trim .pf-glowbar {
+  stroke: #e6fbff;
+  stroke-opacity: 0.75;
+  stroke-width: 5;
+}
+
+.pf-trim .pf-side {
+  fill: #06121f;
+  stroke: var(--pf-a);
+  stroke-opacity: 0.6;
+  stroke-width: 3;
+}
+
+.pf-trim .pf-ticks {
+  stroke-opacity: 0.6;
+  stroke-width: 3;
+}
+
+.pf-trim .pf-outer-corner {
+  stroke-opacity: 0.55;
+  stroke-width: 5;
+}
+
+.pf-text text {
+  fill: #d9f7ff;
+  font-family: "Oxanium", "IBM Plex Mono", sans-serif;
+  font-size: 36px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+}
 
 /* Description panel: star box morphs into plain text, frame is configurable --- */
 .project-scanner-stage .project-projection-panel {
@@ -344,15 +440,57 @@
     pointer-events: none;
   }
 
-  .fcm-frame svg { display: block; overflow: visible; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--pf-a) 40%, transparent)); }
-  .fcm-frame-body { fill: rgb(4 16 32 / 0.93); }
-  .fcm-frame-edge { fill: none; stroke-width: 1.8; stroke-linejoin: round; }
-  .fcm-frame-inner { fill: none; stroke: var(--pf-a); stroke-opacity: 0.3; stroke-width: 1; }
-  .fcm-frame-trim path { fill: var(--pf-a); fill-opacity: 0.65; }
-  .fcm-frame-trim .fcm-frame-slash, .fcm-frame-trim .fcm-frame-corner { fill: none; stroke-linecap: round; }
-  .fcm-frame-trim .fcm-frame-slash { stroke: #e6fbff; stroke-width: 1.6; }
-  .fcm-frame-trim .fcm-frame-corner { stroke: var(--pf-a); stroke-opacity: 0.55; stroke-width: 1.4; }
-  .fcm-frame-text text { fill: #d9f7ff; font-family: "Oxanium", "IBM Plex Mono", sans-serif; font-weight: 500; letter-spacing: 0.8px; }
+  .fcm-frame svg {
+    display: block;
+    overflow: visible;
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--pf-a) 40%, transparent));
+  }
+
+  .fcm-frame-body {
+    fill: rgb(4 16 32 / 0.93);
+  }
+
+  .fcm-frame-edge {
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+
+  .fcm-frame-inner {
+    fill: none;
+    stroke: var(--pf-a);
+    stroke-opacity: 0.3;
+    stroke-width: 1;
+  }
+
+  .fcm-frame-trim path {
+    fill: var(--pf-a);
+    fill-opacity: 0.65;
+  }
+
+  .fcm-frame-trim .fcm-frame-slash,
+  .fcm-frame-trim .fcm-frame-corner {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .fcm-frame-trim .fcm-frame-slash {
+    stroke: #e6fbff;
+    stroke-width: 1.6;
+  }
+
+  .fcm-frame-trim .fcm-frame-corner {
+    stroke: var(--pf-a);
+    stroke-opacity: 0.55;
+    stroke-width: 1.4;
+  }
+
+  .fcm-frame-text text {
+    fill: #d9f7ff;
+    font-family: "Oxanium", "IBM Plex Mono", sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.8px;
+  }
 
   .fcm-image {
     position: relative;
@@ -530,16 +668,103 @@
     height: 12px;
   }
 }
+
 @media (max-width: 900px) {
-  .fcm-list { display: flex; flex-direction: column; gap: 1.25rem; padding: 0.25rem 0.75rem; }
-  .fcm-list .fcm-card { flex: none; }
+  .fcm-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 0.25rem 0.75rem;
+  }
+
+  .fcm-list .fcm-card {
+    flex: none;
+  }
 }
 
 
 /* Phone image viewer (MobileImageViewer.tsx) */
-.pan-viewer { position: fixed; inset: 0; z-index: 200; background: rgb(2 8 18 / 0.95); overscroll-behavior: contain; }
-.pan-scroll { display: flex; width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; scrollbar-width: none; }
-.pan-scroll::-webkit-scrollbar { display: none; }
-.pan-scroll img { flex: none; max-width: none; height: auto; margin: auto 0; user-select: none; -webkit-user-drag: none; }
-.pan-hint { position: absolute; top: 1rem; left: 0; right: 0; z-index: 1; margin: 0; text-align: center; color: #8fe8f7; font: 500 0.75rem "IBM Plex Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase; pointer-events: none; animation: pan-hint-fade 3.2s forwards; }
-@keyframes pan-hint-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.pan-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgb(2 8 18 / 0.95);
+  overscroll-behavior: contain;
+}
+
+.pan-scroll {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+}
+
+.pan-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.pan-scroll img {
+  flex: none;
+  max-width: none;
+  height: auto;
+  margin: auto 0;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.pan-hint {
+  position: absolute;
+  top: 1rem;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  margin: 0;
+  text-align: center;
+  color: #8fe8f7;
+  font: 500 0.75rem "IBM Plex Mono", monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  pointer-events: none;
+  animation: pan-hint-fade 3.2s forwards;
+}
+
+@keyframes pan-hint-fade {
+
+  0%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.pan-try {
+  position: absolute;
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.8rem;
+  transform: translateX(-50%);
+  color: #eafcff;
+  font: 700 0.95rem "Oxanium", "Space Grotesk", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  border: 1px solid rgb(103 232 249 / 0.85);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgb(14 116 144 / 0.95), rgb(37 99 235 / 0.95));
+  box-shadow: 0 0 22px rgb(34 211 238 / 0.45), 0 6px 18px rgb(0 0 0 / 0.5);
+}
+
+.pan-try:active {
+  filter: brightness(1.2);
+}
