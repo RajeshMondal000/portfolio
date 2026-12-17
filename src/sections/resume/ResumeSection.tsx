@@ -161,13 +161,13 @@ export default function ResumeSection() {
             </button>
           </div>
           <a
-            className={`giant-pill pill-red ${shown ? "is-shown" : ""}`}
+            className={`giant-pill hud-btn pill-download ${shown ? "is-shown" : ""}`}
             href={resume.pdf}
             download="Rajesh-Mondal-Resume.pdf"
           >
             <Download size="1.1em" aria-hidden="true" /> Download
           </a>
-          <button type="button" className={`giant-pill pill-blue ${shown ? "is-shown" : ""}`} onClick={() => setReading(true)}>
+          <button type="button" className={`giant-pill pill-blue pill-view ${shown ? "is-shown" : ""}`} onClick={() => setReading(true)}>
             <Eye size="1.1em" aria-hidden="true" /> View
           </button>
         </div>

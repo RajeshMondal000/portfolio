@@ -222,19 +222,14 @@
         visibility 1s;
 }
 
-.pill-red {
-    left: 15.4%;
-    background: linear-gradient(#d9363e, #a61b22);
-    border: 1px solid rgb(255 130 130 / .65);
-    box-shadow: 0 0 24px rgb(239 68 68 / .55);
-}
-
 .pill-blue {
-    left: 83.9%;
     background: linear-gradient(#2d8fe8, #175aa8);
     border: 1px solid rgb(130 205 255 / .65);
     box-shadow: 0 0 24px rgb(56 160 255 / .55);
 }
+
+.pill-download { left: 15.4%; }
+.pill-view { left: 83.9%; }
 
 /* Portrait screens: the tall giant holds the resume above its cupped hands. */
 .giant-box[data-mode="tall"] {
@@ -268,11 +263,11 @@
     padding: .42em .95em;
 }
 
-.giant-box[data-mode="tall"] .pill-red {
+.giant-box[data-mode="tall"] .pill-download {
     left: 29%;
 }
 
-.giant-box[data-mode="tall"] .pill-blue {
+.giant-box[data-mode="tall"] .pill-view {
     left: 71%;
 }
 
