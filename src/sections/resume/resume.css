@@ -178,10 +178,10 @@
     width: 100%;
     padding: .4cqw;
     cursor: zoom-in;
-    border: 1px solid rgb(125 230 255 / .8);
-    border-radius: 8px;
-    background: rgb(75 227 245 / .15);
-    box-shadow: 0 0 30px rgb(75 227 245 / .45);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
 }
 
 .giant-card img {
@@ -230,6 +230,9 @@
 
 .pill-download { left: 15.4%; }
 .pill-view { left: 83.9%; }
+.resume-neon { --glow: #39ff14; filter: hue-rotate(-85deg) saturate(1.35) drop-shadow(0 0 9px #39ff14) !important; }
+.resume-neon:hover,
+.resume-neon:focus-visible { filter: hue-rotate(-85deg) saturate(1.5) drop-shadow(0 0 14px #39ff14) !important; }
 
 /* Portrait screens: the tall giant holds the resume above its cupped hands. */
 .giant-box[data-mode="tall"] {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 
 import { attachSpaceAudioListeners, spaceAudio } from "./spaceAudio";
@@ -10,18 +10,33 @@ import { attachSpaceAudioListeners, spaceAudio } from "./spaceAudio";
  * with this control. Cosmic route-warp audio has been removed entirely.
  */
 export default function CosmicAudioController() {
+  const controlRef = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => attachSpaceAudioListeners(), []);
 
-  const toggleSound = () => {
+  const toggleSound = useCallback(() => {
     const nextEnabled = !enabled;
     setEnabled(nextEnabled);
     spaceAudio.setEnabled(nextEnabled);
-  };
+  }, [enabled]);
+
+  useEffect(() => {
+    const handleBackgroundClick = (event: PointerEvent) => {
+      const control = controlRef.current;
+      if (!control) return;
+      const bounds = control.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) return;
+      if ((event.target as Element | null)?.closest?.("a, button, input, textarea, select, [role='button'], [contenteditable='true']")) return;
+      toggleSound();
+    };
+
+    document.addEventListener("pointerdown", handleBackgroundClick, true);
+    return () => document.removeEventListener("pointerdown", handleBackgroundClick, true);
+  }, [toggleSound]);
 
   return (
-    <div className="fixed bottom-5 left-5 z-[70] hidden md:block">
+    <div ref={controlRef} className="fixed bottom-[1.5rem] left-5 z-0 hidden origin-bottom-left scale-80 opacity-60 md:block">
       <button
         type="button"
         onClick={toggleSound}
@@ -29,7 +44,7 @@ export default function CosmicAudioController() {
         aria-pressed={enabled}
         title={enabled ? "Sound effects enabled" : "Enable sound effects"}
         className={[
-          "inline-flex items-center gap-2 rounded-full border px-3 py-2",
+          "inline-flex items-center gap-2 rounded-full border px-1 py-2",
           "font-mono text-[10px] font-semibold uppercase tracking-[0.14em]",
           "backdrop-blur-md transition duration-200",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300",

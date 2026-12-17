@@ -156,18 +156,18 @@ export default function ResumeSection() {
             <img ref={artRef} src={tall ? artTall : art} alt="" aria-hidden="true" style={{ opacity: 0 }} />
           </div>
           <div className={`giant-card ${shown ? "is-shown" : ""}`}>
-            <button type="button" onClick={() => setReading(true)} aria-label="Read the full resume">
+            <button type="button" className="resume-preview-button" onClick={() => setReading(true)} aria-label="Read the full resume">
               <img src={page} alt="Preview of Rajesh Mondal's resume" />
             </button>
           </div>
           <a
-            className={`giant-pill hud-btn pill-download ${shown ? "is-shown" : ""}`}
+            className={`giant-pill hud-btn resume-neon pill-download ${shown ? "is-shown" : ""}`}
             href={resume.pdf}
             download="Rajesh-Mondal-Resume.pdf"
           >
             <Download size="1.1em" aria-hidden="true" /> Download
           </a>
-          <button type="button" className={`giant-pill pill-blue pill-view ${shown ? "is-shown" : ""}`} onClick={() => setReading(true)}>
+          <button type="button" className={`giant-pill pill-blue resume-neon pill-view ${shown ? "is-shown" : ""}`} onClick={() => setReading(true)}>
             <Eye size="1.1em" aria-hidden="true" /> View
           </button>
         </div>

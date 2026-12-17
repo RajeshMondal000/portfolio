@@ -18,19 +18,18 @@ const valid = (v: Partial<VisitorLocation> | null): v is VisitorLocation =>
  * 2) ipwho.is  - free, keyless fallback (local dev / if the function is missing)
  */
 export function useVisitorLocation() {
-  const [location, setLocation] = useState<VisitorLocation | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
+  const [location, setLocation] = useState<VisitorLocation | null>(() => {
     try {
       const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) ?? "null");
-      if (valid(cached)) {
-        setLocation(cached);
-        return;
-      }
+      return valid(cached) ? cached : null;
     } catch {
-      /* ignore */
+      return null;
     }
+  });
+
+  useEffect(() => {
+    if (location) return;
+    let cancelled = false;
 
     const load = async (): Promise<VisitorLocation | null> => {
       try {
@@ -64,7 +63,7 @@ export function useVisitorLocation() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [location]);
 
   return location;
 }

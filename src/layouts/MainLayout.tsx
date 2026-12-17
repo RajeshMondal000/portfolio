@@ -198,8 +198,8 @@ export default function MainLayout() {
           id="main-content"
           className={[
             isHomePage
-              ? "relative h-full min-h-0 overflow-hidden pt-16"
-              : "min-h-screen pt-16",
+              ? "relative z-10 h-full min-h-0 overflow-hidden pt-16"
+              : "relative z-10 min-h-screen pt-16",
             routeWarping ? "route-warp-arrival" : "",
           ].filter(Boolean).join(" ")}
           tabIndex={-1}
