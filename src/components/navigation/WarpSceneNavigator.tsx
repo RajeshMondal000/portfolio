@@ -1,7 +1,7 @@
 import SectionTitle from "../common/SectionTitle";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigationType } from "react-router-dom";
 
 import { WARP_DURATION_MS, warpEase } from "../background/warp";
 import type { SectionId } from "../../constants/sections";
@@ -138,8 +138,12 @@ const MOBILE_TITLES: Record<string, string> = {
   contact: "Contact",
 };
 
+/** Where the phone was scrolled to, so coming back from a project page returns there (not to the hero). */
+let savedMobilePosition: { index: number; offset: number } | null = null;
+
 export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) {
   const location = useLocation();
+  const navigationType = useNavigationType();
   const rootRef = useRef<HTMLDivElement>(null);
   const initialSceneIndex = getInitialSceneIndex(scenes, location.hash);
   const activeIndexRef = useRef(initialSceneIndex);
@@ -545,10 +549,65 @@ export default function WarpSceneNavigator({ scenes }: WarpSceneNavigatorProps) 
     const target = getInitialSceneIndex(scenesRef.current, location.hash);
     const first = !mobileInitRef.current;
     mobileInitRef.current = true;
+
+    // Back from a project page (browser back / swipe back): return to where the person was.
+    const saved = savedMobilePosition;
+    const root = rootRef.current;
+    if (first && navigationType === "POP" && !location.hash && saved && root) {
+      let moved = false;
+      const onTouch = () => { moved = true; };
+      root.addEventListener("touchstart", onTouch, { once: true, passive: true });
+      root.style.visibility = "hidden";
+      activeIndexRef.current = saved.index;
+      setActiveIndex(saved.index);
+      setMounted((prev) => {
+        const next = new Set(prev);
+        for (let i = 0; i <= Math.min(saved.index + 1, scenesRef.current.length - 1); i++) next.add(i);
+        return next;
+      });
+      const apply = () => {
+        if (moved) return;
+        const el = root.querySelector<HTMLElement>(`[data-mobile-scene="${saved.index}"]`);
+        if (el) root.scrollTo({ top: el.offsetTop + saved.offset, behavior: "instant" });
+      };
+      const timers = [
+        window.setTimeout(() => { apply(); root.style.visibility = ""; }, 120),
+        window.setTimeout(apply, 450),
+        window.setTimeout(apply, 900),
+      ];
+      return () => {
+        timers.forEach((id) => window.clearTimeout(id));
+        root.removeEventListener("touchstart", onTouch);
+        root.style.visibility = "";
+      };
+    }
+
     if (first && target === 0) return;
     const frame = window.requestAnimationFrame(() => scrollToScene(target, !first));
     return () => window.cancelAnimationFrame(frame);
-  }, [mobile, location.pathname, location.hash, location.key, scrollToScene]);
+  }, [mobile, location.pathname, location.hash, location.key, navigationType, scrollToScene]);
+
+  // Mobile: remember the scroll position (scene + offset inside it) for "back from project page".
+  useEffect(() => {
+    if (!mobile) return;
+    const root = rootRef.current;
+    if (!root) return;
+    let raf = 0;
+    const save = () => {
+      raf = 0;
+      const index = activeIndexRef.current;
+      const el = root.querySelector<HTMLElement>(`[data-mobile-scene="${index}"]`);
+      if (el && root.style.visibility !== "hidden") savedMobilePosition = { index, offset: root.scrollTop - el.offsetTop };
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(save);
+    };
+    root.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      root.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [mobile]);
 
   // Mobile: track which section is under the middle of the screen, and mount
   // sections shortly before they scroll into view.

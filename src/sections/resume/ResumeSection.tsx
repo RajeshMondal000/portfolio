@@ -37,6 +37,15 @@ export default function ResumeSection() {
     let start = 0;
     let visits = 0;
     let time = reduce ? 9 : 0;
+    // Desktop replay rules: animate on the first visit, when coming straight from Home,
+    // or when the previous animation started at least REPLAY_AFTER_MS ago. Otherwise the
+    // finished giant is simply shown.
+    const REPLAY_AFTER_MS = 40000;
+    const HOME_ENVIRONMENT = "origin";
+    let everAnimated = false;
+    let lastAnimatedAt = -Infinity;
+    let playOnArrival = true;
+    let showFinal = false;
 
     const render = () => {
       draw?.(time);
@@ -65,7 +74,7 @@ export default function ResumeSection() {
       if (!start) start = now;
       // Full length the first time, quicker on return visits.
       const t = (now - start) / 1000;
-      time = visits > 1 ? (t < 2.5 ? t * 1.8 : t + 2) : t;
+      time = showFinal ? 6 + t : visits > 1 ? (t < 2.5 ? t * 1.8 : t + 2) : t;
       render();
       frame = requestAnimationFrame(tick);
     };
@@ -80,13 +89,23 @@ export default function ResumeSection() {
       if (isTransitioning) {
         if (toId === "archive" && fromId !== "archive") {
           stop();
-          time = 0;
+          playOnArrival =
+            !everAnimated ||
+            fromId === HOME_ENVIRONMENT ||
+            performance.now() - lastAnimatedAt >= REPLAY_AFTER_MS;
+          showFinal = !playOnArrival;
+          time = playOnArrival ? 0 : 6;
           render();
         }
       } else if (toId !== "archive") {
         stop();
       } else if (!frame) {
-        visits += 1;
+        if (playOnArrival) {
+          visits += 1;
+          everAnimated = true;
+          lastAnimatedAt = performance.now();
+          showFinal = false;
+        }
         start = 0;
         frame = requestAnimationFrame(tick);
       }
@@ -131,7 +150,8 @@ export default function ResumeSection() {
         if (entry.isIntersecting) {
           if (frame) return;
           const cooling = performance.now() - leftAt < COOLDOWN_MS;
-          if (cooling && time > 3.4) return;
+          showFinal = false;
+        if (cooling && time > 3.4) return;
           if (cooling && elapsedMs > 0) {
             frame = requestAnimationFrame((now) => {
               start = now - elapsedMs;
