@@ -58,6 +58,12 @@ export const FEATURED_CONFIG = {
     glare: true,
   },
 
+  /** Phone only: tapping a project image opens it big so you can drag around it. */
+  mobileViewer: {
+    /** Image width as a multiple of the screen width (2 = 200%, 3 = 300%). */
+    zoom: 2.5,
+  },
+
   /** The horizontally scrollable project screens */
   carousel: {
     /** Vertical position of the centre screen, % from the top of the left column. */

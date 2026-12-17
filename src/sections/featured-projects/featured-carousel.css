@@ -326,25 +326,55 @@
     display: none;
   }
 
+  /* The SVG frame (MobileCardFrame) is the card border; the padding leaves room for its header and footer bands */
   .fcm-card {
+    position: relative;
     flex: 0 0 82%;
     min-width: 0;
     display: flex;
     flex-direction: column;
     scroll-snap-align: center;
-    overflow: hidden;
-    border: 1.5px solid rgb(103 232 249 / 0.65);
-    border-radius: 14px;
-    background: rgb(4 16 32 / 0.94);
-    box-shadow: 0 0 18px rgb(34 211 238 / 0.28), inset 0 0 14px rgb(34 211 238 / 0.08);
+    padding: 2rem 0.95rem 1.65rem;
   }
+
+  .fcm-frame {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .fcm-frame svg { display: block; overflow: visible; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--pf-a) 40%, transparent)); }
+  .fcm-frame-body { fill: rgb(4 16 32 / 0.93); }
+  .fcm-frame-edge { fill: none; stroke-width: 1.8; stroke-linejoin: round; }
+  .fcm-frame-inner { fill: none; stroke: var(--pf-a); stroke-opacity: 0.3; stroke-width: 1; }
+  .fcm-frame-trim path { fill: var(--pf-a); fill-opacity: 0.65; }
+  .fcm-frame-trim .fcm-frame-slash, .fcm-frame-trim .fcm-frame-corner { fill: none; stroke-linecap: round; }
+  .fcm-frame-trim .fcm-frame-slash { stroke: #e6fbff; stroke-width: 1.6; }
+  .fcm-frame-trim .fcm-frame-corner { stroke: var(--pf-a); stroke-opacity: 0.55; stroke-width: 1.4; }
+  .fcm-frame-text text { fill: #d9f7ff; font-family: "Oxanium", "IBM Plex Mono", sans-serif; font-weight: 500; letter-spacing: 0.8px; }
 
   .fcm-image {
     position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
     flex: 0 0 auto;
-    padding: 0.3rem 0.3rem 0;
-    aspect-ratio: 2550 / 1510;
-    box-sizing: content-box;
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    overflow: hidden;
+    cursor: zoom-in;
+    border: 1px solid color-mix(in srgb, var(--pf-a) 55%, transparent);
+    border-radius: 5px;
+    background: #04101d;
+  }
+
+  .fcm-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
   }
 
   .fcm-body {
@@ -352,7 +382,9 @@
     flex: 1;
     flex-direction: column;
     gap: 0.6rem;
-    padding: 0.8rem 0.85rem 0.9rem;
+    position: relative;
+    z-index: 1;
+    padding: 0.8rem 0.1rem 0;
   }
 
   .fcm-body .project-panel-topline {
@@ -502,3 +534,12 @@
   .fcm-list { display: flex; flex-direction: column; gap: 1.25rem; padding: 0.25rem 0.75rem; }
   .fcm-list .fcm-card { flex: none; }
 }
+
+
+/* Phone image viewer (MobileImageViewer.tsx) */
+.pan-viewer { position: fixed; inset: 0; z-index: 200; background: rgb(2 8 18 / 0.95); overscroll-behavior: contain; }
+.pan-scroll { display: flex; width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; scrollbar-width: none; }
+.pan-scroll::-webkit-scrollbar { display: none; }
+.pan-scroll img { flex: none; max-width: none; height: auto; margin: auto 0; user-select: none; -webkit-user-drag: none; }
+.pan-hint { position: absolute; top: 1rem; left: 0; right: 0; z-index: 1; margin: 0; text-align: center; color: #8fe8f7; font: 500 0.75rem "IBM Plex Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase; pointer-events: none; animation: pan-hint-fade 3.2s forwards; }
+@keyframes pan-hint-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }

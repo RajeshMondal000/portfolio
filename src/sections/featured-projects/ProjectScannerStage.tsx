@@ -7,6 +7,8 @@ import { spaceAudio } from "../../components/audio/spaceAudio";
 import shipImage from "../../assets/images/featured/spaceship.webp";
 import type { Project } from "../../types";
 import { FEATURED_CONFIG } from "./featuredCarousel.config.ts";
+import MobileCardFrame from "./MobileCardFrame";
+import MobileImageViewer from "./MobileImageViewer";
 import ProjectFrame from "./ProjectFrame";
 import "./featured-carousel.css";
 import "./featured-scanner.css";
@@ -542,8 +544,21 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
         <div className="fcm-list">
           {projects.map((project, index) => (
             <article className="fcm-card" key={project.slug}>
-              <div className="fcm-image">
-                <ProjectFrame project={project} index={index} />
+              <MobileCardFrame index={index} />
+              <div
+                role="button"
+                tabIndex={0}
+                className="fcm-image"
+                aria-label={`Enlarge ${project.title}`}
+                onClick={() => setZoomed(project)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setZoomed(project);
+                  }
+                }}
+              >
+                <img src={project.image} alt="" loading="lazy" decoding="async" draggable={false} />
               </div>
               <div className="fcm-body">
                 <PanelContent project={project} />
@@ -551,7 +566,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
             </article>
           ))}
         </div>
-        {lightbox}
+        {zoomed && <MobileImageViewer project={zoomed} onClose={closeZoom} />}
       </div>
     );
   }

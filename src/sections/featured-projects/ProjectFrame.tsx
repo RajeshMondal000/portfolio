@@ -27,7 +27,7 @@ const vents = (x: number, y: number, count: number, step: number, height: number
   }).join("");
 
 /** Positions of the image inside the card, as % of the card (matches SCREEN). */
-export const SCREEN_BOX = {
+const SCREEN_BOX = {
   left: ((SCREEN.x - VIEW.x) / VIEW.w) * 100,
   top: ((SCREEN.y - VIEW.y) / VIEW.h) * 100,
   width: (SCREEN.w / VIEW.w) * 100,
