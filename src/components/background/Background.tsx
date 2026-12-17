@@ -891,10 +891,10 @@ export default function Background() {
       opacity: number,
       time: number,
       zoom = 1,
-      soft = false,
+      soft = 0,
     ) => {
       if (opacity <= 0.001) return;
-      const texture = soft ? feather(getTexture(profileId)) : getTexture(profileId);
+      const full = getTexture(profileId);
       const x = -CONFIG.PAD + shift.x * CONFIG.NEBULA_PARALLAX_RATIO + Math.sin(time * 0.07) * 8;
       const y = -CONFIG.PAD + shift.y * CONFIG.NEBULA_PARALLAX_RATIO + Math.cos(time * 0.05) * 6;
 
@@ -903,7 +903,17 @@ export default function Background() {
       ctx.translate(width * 0.5, height * 0.5);
       ctx.scale(zoom, zoom);
       ctx.translate(-width * 0.5, -height * 0.5);
-      ctx.drawImage(texture, x, y, width + CONFIG.PAD * 2, height + CONFIG.PAD * 2);
+      const w = width + CONFIG.PAD * 2;
+      const h = height + CONFIG.PAD * 2;
+      if (soft > 0.001 && soft < 0.999) {
+        // Cross-fade soft-edged -> full texture (in "lighter" mode this is an exact linear blend).
+        ctx.globalAlpha = opacity * soft;
+        ctx.drawImage(feather(full), x, y, w, h);
+        ctx.globalAlpha = opacity * (1 - soft);
+        ctx.drawImage(full, x, y, w, h);
+      } else {
+        ctx.drawImage(soft >= 0.999 ? feather(full) : full, x, y, w, h);
+      }
       ctx.restore();
     };
 
@@ -1064,15 +1074,8 @@ export default function Background() {
       const centerX = width * CONFIG.WARP_VANISHING_POINT[0];
       const centerY = height * CONFIG.WARP_VANISHING_POINT[1];
       const radius = Math.min(width, height) * (0.08 + smoothstep(0.68, 0.94, progress) * 0.44);
-      const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius);
-      gradient.addColorStop(0, `rgba(224, 242, 254, ${pulse * 0.095})`);
-      gradient.addColorStop(0.32, `rgba(125, 211, 252, ${pulse * 0.052})`);
-      gradient.addColorStop(1, "rgba(125, 211, 252, 0)");
-
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, width, height);
 
       // A faint expanding arrival ring adds a lens-like sense of emergence.
       ctx.strokeStyle = hexToRgba("#bae6fd", pulse * 0.14);
@@ -1217,8 +1220,12 @@ export default function Background() {
         drawStarField(transition.toId, environmentMix, time, dt, 1, arriveZoom, 0);
       } else if (isTransitioning && transition.fromId !== transition.toId) {
         drawNebula(transition.fromId, 1 - environmentMix, time, leaveZoom);
-        ctx.globalCompositeOperation = "lighter";
-        drawNebula(transition.toId, environmentMix, time, arriveZoom, p < 0.999);
+        // The soft edge only hides the texture border while it is smaller than the screen;
+        // it fades out smoothly as the zoom reaches 1, so there is no pop at landing.
+        const softEdge = 1 - smoothstep(0.8, 1, arriveZoom);
+        const settled = environmentMix >= 0.999 && softEdge < 0.001;
+        ctx.globalCompositeOperation = settled ? "source-over" : "lighter";
+        drawNebula(transition.toId, environmentMix, time, arriveZoom, softEdge);
         ctx.globalCompositeOperation = "source-over";
         drawStarField(transition.fromId, 1 - environmentMix, time, dt, starVisibility, leaveZoom);
         drawStarField(transition.toId, environmentMix, time, dt, starVisibility, arriveZoom, 0);
@@ -1282,7 +1289,7 @@ export default function Background() {
 
     const prepareEnvironment = (profileId: string) => {
       if (!PROFILE_BY_ID.has(profileId)) return;
-      getTexture(profileId);
+      feather(getTexture(profileId));
       getStarField(profileId);
     };
 
@@ -1377,7 +1384,10 @@ export default function Background() {
       }
       const id = warmQueue.shift();
       if (id === undefined) return;
-      if (width > 0 && !sceneTransition.isTransitioning && !nebulaCache.has(id)) getTexture(id);
+      if (width > 0 && !sceneTransition.isTransitioning) {
+        feather(getTexture(id));
+        getStarField(id);
+      }
       warmTimer = window.setTimeout(schedule, 400);
     };
     const schedule = () => {
