@@ -16,8 +16,9 @@
   background: rgb(9 26 46 / .75); color: #fff; font: 400 1rem/1.2 "Oxanium", sans-serif; outline: none; transition: border-color .2s, box-shadow .2s; }
 .t-field::placeholder { color: #8da7bf; }
 .t-field:focus { border-color: #67e8f9; box-shadow: 0 0 14px -2px rgb(34 211 238 / .6); }
-.t-field--static { word-break: break-all; }
-.t-field--static svg { flex: none; color: #bcd6ea; }
+.t-field--static { min-width: 0; white-space: nowrap; overflow: hidden; font-size: min(1rem, 3.7vw); }
+.t-field--static > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.t-field--static svg { flex: none; width: 1.3em; height: 1.3em; color: #bcd6ea; }
 .t-field--area { min-height: 9rem; resize: none; background-image: linear-gradient(rgb(150 205 235 / .08) 1px, transparent 1px), linear-gradient(90deg, rgb(150 205 235 / .08) 1px, transparent 1px); background-size: 12% 24%; }
 
 .t-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem .8rem; padding: .55rem .9rem; border: 1.5px solid rgb(150 205 235 / .5); border-radius: 3px; background: rgb(9 26 46 / .6);

@@ -4,14 +4,14 @@ import { contact } from "../../data/contact";
 
 const email = contact.info.find((item) => item.title === "Email")?.value ?? "";
 
-/** Steel terminal frame (SVG, coordinates 2036 x 1680): thin bezel, small corner ears. */
+/** Steel terminal frame (SVG, 2036 x 1680): layered bevels, hatch plates, light modules, brackets, rivets. */
 function Frame() {
-  const hatch = "M120 14l-14 16M146 14l-14 16M172 14l-14 16";
+  const rivets: [number, number][] = [[30, 30], [2006, 30], [30, 1650], [2006, 1650], [30, 840], [2006, 840], [1018, 14], [1018, 1666]];
   return (
     <svg className="term-frame" viewBox="0 0 2036 1680" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="tf-metal" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#5f93b8" />
+          <stop offset="0" stopColor="#6aa0c4" />
           <stop offset=".5" stopColor="#274a69" />
           <stop offset="1" stopColor="#4b7ea3" />
         </linearGradient>
@@ -19,19 +19,49 @@ function Frame() {
           <stop offset="0" stopColor="#0b1f38" />
           <stop offset="1" stopColor="#06101f" />
         </linearGradient>
+        <pattern id="tf-hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="7" height="16" fill="#d8f2ff" />
+        </pattern>
       </defs>
+
+      {/* outer plate with stepped corner ears */}
       <path d="M44 0H230L250 20H1786L1806 0H1992L2036 44V240L2018 260V1420L2036 1440V1636L1992 1680H1806L1786 1660H250L230 1680H44L0 1636V1440L18 1420V260L0 240V44Z"
-        fill="url(#tf-metal)" stroke="#a9defa" strokeOpacity=".85" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
-      <path d="M62 38H1974L1998 62V1618L1974 1642H62L38 1618V62Z" fill="url(#tf-inner)" stroke="#67e8f9" strokeOpacity=".55" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-      <g stroke="#e6f6ff" strokeOpacity=".8" strokeWidth="6" strokeLinecap="round" vectorEffect="non-scaling-stroke">
-        <path d={hatch} />
-        <path d={hatch} transform="translate(1756 0)" />
-        <path d={hatch} transform="translate(0 1680) scale(1 -1)" />
-        <path d={hatch} transform="translate(1756 1680) scale(1 -1)" />
+        fill="url(#tf-metal)" stroke="#a9defa" strokeOpacity=".9" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+      {/* mid bevel + inner groove */}
+      <path d="M52 12H222L242 32H1794L1814 12H1984L2024 52V236L2006 256V1424L2024 1444V1628L1984 1668H1814L1794 1648H242L222 1668H52L12 1628V1444L30 1424V256L12 236V52Z"
+        fill="none" stroke="#e3f6ff" strokeOpacity=".4" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+      <path d="M62 38H1974L1998 62V1618L1974 1642H62L38 1618V62Z" fill="url(#tf-inner)" stroke="#67e8f9" strokeOpacity=".6" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+
+      {/* hatch plates in the ears */}
+      <g fill="url(#tf-hatch)" opacity=".85">
+        <rect x="70" y="3" width="130" height="14" /><rect x="1836" y="3" width="130" height="14" />
+        <rect x="70" y="1663" width="130" height="14" /><rect x="1836" y="1663" width="130" height="14" />
       </g>
-      <path d="M760 20H1276M760 1660H1276" stroke="#38d4f5" strokeWidth="5" vectorEffect="non-scaling-stroke" />
-      <path d="M1400 20H1520M516 1660H636" stroke="#fb923c" strokeWidth="5" vectorEffect="non-scaling-stroke" />
-      <path d="M6 700V850M2030 700V850" stroke="#fb923c" strokeWidth="7" vectorEffect="non-scaling-stroke" />
+
+      {/* top / bottom light modules */}
+      <g vectorEffect="non-scaling-stroke">
+        <path d="M640 24H1396L1376 44H660Z" fill="#0a2038" stroke="#8fd3f4" strokeOpacity=".7" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        <path d="M640 1656H1396L1376 1636H660Z" fill="#0a2038" stroke="#8fd3f4" strokeOpacity=".7" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        <path d="M700 34H1000M1040 34H1100" stroke="#38d4f5" strokeWidth="6" vectorEffect="non-scaling-stroke" />
+        <path d="M1130 34H1330" stroke="#fb923c" strokeWidth="6" vectorEffect="non-scaling-stroke" />
+        <path d="M700 1646H1100M1140 1646H1330" stroke="#38d4f5" strokeWidth="6" vectorEffect="non-scaling-stroke" />
+        <path d="M1010 1646H1100" stroke="#a78bfa" strokeWidth="6" vectorEffect="non-scaling-stroke" />
+      </g>
+
+      {/* side modules: orange cores, vents, circuit traces */}
+      <g vectorEffect="non-scaling-stroke">
+        <path d="M6 640V880M2030 640V880" stroke="#fb923c" strokeWidth="8" vectorEffect="non-scaling-stroke" />
+        <path d="M14 560V620M24 560V620M14 900V960M24 900V960M2022 560V620M2012 560V620M2022 900V960M2012 900V960" stroke="#0a2038" strokeOpacity=".85" strokeWidth="5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        <path d="M30 330V470L48 488M2006 330V470L1988 488M30 1210V1350L48 1368M2006 1210V1350L1988 1368" fill="none" stroke="#9ad8f2" strokeOpacity=".55" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        <path d="M330 30H520L538 48H620M1416 30H1620L1638 48H1720M330 1650H520L538 1632H620M1416 1650H1620L1638 1632H1720" fill="none" stroke="#9ad8f2" strokeOpacity=".5" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+      </g>
+
+      {/* inner brackets + tick strip */}
+      <g fill="none" stroke="#67e8f9" strokeOpacity=".7" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke">
+        <path d="M66 96V62L82 52H116M1970 96V62L1954 52H1920M66 1584V1618L82 1628H116M1970 1584V1618L1954 1628H1920" vectorEffect="non-scaling-stroke" />
+      </g>
+      <path d="M300 56H1736M300 1624H1736" stroke="#67e8f9" strokeOpacity=".3" strokeWidth="2" strokeDasharray="2 12" vectorEffect="non-scaling-stroke" />
+      <g fill="#cfeeff" opacity=".85">{rivets.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="5" />)}</g>
     </svg>
   );
 }
