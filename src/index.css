@@ -138,7 +138,7 @@
   --surface: rgba(15, 23, 42, .65);
   --foreground: #F8FAFC;
   --muted: #94A3B8;
-  --primary: #3B82F6;
+  --primary: #22d3ee;
   --secondary: #22D3EE;
   --border: rgba(148, 163, 184, .15);
 }
@@ -356,7 +356,7 @@ h6 {
   -webkit-line-clamp: 3;
 }
 
-.rail-item .text-yellow-500 {
+.rail-item .text-orange-500 {
   display: none;
 }
 
@@ -372,9 +372,9 @@ h6 {
   font-size: 1.75rem;
   font-weight: 700;
   text-align: center;
-  border: 1px dashed rgb(75 227 245 / .5);
+  border: 1px dashed rgb(34 211 238 / .5);
   border-radius: 25px;
-  background: radial-gradient(circle, rgb(75 227 245 / .14), transparent 70%);
+  background: radial-gradient(circle, rgb(34 211 238 / .14), transparent 70%);
 }
 
 .rail-more:hover {
@@ -510,8 +510,8 @@ h6 {
 /* Cockpit-console buttons */
 :is(header nav ul a, .hud-btn, .giant-pill, .about-preview__cta, .project-panel-live, .project-panel-github, .lightbox-actions a,
   a[class*="rounded"][class*="px-"], button[class*="rounded"]:not(.chat-suggestion-in), button[type="submit"], main button:not(.fc-card, .tlv-stop, .lightbox-image, .resume-preview-button, [class*="chat"])) {
-  --frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%2770%2055%202440%20535%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%235ec8f2%27%20stop-opacity%3D%27.34%27/%3E%3Cstop%20offset%3D%27.55%27%20stop-color%3D%27%235ec8f2%27%20stop-opacity%3D%27.1%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%235ec8f2%27%20stop-opacity%3D%27.26%27/%3E%3C/linearGradient%3E%3Cpath%20d%3D%27M325%2070H855Q870%2070%20885%2082L930%20122H1645L1695%2080Q1710%2068%201730%2068H2450Q2492%2070%202492%20110V195L2280%20555Q2265%20575%202240%20575H1730L1645%20515H920L870%20575H120Q82%20575%2082%20535V455Q82%20435%2095%20420L295%2085Q305%2070%20325%2070Z%27%20fill%3D%27url%28%23g%29%27%20stroke%3D%27%235ec8f2%27%20stroke-width%3D%271.3%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M118%20335L275%20140M2455%20310L2325%20505M935%20570H1640%27%20fill%3D%27none%27%20stroke%3D%27%235ec8f2%27%20stroke-width%3D%272.5%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M375%20128H620L590%20162H345ZM655%20128h28l-30%2034h-28ZM2000%20482H2240L2215%20520H1965ZM1905%20482h28l-30%2038h-28ZM215%20482h26l-20%2035h-26zM267%20482h26l-20%2035h-26zM319%20482h26l-20%2035h-26zM371%20482h26l-20%2035h-26zM423%20482h26l-20%2035h-26zM475%20482h26l-20%2035h-26zM527%20482h26l-20%2035h-26zM2040%20137h34v32h-34zM2100%20137h34v32h-34zM2160%20137h34v32h-34zM2220%20137h34v32h-34zM2280%20137h34v32h-34zM2340%20137h34v32h-34z%27%20fill%3D%27%235ec8f2%27%20fill-opacity%3D%27.7%27/%3E%3C/svg%3E");
-  --glow: #5ec8f2;
+  --frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%2770%2055%202440%20535%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%2322d3ee%27%20stop-opacity%3D%27.34%27/%3E%3Cstop%20offset%3D%27.55%27%20stop-color%3D%27%2322d3ee%27%20stop-opacity%3D%27.1%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2322d3ee%27%20stop-opacity%3D%27.26%27/%3E%3C/linearGradient%3E%3Cpath%20d%3D%27M325%2070H855Q870%2070%20885%2082L930%20122H1645L1695%2080Q1710%2068%201730%2068H2450Q2492%2070%202492%20110V195L2280%20555Q2265%20575%202240%20575H1730L1645%20515H920L870%20575H120Q82%20575%2082%20535V455Q82%20435%2095%20420L295%2085Q305%2070%20325%2070Z%27%20fill%3D%27url%28%23g%29%27%20stroke%3D%27%2322d3ee%27%20stroke-width%3D%271.3%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M118%20335L275%20140M2455%20310L2325%20505M935%20570H1640%27%20fill%3D%27none%27%20stroke%3D%27%2322d3ee%27%20stroke-width%3D%272.5%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M375%20128H620L590%20162H345ZM655%20128h28l-30%2034h-28ZM2000%20482H2240L2215%20520H1965ZM1905%20482h28l-30%2038h-28ZM215%20482h26l-20%2035h-26zM267%20482h26l-20%2035h-26zM319%20482h26l-20%2035h-26zM371%20482h26l-20%2035h-26zM423%20482h26l-20%2035h-26zM475%20482h26l-20%2035h-26zM527%20482h26l-20%2035h-26zM2040%20137h34v32h-34zM2100%20137h34v32h-34zM2160%20137h34v32h-34zM2220%20137h34v32h-34zM2280%20137h34v32h-34zM2340%20137h34v32h-34z%27%20fill%3D%27%2322d3ee%27%20fill-opacity%3D%27.7%27/%3E%3C/svg%3E");
+  --glow: #22d3ee;
   background: var(--frame) center / 100% 100% no-repeat !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -526,18 +526,18 @@ h6 {
 }
 
 .hud-btn+.hud-btn {
-  --frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%2770%2055%202440%20535%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%23b98af5%27%20stop-opacity%3D%27.34%27/%3E%3Cstop%20offset%3D%27.55%27%20stop-color%3D%27%23b98af5%27%20stop-opacity%3D%27.1%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23b98af5%27%20stop-opacity%3D%27.26%27/%3E%3C/linearGradient%3E%3Cpath%20d%3D%27M325%2070H855Q870%2070%20885%2082L930%20122H1645L1695%2080Q1710%2068%201730%2068H2450Q2492%2070%202492%20110V195L2280%20555Q2265%20575%202240%20575H1730L1645%20515H920L870%20575H120Q82%20575%2082%20535V455Q82%20435%2095%20420L295%2085Q305%2070%20325%2070Z%27%20fill%3D%27url%28%23g%29%27%20stroke%3D%27%23b98af5%27%20stroke-width%3D%271.3%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M118%20335L275%20140M2455%20310L2325%20505M935%20570H1640%27%20fill%3D%27none%27%20stroke%3D%27%23b98af5%27%20stroke-width%3D%272.5%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M375%20128H620L590%20162H345ZM655%20128h28l-30%2034h-28ZM2000%20482H2240L2215%20520H1965ZM1905%20482h28l-30%2038h-28ZM215%20482h26l-20%2035h-26zM267%20482h26l-20%2035h-26zM319%20482h26l-20%2035h-26zM371%20482h26l-20%2035h-26zM423%20482h26l-20%2035h-26zM475%20482h26l-20%2035h-26zM527%20482h26l-20%2035h-26zM2040%20137h34v32h-34zM2100%20137h34v32h-34zM2160%20137h34v32h-34zM2220%20137h34v32h-34zM2280%20137h34v32h-34zM2340%20137h34v32h-34z%27%20fill%3D%27%23b98af5%27%20fill-opacity%3D%27.7%27/%3E%3C/svg%3E") !important;
-  --glow: #b98af5 !important;
+  --frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%2770%2055%202440%20535%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%23a78bfa%27%20stop-opacity%3D%27.34%27/%3E%3Cstop%20offset%3D%27.55%27%20stop-color%3D%27%23a78bfa%27%20stop-opacity%3D%27.1%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23a78bfa%27%20stop-opacity%3D%27.26%27/%3E%3C/linearGradient%3E%3Cpath%20d%3D%27M325%2070H855Q870%2070%20885%2082L930%20122H1645L1695%2080Q1710%2068%201730%2068H2450Q2492%2070%202492%20110V195L2280%20555Q2265%20575%202240%20575H1730L1645%20515H920L870%20575H120Q82%20575%2082%20535V455Q82%20435%2095%20420L295%2085Q305%2070%20325%2070Z%27%20fill%3D%27url%28%23g%29%27%20stroke%3D%27%23a78bfa%27%20stroke-width%3D%271.3%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M118%20335L275%20140M2455%20310L2325%20505M935%20570H1640%27%20fill%3D%27none%27%20stroke%3D%27%23a78bfa%27%20stroke-width%3D%272.5%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M375%20128H620L590%20162H345ZM655%20128h28l-30%2034h-28ZM2000%20482H2240L2215%20520H1965ZM1905%20482h28l-30%2038h-28ZM215%20482h26l-20%2035h-26zM267%20482h26l-20%2035h-26zM319%20482h26l-20%2035h-26zM371%20482h26l-20%2035h-26zM423%20482h26l-20%2035h-26zM475%20482h26l-20%2035h-26zM527%20482h26l-20%2035h-26zM2040%20137h34v32h-34zM2100%20137h34v32h-34zM2160%20137h34v32h-34zM2220%20137h34v32h-34zM2280%20137h34v32h-34zM2340%20137h34v32h-34z%27%20fill%3D%27%23a78bfa%27%20fill-opacity%3D%27.7%27/%3E%3C/svg%3E") !important;
+  --glow: #a78bfa !important;
 }
 
 button[aria-label*="sound" i] {
-  --frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%2770%2055%202440%20535%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%2355d9bd%27%20stop-opacity%3D%27.34%27/%3E%3Cstop%20offset%3D%27.55%27%20stop-color%3D%27%2355d9bd%27%20stop-opacity%3D%27.1%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2355d9bd%27%20stop-opacity%3D%27.26%27/%3E%3C/linearGradient%3E%3Cpath%20d%3D%27M325%2070H855Q870%2070%20885%2082L930%20122H1645L1695%2080Q1710%2068%201730%2068H2450Q2492%2070%202492%20110V195L2280%20555Q2265%20575%202240%20575H1730L1645%20515H920L870%20575H120Q82%20575%2082%20535V455Q82%20435%2095%20420L295%2085Q305%2070%20325%2070Z%27%20fill%3D%27url%28%23g%29%27%20stroke%3D%27%2355d9bd%27%20stroke-width%3D%271.3%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M118%20335L275%20140M2455%20310L2325%20505M935%20570H1640%27%20fill%3D%27none%27%20stroke%3D%27%2355d9bd%27%20stroke-width%3D%272.5%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M375%20128H620L590%20162H345ZM655%20128h28l-30%2034h-28ZM2000%20482H2240L2215%20520H1965ZM1905%20482h28l-30%2038h-28ZM215%20482h26l-20%2035h-26zM267%20482h26l-20%2035h-26zM319%20482h26l-20%2035h-26zM371%20482h26l-20%2035h-26zM423%20482h26l-20%2035h-26zM475%20482h26l-20%2035h-26zM527%20482h26l-20%2035h-26zM2040%20137h34v32h-34zM2100%20137h34v32h-34zM2160%20137h34v32h-34zM2220%20137h34v32h-34zM2280%20137h34v32h-34zM2340%20137h34v32h-34z%27%20fill%3D%27%2355d9bd%27%20fill-opacity%3D%27.7%27/%3E%3C/svg%3E") !important;
-  --glow: #55d9bd !important;
+  --frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%2770%2055%202440%20535%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%2322d3ee%27%20stop-opacity%3D%27.34%27/%3E%3Cstop%20offset%3D%27.55%27%20stop-color%3D%27%2322d3ee%27%20stop-opacity%3D%27.1%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2322d3ee%27%20stop-opacity%3D%27.26%27/%3E%3C/linearGradient%3E%3Cpath%20d%3D%27M325%2070H855Q870%2070%20885%2082L930%20122H1645L1695%2080Q1710%2068%201730%2068H2450Q2492%2070%202492%20110V195L2280%20555Q2265%20575%202240%20575H1730L1645%20515H920L870%20575H120Q82%20575%2082%20535V455Q82%20435%2095%20420L295%2085Q305%2070%20325%2070Z%27%20fill%3D%27url%28%23g%29%27%20stroke%3D%27%2322d3ee%27%20stroke-width%3D%271.3%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M118%20335L275%20140M2455%20310L2325%20505M935%20570H1640%27%20fill%3D%27none%27%20stroke%3D%27%2322d3ee%27%20stroke-width%3D%272.5%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M375%20128H620L590%20162H345ZM655%20128h28l-30%2034h-28ZM2000%20482H2240L2215%20520H1965ZM1905%20482h28l-30%2038h-28ZM215%20482h26l-20%2035h-26zM267%20482h26l-20%2035h-26zM319%20482h26l-20%2035h-26zM371%20482h26l-20%2035h-26zM423%20482h26l-20%2035h-26zM475%20482h26l-20%2035h-26zM527%20482h26l-20%2035h-26zM2040%20137h34v32h-34zM2100%20137h34v32h-34zM2160%20137h34v32h-34zM2220%20137h34v32h-34zM2280%20137h34v32h-34zM2340%20137h34v32h-34z%27%20fill%3D%27%2322d3ee%27%20fill-opacity%3D%27.7%27/%3E%3C/svg%3E") !important;
+  --glow: #22d3ee !important;
 }
 
 :is(header nav ul a[aria-current], .about-preview__cta) {
-  --frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%2770%2055%202440%20535%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%23ffa64a%27%20stop-opacity%3D%27.34%27/%3E%3Cstop%20offset%3D%27.55%27%20stop-color%3D%27%23ffa64a%27%20stop-opacity%3D%27.1%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23ffa64a%27%20stop-opacity%3D%27.26%27/%3E%3C/linearGradient%3E%3Cpath%20d%3D%27M325%2070H855Q870%2070%20885%2082L930%20122H1645L1695%2080Q1710%2068%201730%2068H2450Q2492%2070%202492%20110V195L2280%20555Q2265%20575%202240%20575H1730L1645%20515H920L870%20575H120Q82%20575%2082%20535V455Q82%20435%2095%20420L295%2085Q305%2070%20325%2070Z%27%20fill%3D%27url%28%23g%29%27%20stroke%3D%27%23ffa64a%27%20stroke-width%3D%271.3%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M118%20335L275%20140M2455%20310L2325%20505M935%20570H1640%27%20fill%3D%27none%27%20stroke%3D%27%23ffa64a%27%20stroke-width%3D%272.5%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M375%20128H620L590%20162H345ZM655%20128h28l-30%2034h-28ZM2000%20482H2240L2215%20520H1965ZM1905%20482h28l-30%2038h-28ZM215%20482h26l-20%2035h-26zM267%20482h26l-20%2035h-26zM319%20482h26l-20%2035h-26zM371%20482h26l-20%2035h-26zM423%20482h26l-20%2035h-26zM475%20482h26l-20%2035h-26zM527%20482h26l-20%2035h-26zM2040%20137h34v32h-34zM2100%20137h34v32h-34zM2160%20137h34v32h-34zM2220%20137h34v32h-34zM2280%20137h34v32h-34zM2340%20137h34v32h-34z%27%20fill%3D%27%23ffa64a%27%20fill-opacity%3D%27.7%27/%3E%3C/svg%3E") !important;
-  --glow: #ffa64a !important;
+  --frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%2770%2055%202440%20535%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%23fb923c%27%20stop-opacity%3D%27.34%27/%3E%3Cstop%20offset%3D%27.55%27%20stop-color%3D%27%23fb923c%27%20stop-opacity%3D%27.1%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23fb923c%27%20stop-opacity%3D%27.26%27/%3E%3C/linearGradient%3E%3Cpath%20d%3D%27M325%2070H855Q870%2070%20885%2082L930%20122H1645L1695%2080Q1710%2068%201730%2068H2450Q2492%2070%202492%20110V195L2280%20555Q2265%20575%202240%20575H1730L1645%20515H920L870%20575H120Q82%20575%2082%20535V455Q82%20435%2095%20420L295%2085Q305%2070%20325%2070Z%27%20fill%3D%27url%28%23g%29%27%20stroke%3D%27%23fb923c%27%20stroke-width%3D%271.3%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M118%20335L275%20140M2455%20310L2325%20505M935%20570H1640%27%20fill%3D%27none%27%20stroke%3D%27%23fb923c%27%20stroke-width%3D%272.5%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M375%20128H620L590%20162H345ZM655%20128h28l-30%2034h-28ZM2000%20482H2240L2215%20520H1965ZM1905%20482h28l-30%2038h-28ZM215%20482h26l-20%2035h-26zM267%20482h26l-20%2035h-26zM319%20482h26l-20%2035h-26zM371%20482h26l-20%2035h-26zM423%20482h26l-20%2035h-26zM475%20482h26l-20%2035h-26zM527%20482h26l-20%2035h-26zM2040%20137h34v32h-34zM2100%20137h34v32h-34zM2160%20137h34v32h-34zM2220%20137h34v32h-34zM2280%20137h34v32h-34zM2340%20137h34v32h-34z%27%20fill%3D%27%23fb923c%27%20fill-opacity%3D%27.7%27/%3E%3C/svg%3E") !important;
+  --glow: #fb923c !important;
 }
 
 :is(header nav ul a, .hud-btn, .giant-pill, .about-preview__cta, .project-panel-live, .project-panel-github, .lightbox-actions a,
@@ -606,5 +606,58 @@ button[aria-label*="sound" i] {
 @keyframes caret-float {
   50% {
     translate: 0 -6px;
+  }
+}
+
+/* ==========================================================================
+   Palette lock: Cyan #22d3ee (primary), Purple #a78bfa (secondary), Orange #fb923c (attention only).
+   Button hierarchy: .btn-primary = solid cyan, .btn-secondary = purple outline.
+   Orange is kept only for "Let's work together" and the active nav item.
+   ========================================================================== */
+:root { --c-cyan: #22d3ee; --c-purple: #a78bfa; --c-orange: #fb923c; }
+
+/* Both button levels use the same translucent cockpit frame as every other button;
+   only the hue differs (cyan primary, purple secondary). */
+body a.btn-primary.btn-primary, body button.btn-primary.btn-primary { --glow: #22d3ee !important; }
+body a.btn-secondary.btn-secondary, body button.btn-secondary.btn-secondary {
+  --frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%2770%2055%202440%20535%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%23a78bfa%27%20stop-opacity%3D%27.34%27/%3E%3Cstop%20offset%3D%27.55%27%20stop-color%3D%27%23a78bfa%27%20stop-opacity%3D%27.1%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23a78bfa%27%20stop-opacity%3D%27.26%27/%3E%3C/linearGradient%3E%3Cpath%20d%3D%27M325%2070H855Q870%2070%20885%2082L930%20122H1645L1695%2080Q1710%2068%201730%2068H2450Q2492%2070%202492%20110V195L2280%20555Q2265%20575%202240%20575H1730L1645%20515H920L870%20575H120Q82%20575%2082%20535V455Q82%20435%2095%20420L295%2085Q305%2070%20325%2070Z%27%20fill%3D%27url%28%23g%29%27%20stroke%3D%27%23a78bfa%27%20stroke-width%3D%271.3%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M118%20335L275%20140M2455%20310L2325%20505M935%20570H1640%27%20fill%3D%27none%27%20stroke%3D%27%23a78bfa%27%20stroke-width%3D%272.5%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M375%20128H620L590%20162H345ZM655%20128h28l-30%2034h-28ZM2000%20482H2240L2215%20520H1965ZM1905%20482h28l-30%2038h-28ZM215%20482h26l-20%2035h-26zM267%20482h26l-20%2035h-26zM319%20482h26l-20%2035h-26zM371%20482h26l-20%2035h-26zM423%20482h26l-20%2035h-26zM475%20482h26l-20%2035h-26zM527%20482h26l-20%2035h-26zM2040%20137h34v32h-34zM2100%20137h34v32h-34zM2160%20137h34v32h-34zM2220%20137h34v32h-34zM2280%20137h34v32h-34zM2340%20137h34v32h-34z%27%20fill%3D%27%23a78bfa%27%20fill-opacity%3D%27.7%27/%3E%3C/svg%3E") !important; --glow: #a78bfa !important;
+}
+button[aria-label*="sound" i] { --glow: #22d3ee !important; }
+
+/* "+N more" chip in the tech lists */
+body .project-tech-list button.project-tech-more, body button.project-tech-more {
+  background: none !important; border: 1px dashed rgb(34 211 238 / .65) !important; border-radius: 999px !important;
+  min-height: 0 !important; padding: .1rem .65rem !important; filter: none !important; text-transform: none !important;
+  letter-spacing: 0 !important; color: #a5f3fc !important; font-size: .75rem; cursor: pointer;
+}
+body button.project-tech-more:hover { background: rgb(34 211 238 / .15) !important; }
+
+/* click-to-copy email field */
+body main .t-field.t-copy {
+  background: rgb(9 26 46 / .75) !important; border: 1.5px solid rgb(150 205 235 / .55) !important; border-radius: 12px !important;
+  min-height: 0 !important; filter: none !important; text-transform: none !important; letter-spacing: 0 !important; color: #fff !important; cursor: pointer; text-align: left;
+}
+.t-copy-hint { margin-left: auto; padding-left: .6rem; font: 600 .6em/1 "IBM Plex Mono", monospace; letter-spacing: .06em; color: #67e8f9; white-space: nowrap; opacity: .75; }
+.t-copy-hint.is-on { color: #a5f3fc; opacity: 1; }
+@media (max-width: 640px) { .t-copy-hint:not(.is-on) { display: none; } }
+
+/* focus-card tags (replace the meaningless progress bars) */
+.about-preview__tags { display: flex; flex-wrap: wrap; gap: .35rem; margin: .55rem 0 0; padding: 0; list-style: none; }
+.about-preview__tags li { padding: .15rem .6rem; border: 1px solid rgb(34 211 238 / .55); border-radius: 999px; background: rgb(34 211 238 / .1); color: #cffafe; font: 600 .72rem/1.2 "IBM Plex Mono", monospace; }
+.about-preview__tags li.is-violet { border-color: rgb(167 139 250 / .6); background: rgb(167 139 250 / .12); color: #ede9fe; }
+
+/* timeline: exact dates + location tag */
+.tlv-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .55rem 0 0; font: 600 .82rem/1 "IBM Plex Mono", monospace; color: #ddd6fe; }
+.tlv-loc { padding: .22rem .6rem; border: 1px solid rgb(167 139 250 / .6); border-radius: 999px; background: rgb(167 139 250 / .12); }
+.tlv-loc::before { content: "◉ "; color: #a78bfa; }
+
+/* Phones: 64px top padding instead of ~120px; scenes only as tall as their content */
+@media (max-width: 767px) {
+  .mobile-scene { min-height: 0; }
+  .mobile-scene:empty { min-height: var(--scene-h, 100svh); }
+  .mobile-scene:has(#resume) { min-height: var(--scene-h, 100svh); }
+  .mobile-scene > .warp-scene-content { justify-content: flex-start; padding-block: 0 1rem; }
+  .mobile-scene .warp-scene-content > section, .mobile-scene .warp-scene-content > div > section {
+    padding-top: 64px !important; padding-bottom: 2rem !important; min-height: 0;
   }
 }

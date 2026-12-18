@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Globe } from "lucide-react";
 
@@ -11,6 +12,7 @@ interface ProjectCardProps {
 }
 
 export default function ProjectCard({ project }: ProjectCardProps) {
+  const [showAllTech, setShowAllTech] = useState(false);
   return (
     <BorderGlow
       className="h-full transition-all duration-300 hover:-translate-y-1 [&::before]:hidden [&::after]:hidden"
@@ -58,7 +60,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
               </span>
 
               {project.featured && (
-                <span className="text-xs font-semibold uppercase tracking-wide text-yellow-500">
+                <span className="text-xs font-semibold uppercase tracking-wide text-orange-500">
                   Featured
                 </span>
               )}
@@ -80,7 +82,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
             {/* Technologies */}
 
             <div className="mt-5 flex flex-wrap gap-2">
-              {project.technologies.slice(0, 5).map((technology) => (
+              {(showAllTech ? project.technologies : project.technologies.slice(0, 5)).map((technology) => (
                 <TechBadge
                   key={technology}
                   technology={technology}
@@ -88,9 +90,9 @@ export default function ProjectCard({ project }: ProjectCardProps) {
               ))}
 
               {project.technologies.length > 5 && (
-                <span className="self-center text-xs text-[var(--muted)]">
-                  +{project.technologies.length - 5} more
-                </span>
+                <button type="button" className="project-tech-more" aria-expanded={showAllTech} onClick={() => setShowAllTech((open) => !open)}>
+                  {showAllTech ? "Show less" : `+${project.technologies.length - 5} more`}
+                </button>
               )}
             </div>
 
@@ -114,7 +116,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={"Visit live website for " + project.title}
-              className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition hover:-translate-y-0.5 hover:shadow-blue-500/30"
+              className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-cyan-500 to-cyan-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-cyan-500/20 transition hover:-translate-y-0.5 hover:shadow-cyan-500/30"
             >
               <Globe size={16} aria-hidden="true" />
 

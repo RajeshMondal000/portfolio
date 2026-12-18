@@ -38,10 +38,10 @@ export default function Button({
 
   const variants = {
     primary:
-      "bg-[var(--primary)] text-white hover:opacity-90",
+      "btn-primary",
 
     secondary:
-      "border border-[var(--border)] hover:bg-white/5",
+      "btn-secondary",
   };
 
   const className = `${base} ${variants[variant]} ${

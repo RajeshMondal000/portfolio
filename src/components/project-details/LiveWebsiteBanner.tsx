@@ -10,7 +10,7 @@ export default function LiveWebsiteBanner({ url }: { url: string }) {
   }
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-cyan-400/30 bg-gradient-to-r from-cyan-500/10 via-blue-500/10 to-indigo-500/10 p-5 sm:p-7">
+    <section className="relative overflow-hidden rounded-2xl border border-cyan-400/30 bg-gradient-to-r from-cyan-500/10 via-cyan-500/10 to-cyan-500/10 p-5 sm:p-7">
       {/* Decorative background */}
 
       <div className="pointer-events-none absolute -top-16 -right-12 h-48 w-48 rounded-full bg-cyan-400/10 blur-3xl" />
@@ -41,7 +41,7 @@ export default function LiveWebsiteBanner({ url }: { url: string }) {
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-500/20 transition hover:-translate-y-0.5 hover:shadow-blue-500/40"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-cyan-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-cyan-500/20 transition hover:-translate-y-0.5 hover:shadow-cyan-500/40"
         >
           <Globe size={18} aria-hidden="true" />
           Visit Live Website

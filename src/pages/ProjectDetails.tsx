@@ -75,7 +75,7 @@ export default function ProjectDetailsPage() {
 
               <span
                 className={`rounded-full px-3 py-1 text-xs font-semibold ${project.status === "Completed"
-                  ? "bg-green-500/10 text-green-500"
+                  ? "bg-cyan-500/10 text-cyan-500"
                   : "bg-orange-500/10 text-orange-500"
                   }`}
               >
@@ -83,7 +83,7 @@ export default function ProjectDetailsPage() {
               </span>
 
               {project.featured && (
-                <span className="text-xs font-semibold uppercase tracking-wide text-yellow-500">
+                <span className="text-xs font-semibold uppercase tracking-wide text-orange-500">
                   Featured Project
                 </span>
               )}
@@ -184,7 +184,7 @@ export default function ProjectDetailsPage() {
                 href={project.demo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-cyan-500 to-cyan-600 px-5 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5"
               >
                 <Globe size={16} aria-hidden="true" />
                 Visit Live Website

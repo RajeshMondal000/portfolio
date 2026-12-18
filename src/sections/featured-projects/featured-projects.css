@@ -131,7 +131,7 @@
 
 .project-ruler-tick.is-active i {
   width: 14px;
-  background: #4be3f5;
+  background: #22d3ee;
   box-shadow: 0 0 8px #22d3ee;
 }
 
@@ -368,7 +368,7 @@
   right: 0;
   top: 50%;
   height: 2px;
-  background: linear-gradient(90deg, #4be3f5, rgb(140 245 255 / 0.9), #4be3f5);
+  background: linear-gradient(90deg, #22d3ee, rgb(140 245 255 / 0.9), #22d3ee);
   box-shadow: 0 0 12px rgb(34 211 238 / 0.65);
 }
 
@@ -672,8 +672,8 @@
 }
 
 .project-panel-status--scanning i {
-  background: #facc15;
-  box-shadow: 0 0 8px #facc15;
+  background: #fb923c;
+  box-shadow: 0 0 8px #fb923c;
 }
 
 .project-panel-status--projecting i {

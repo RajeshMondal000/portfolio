@@ -122,7 +122,7 @@ const ENVIRONMENTS: NebulaProfile[] = [
     secondary: "#1c6bcc",
     accent: "#ad2e80",
     core: "#f2c2ff",
-    constellationColor: "#bae6fd",
+    constellationColor: "#a5f3fc",
     mainCenter: [0.64, 0.5],
     mainScale: [0.5, 0.19],
     mainAngle: -0.5,
@@ -198,7 +198,7 @@ const ENVIRONMENTS: NebulaProfile[] = [
     secondaryCenter: [0.16, 0.75],
     accentCenter: [0.82, 0.16],
     starDensity: 1.12,
-    starColors: ["#ffffff", "#c4b5fd", "#93c5fd", "#a5f3fc", "#f0abfc"],
+    starColors: ["#ffffff", "#c4b5fd", "#67e8f9", "#a5f3fc", "#c4b5fd"],
     constellations: [
       {
         points: [[0.11, 0.37], [0.17, 0.29], [0.25, 0.33], [0.29, 0.43], [0.36, 0.4]],
@@ -226,7 +226,7 @@ const ENVIRONMENTS: NebulaProfile[] = [
     secondary: "#267eaa",
     accent: "#6b5eaa",
     core: "#d6e8ff",
-    constellationColor: "#bfdbfe",
+    constellationColor: "#a5f3fc",
     mainCenter: [0.57, 0.43],
     mainScale: [0.39, 0.21],
     mainAngle: -0.36,
@@ -234,7 +234,7 @@ const ENVIRONMENTS: NebulaProfile[] = [
     secondaryCenter: [0.85, 0.23],
     accentCenter: [0.18, 0.12],
     starDensity: 1.04,
-    starColors: ["#ffffff", "#bfdbfe", "#a5f3fc", "#c4b5fd", "#93c5fd"],
+    starColors: ["#ffffff", "#a5f3fc", "#a5f3fc", "#c4b5fd", "#67e8f9"],
     constellations: [
       {
         points: [[0.12, 0.56], [0.18, 0.48], [0.26, 0.51], [0.3, 0.61], [0.38, 0.58]],
@@ -266,7 +266,7 @@ const ENVIRONMENTS: NebulaProfile[] = [
     secondaryCenter: [0.78, 0.75],
     accentCenter: [0.18, 0.82],
     starDensity: 0.86,
-    starColors: ["#ffffff", "#ddd6fe", "#c4b5fd", "#bfdbfe", "#a5f3fc"],
+    starColors: ["#ffffff", "#ddd6fe", "#c4b5fd", "#a5f3fc", "#a5f3fc"],
     constellations: [
       {
         points: [[0.1, 0.16], [0.17, 0.22], [0.24, 0.18], [0.29, 0.27], [0.36, 0.25]],
@@ -298,7 +298,7 @@ const ENVIRONMENTS: NebulaProfile[] = [
     secondaryCenter: [0.14, 0.72],
     accentCenter: [0.86, 0.83],
     starDensity: 0.96,
-    starColors: ["#ffffff", "#f0abfc", "#c4b5fd", "#93c5fd", "#a5f3fc"],
+    starColors: ["#ffffff", "#c4b5fd", "#c4b5fd", "#67e8f9", "#a5f3fc"],
     constellations: [
       {
         points: [[0.1, 0.22], [0.17, 0.15], [0.24, 0.2], [0.28, 0.3]],
@@ -798,7 +798,7 @@ export default function Background() {
     let meshBuiltAt = -1;
     let arrivedAt = performance.now() / 1000;
 
-    const line = (a: Point, b: Point, alpha: number, color = "#bae6fd") => {
+    const line = (a: Point, b: Point, alpha: number, color = "#a5f3fc") => {
       if (alpha <= 0.005) return;
       ctx.strokeStyle = hexToRgba(color, alpha);
       ctx.beginPath();
@@ -1078,7 +1078,7 @@ export default function Background() {
       ctx.globalCompositeOperation = "lighter";
 
       // A faint expanding arrival ring adds a lens-like sense of emergence.
-      ctx.strokeStyle = hexToRgba("#bae6fd", pulse * 0.14);
+      ctx.strokeStyle = hexToRgba("#a5f3fc", pulse * 0.14);
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(centerX, centerY, radius * 0.88, 0, Math.PI * 2);

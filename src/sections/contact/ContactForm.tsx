@@ -106,7 +106,7 @@ export default function ContactForm() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-md bg-gradient-to-r from-sky-400 to-cyan-300 px-5 py-2.5 font-semibold text-slate-900 shadow-[0_0_24px_-4px_rgba(34,211,238,.9)] transition hover:brightness-110 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-md bg-gradient-to-r from-cyan-400 to-cyan-300 px-5 py-2.5 font-semibold text-slate-900 shadow-[0_0_24px_-4px_rgba(34,211,238,.9)] transition hover:brightness-110 disabled:opacity-60"
             >
               {isSubmitting ? "Sending..." : "Send Transmission"}
             </button>

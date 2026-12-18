@@ -43,10 +43,10 @@ export const FEATURED_CONFIG = {
   frame: {
     /** [main colour, second colour] per screen; the list repeats for more projects. */
     accents: [
-      ["#22d3ee", "#3b82f6"], // cyan to blue
+      ["#22d3ee", "#22d3ee"], // cyan to blue
       ["#2dd4bf", "#22c55e"], // teal to green
       ["#a78bfa", "#ec4899"], // violet to pink
-      ["#fb923c", "#facc15"], // orange to gold
+      ["#fb923c", "#fb923c"], // orange to gold
     ],
     /** Text after "[ MODULE 01 // ... ]" in the top-left corner. */
     headerLabel: "PROJECT PREVIEW",

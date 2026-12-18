@@ -4,7 +4,7 @@ const TONES = {
   violet: { edge: "border-violet-300", box: "border-violet-400/50 shadow-[0_0_30px_-10px_rgba(167,139,250,.7)]" },
   cyan: { edge: "border-cyan-300", box: "border-cyan-400/30 shadow-[0_0_30px_-10px_rgba(34,211,238,.6)]" },
   orange: { edge: "border-orange-400", box: "border-orange-400/40 shadow-[0_0_30px_-10px_rgba(251,146,60,.6)]" },
-  blue: { edge: "border-sky-400", box: "border-sky-400/40 shadow-[0_0_30px_-10px_rgba(56,189,248,.6)]" },
+  blue: { edge: "border-cyan-400", box: "border-cyan-400/40 shadow-[0_0_30px_-10px_rgba(34,211,238,.6)]" },
 };
 export type Tone = keyof typeof TONES;
 

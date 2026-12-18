@@ -8,6 +8,7 @@ import UplinkMap from "./UplinkMap";
 import "./contact.css";
 
 export default function ContactSection() {
+  const email = contact.info.find((item) => item.title === "Email")?.value ?? "";
   return (
     <Section id={SECTION_IDS.contact} label="Contact">
       <Container>
@@ -23,13 +24,21 @@ export default function ContactSection() {
             </div>
 
             <div className="mt-5 flex flex-wrap gap-3">
-              {socialLinks.map((social) => (
+              {socialLinks.map((social) => social.name === "Email" ? (
+                <a
+                  key={social.name}
+                  href={`mailto:${email}`}
+                  className="btn-secondary rounded-md px-3 py-1.5 text-sm"
+                >
+                  {social.name}
+                </a>
+              ) : (
                 <a
                   key={social.name}
                   href={social.url}
                   target={social.url.startsWith("http") ? "_blank" : undefined}
                   rel="noopener noreferrer"
-                  className="rounded-md border border-cyan-300/30 bg-cyan-400/10 px-3 py-1.5 text-sm text-cyan-100 transition hover:bg-cyan-400/25"
+                  className="btn-secondary rounded-md px-3 py-1.5 text-sm"
                 >
                   {social.name}
                 </a>

@@ -149,14 +149,14 @@ function CyberDefs() {
         {/* Top-to-bottom specular sheen */}
         <linearGradient id="cyber-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor="#9cf7ff" stopOpacity="0.28" />
-          <stop offset="45%" stopColor="#4be3f5" stopOpacity="0.04" />
+          <stop offset="45%" stopColor="#22d3ee" stopOpacity="0.04" />
           <stop offset="100%" stopColor="#c77dff" stopOpacity="0.22" />
         </linearGradient>
 
         {/* Outer neon rim */}
         <linearGradient id="cyber-rim" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#7cf6ff" />
-          <stop offset="52%" stopColor="#4be3f5" />
+          <stop offset="52%" stopColor="#22d3ee" />
           <stop offset="100%" stopColor="#c47aff" />
         </linearGradient>
 
@@ -310,10 +310,10 @@ export default function HeroLeft() {
       </p>
 
       <m.div className="hud-row" {...(reduce ? {} : emerge(2.7))}>
-        <Link to={{ pathname: "/", hash: SECTION_IDS.featuredProjects }} className="hud-btn">
+        <Link to={{ pathname: "/", hash: SECTION_IDS.featuredProjects }} className="hud-btn btn-primary">
           {profile.buttons.projects.text}
         </Link>
-        <a href={profile.assets.resume} download="Rajesh-Mondal-Resume.pdf" className="hud-btn">
+        <a href={profile.assets.resume} download="Rajesh-Mondal-Resume.pdf" className="hud-btn btn-secondary">
           {profile.buttons.resume.text} <Download size={18} />
         </a>
       </m.div>

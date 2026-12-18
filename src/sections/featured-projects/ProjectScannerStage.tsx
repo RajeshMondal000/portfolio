@@ -93,8 +93,10 @@ function poseStyle(offset: number, scale = 1) {
 
 function PanelContent({ project }: { project: Project }) {
   const highlights = project.highlights?.slice(0, 4) ?? [];
-  const technologies = project.technologies?.slice(0, 5) ?? [];
-  const remainingTechnologyCount = Math.max(0, project.technologies.length - technologies.length);
+  const [techExpanded, setTechExpanded] = useState(false);
+  const allTechnologies = project.technologies ?? [];
+  const technologies = techExpanded ? allTechnologies : allTechnologies.slice(0, 5);
+  const remainingTechnologyCount = Math.max(0, allTechnologies.length - 5);
 
   return (
     <>
@@ -143,22 +145,26 @@ function PanelContent({ project }: { project: Project }) {
             {technologies.map((technology) => (
               <span key={technology}>{technology}</span>
             ))}
-            {remainingTechnologyCount > 0 && <span className="project-tech-more">+{remainingTechnologyCount} more</span>}
+            {remainingTechnologyCount > 0 && (
+              <button type="button" className="project-tech-more" aria-expanded={techExpanded} onClick={() => setTechExpanded((open) => !open)}>
+                {techExpanded ? "Show less" : `+${remainingTechnologyCount} more`}
+              </button>
+            )}
           </div>
         </div>
       </div>
 
       <div className="project-panel-actions">
-        <Link className="project-panel-details hud-btn" to={`/projects/${project.slug}`}>
+        <Link className="project-panel-details hud-btn btn-primary" to={`/projects/${project.slug}`}>
           View details
         </Link>
         {project.demo && (
-          <a className="project-panel-live" href={project.demo} target="_blank" rel="noopener noreferrer">
+          <a className="project-panel-live btn-secondary" href={project.demo} target="_blank" rel="noopener noreferrer">
             Live Website
           </a>
         )}
         {project.github && (
-          <a className="project-panel-github" href={project.github} target="_blank" rel="noopener noreferrer">
+          <a className="project-panel-github btn-secondary" href={project.github} target="_blank" rel="noopener noreferrer">
             GitHub
           </a>
         )}

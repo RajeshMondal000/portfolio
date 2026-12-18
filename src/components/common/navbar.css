@@ -3,7 +3,7 @@
   letter-spacing: .04em;
   text-transform: uppercase;
   padding: .2rem .8rem;
-  --b: linear-gradient(#4be3f5, #4be3f5);
+  --b: linear-gradient(#22d3ee, #22d3ee);
   background: var(--b) left top/8px 2px, var(--b) left top/2px 8px, var(--b) right top/8px 2px, var(--b) right top/2px 8px,
     var(--b) left bottom/8px 2px, var(--b) left bottom/2px 8px, var(--b) right bottom/8px 2px, var(--b) right bottom/2px 8px;
   background-repeat: no-repeat;
@@ -27,8 +27,8 @@
 
 .nav-btn:hover,
 .nav-btn:focus-visible {
-  border-color: #4be3f5;
-  color: #4be3f5;
+  border-color: #22d3ee;
+  color: #22d3ee;
 }
 
 .nav-btn[aria-current] {
@@ -39,9 +39,9 @@
 /* Full cyan glow only on mobile where the spaceship is hidden */
 @media (max-width: 767px) {
   .nav-btn[aria-current] {
-    border-color: #4be3f5;
-    color: #4be3f5;
-    box-shadow: 0 0 14px rgb(75 227 245 / .5);
+    border-color: #22d3ee;
+    color: #22d3ee;
+    box-shadow: 0 0 14px rgb(34 211 238 / .5);
   }
 }
 
@@ -49,7 +49,7 @@
 @media (min-width: 768px) {
   .nav-btn.nav-docked {
     border-color: rgb(120 170 255 / .22);
-    border-bottom-color: #ff4518;
+    border-bottom-color: #fb923c;
     color: #fff;
     background:
       radial-gradient(90% 70% at 50% 100%, rgb(255 95 25 / .55) 0%, rgb(235 35 15 / .28) 45%, transparent 80%),
@@ -70,7 +70,7 @@
     bottom: -1px;
     height: 2px;
     border-radius: 999px;
-    background: linear-gradient(90deg, transparent, #ff3314 20%, #ffb347 50%, #ff3314 80%, transparent);
+    background: linear-gradient(90deg, transparent, #fb923c 20%, #ffb347 50%, #fb923c 80%, transparent);
     box-shadow:
       0 0 8px 1px #ff4d1a,
       0 2px 14px 2px rgb(255 90 20 / .75);
@@ -103,7 +103,7 @@
 .ship-body img {
   position: relative;
   width: 100%;
-  filter: drop-shadow(0 0 8px rgb(75 227 245 / .6));
+  filter: drop-shadow(0 0 8px rgb(34 211 238 / .6));
 }
 
 /* Trail sits behind the thrusters, so it rotates with the ship */
@@ -115,7 +115,7 @@
   height: 50px;
   opacity: 0;
   transition: opacity .2s;
-  background: linear-gradient(#4be3f5, #ff4d24 55%, transparent);
+  background: linear-gradient(#22d3ee, #ff4d24 55%, transparent);
   filter: blur(2px);
 }
 
@@ -138,7 +138,7 @@
       #ffa347 100%);
   box-shadow:
     0 -4px 10px 1px rgb(255 60 20 / .85),
-    0 4px 10px 1px rgb(56 189 248 / .85),
+    0 4px 10px 1px rgb(34 211 238 / .85),
     0 0 12px 2px rgb(255 70 35 / .45);
   transform-origin: bottom;
   transform: scaleY(0);
@@ -153,10 +153,10 @@
   width: 52px;
   height: 10px;
   border-radius: 50%;
-  border: 1.5px solid #ff4518;
+  border: 1.5px solid #fb923c;
   box-shadow:
-    0 0 8px rgb(255 69 24 / .85),
-    inset 0 0 6px rgb(56 189 248 / .75);
+    0 0 8px rgb(251 146 60 / .85),
+    inset 0 0 6px rgb(34 211 238 / .75);
   opacity: 0;
 }
 
@@ -165,7 +165,7 @@
   position: absolute;
   inset: -3px -9px;
   border-radius: 50%;
-  border: 1px solid rgb(56 189 248 / .65);
+  border: 1px solid rgb(34 211 238 / .65);
   box-shadow: 0 0 6px rgb(255 85 25 / .45);
 }
 

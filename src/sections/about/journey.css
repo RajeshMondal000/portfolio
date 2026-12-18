@@ -64,8 +64,8 @@
   width: 3px;
   transform: translateX(50%);
   height: calc(var(--tl-active, 0) * var(--tl-step));
-  background: linear-gradient(180deg, transparent, #fcd34d);
-  box-shadow: 0 0 16px #f59e0b;
+  background: linear-gradient(180deg, transparent, #fdba74);
+  box-shadow: 0 0 16px #fb923c;
   transition: height .9s cubic-bezier(.7, 0, .2, 1);
   pointer-events: none;
 }
@@ -108,8 +108,8 @@
 .is-active .tl-node {
   transform: scale(1.5);
   background: #fff;
-  border-color: #fcd34d;
-  box-shadow: 0 0 0 5px rgb(251 191 36 / .3), 0 0 0 11px rgb(103 232 249 / .18), 0 0 26px #22d3ee;
+  border-color: #fdba74;
+  box-shadow: 0 0 0 5px rgb(251 146 60 / .3), 0 0 0 11px rgb(103 232 249 / .18), 0 0 26px #22d3ee;
 }
 
 .tl-year {
@@ -120,7 +120,7 @@
 }
 
 .is-active .tl-year {
-  color: #fde68a;
+  color: #fdba74;
 }
 
 .tl-tag {
@@ -134,8 +134,8 @@
 }
 
 .is-active .tl-tag {
-  color: #fde68a;
-  border-color: rgb(251 191 36 / .6);
+  color: #fdba74;
+  border-color: rgb(251 146 60 / .6);
 }
 
 /* Description of the selected year: plain text, no frame */
@@ -255,24 +255,24 @@
 
 /* The current position stands out in green */
 .tlv-stop.is-latest .tl-year {
-  color: #34d399;
+  color: #22d3ee;
 }
 
 .tlv-stop.is-latest .tl-tag {
   color: #6ee7b7;
-  border-color: #34d399;
+  border-color: #22d3ee;
 }
 
 .tlv-stop.is-latest .tl-node {
-  border-color: #34d399;
-  background: #34d399;
+  border-color: #22d3ee;
+  background: #22d3ee;
   box-shadow: 0 0 16px #10b981;
 }
 
 /* Highlighted heading; description pinned level with the top year so nothing re-centres */
 .tlv-card .tlv-title {
   color: #ffffff;
-  text-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+  text-shadow: 0 0 18px rgba(251, 146, 60, 0.45);
 }
 
 .tlv-detail>.tl-slide.absolute {

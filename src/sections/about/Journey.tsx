@@ -29,7 +29,9 @@ const TIMELINE = [
     year: "2026", tag: "MISSION CURRENT", mission: "CURRENT DEPLOYMENT",
     title: "Research intern at IIT Patna",
     place: "PLANR Lab, IIT Patna",
-    text: "Researching spatio-temporal graph dynamics at the PLANR Lab since August: two months on-site in Patna, now remote.",
+    period: "Aug 2025 - Present",
+    location: "Patna, Bihar · Remote",
+    text: "Researching spatio-temporal graph dynamics at the PLANR Lab, IIT Patna.",
     tags: ["Research", "Spatio-Temporal Graphs", "Deep Learning"],
   },
 ];
@@ -47,6 +49,12 @@ function Card({ stop }: { stop: Stop }) {
     <div className="tlv-card">
       <h3 className="tlv-title">{stop.title}</h3>
       <p className="mt-2 text-sm font-medium text-cyan-300 sm:text-base">{stop.place}</p>
+      {(stop.period || stop.location) && (
+        <p className="tlv-meta">
+          {stop.period && <span>{stop.period}</span>}
+          {stop.location && <span className="tlv-loc">{stop.location}</span>}
+        </p>
+      )}
       <p className="mt-2 text-sm leading-6 text-slate-100 sm:text-base">{stop.text}</p>
       <ul className="mt-3 flex flex-wrap gap-1.5">
         {stop.tags.map((tag) => (

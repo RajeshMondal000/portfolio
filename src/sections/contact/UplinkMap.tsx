@@ -1,5 +1,6 @@
 import { contact } from "../../data/contact";
 import { MAP_W, MAP_X, WORLD_PATH, project } from "./worldPath";
+import { maskEmail } from "./email";
 import { useVisitorLocation } from "./useVisitorLocation";
 
 /** Rajesh's position (Kolkata). Change these to move the orange marker. */
@@ -68,9 +69,9 @@ function Plate() {
         <rect x="1320" y="341" width="190" height="8" />
       </g>
       {/* light bars */}
-      <path d="M520 205H760" stroke="#38d4f5" strokeWidth="5" />
+      <path d="M520 205H760" stroke="#22d3ee" strokeWidth="5" />
       <path d="M780 205H850M1040 205H1110" stroke="#fb923c" strokeWidth="5" />
-      <path d="M520 795H800M850 795H930" stroke="#38d4f5" strokeWidth="5" />
+      <path d="M520 795H800M850 795H930" stroke="#22d3ee" strokeWidth="5" />
       <path d="M1010 795H1090" stroke="#a78bfa" strokeWidth="5" />
       {/* side vents + circuit traces */}
       <g stroke="#0a2038" strokeOpacity=".8" strokeWidth="4" strokeLinecap="round">
@@ -93,6 +94,8 @@ export default function UplinkMap() {
   const km = visitor ? distanceKm(visitor.lat, visitor.lon, ME.lat, ME.lon) : null;
   const gap = you ? Math.hypot(you.x - me.x, you.y - me.y) : 0;
   const near = you !== null && gap < 170;
+  // Under 50 km the two pins sit on top of each other: push the YOU label 80px (about 180 map units) right with a leader line.
+  const veryNear = km !== null && km < 50;
 
   let route: string | null = null;
   if (you && gap > 40) {
@@ -160,9 +163,20 @@ export default function UplinkMap() {
       )}
 
       {/* you */}
-      {you && (
+      {you && veryNear && (
+        <g style={SANS} fill="#f1fbff">
+          <path d={`M${you.x + 14} ${you.y + 8} L${you.x + 70} ${you.y + 46} H${you.x + 172}`} fill="none" stroke="#22d3ee" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx={you.x + 172} cy={you.y + 46} r="4" fill="#22d3ee" />
+          <Marker x={you.x} y={you.y} color="#22d3ee" />
+          <g {...HALO}>
+            <text x={you.x + 184} y={you.y + 40} fontSize="30" fontWeight="700">YOU //</text>
+            <text x={you.x + 184} y={you.y + 72} fontSize="24" fill="#cfeeff">{(visitor?.city || "USER LOCATION").toUpperCase().slice(0, 12)}</text>
+          </g>
+        </g>
+      )}
+      {you && !veryNear && (
         <g style={SANS} fill="#f1fbff" {...HALO}>
-          <Marker x={you.x} y={you.y} color="#38d4f5" />
+          <Marker x={you.x} y={you.y} color="#22d3ee" />
           <text x={you.x + (youLeft ? -30 : 30)} y={you.y + (near ? 58 : 4)} textAnchor={youLeft ? "end" : "start"} fontSize="30" fontWeight="700">YOU //</text>
           <text x={you.x + (youLeft ? -30 : 30)} y={you.y + (near ? 90 : 36)} textAnchor={youLeft ? "end" : "start"} fontSize="26" fill="#cfeeff">
             {visitor?.city ? visitor.city.toUpperCase() : "USER LOCATION"}
@@ -172,7 +186,7 @@ export default function UplinkMap() {
 
       {/* Rajesh */}
       <g style={SANS} {...HALO}>
-        <Marker x={me.x} y={me.y} color="#fbbf24" />
+        <Marker x={me.x} y={me.y} color="#fb923c" />
         <text x={me.x - 30} y={me.y - 4} textAnchor="end" fontSize="28" fontWeight="700" fill="#fdba74">{ME.label}</text>
         <text x={me.x - 30} y={me.y + 28} textAnchor="end" fontSize="23" fill="#fcd9a8">{ME.coords}</text>
       </g>
@@ -188,12 +202,12 @@ export default function UplinkMap() {
         <path d="M1448 602h30" stroke="#67e8f9" strokeOpacity=".3" strokeWidth="12" />
         <path d="M1288 646H1540" stroke="#67e8f9" strokeOpacity=".3" strokeWidth="2" />
         <text x="1288" y="696" fontSize="22">LINK</text>
-        <text x="1288" y="738" fontSize="30" fill="#86efac" fontWeight="700">● ACTIVE</text>
+        <text x="1288" y="738" fontSize="30" fill="#67e8f9" fontWeight="700">● ACTIVE</text>
       </g>
 
       {/* direct channel */}
       <path d="M330 778 V758 Q330 746 342 746 H1138 Q1150 746 1150 758 V778 Z" fill="#0a2038" stroke="#8fd3f4" strokeOpacity=".7" strokeWidth="2" />
-      <text x="740" y="769" textAnchor="middle" fill="#e8f6ff" fontSize="25" style={SANS}>DIRECT CHANNEL // {email}</text>
+      <text x="740" y="769" textAnchor="middle" fill="#e8f6ff" fontSize="25" style={SANS}>DIRECT CHANNEL // {maskEmail(email)}</text>
     </svg>
   );
 }

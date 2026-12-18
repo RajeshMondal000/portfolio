@@ -1,6 +1,7 @@
 import { ContactRound } from "lucide-react";
 import { useState } from "react";
 import { contact } from "../../data/contact";
+import { copyText, maskEmail } from "./email";
 
 const email = contact.info.find((item) => item.title === "Email")?.value ?? "";
 
@@ -42,9 +43,9 @@ function Frame() {
       <g vectorEffect="non-scaling-stroke">
         <path d="M640 24H1396L1376 44H660Z" fill="#0a2038" stroke="#8fd3f4" strokeOpacity=".7" strokeWidth="2" vectorEffect="non-scaling-stroke" />
         <path d="M640 1656H1396L1376 1636H660Z" fill="#0a2038" stroke="#8fd3f4" strokeOpacity=".7" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-        <path d="M700 34H1000M1040 34H1100" stroke="#38d4f5" strokeWidth="6" vectorEffect="non-scaling-stroke" />
+        <path d="M700 34H1000M1040 34H1100" stroke="#22d3ee" strokeWidth="6" vectorEffect="non-scaling-stroke" />
         <path d="M1130 34H1330" stroke="#fb923c" strokeWidth="6" vectorEffect="non-scaling-stroke" />
-        <path d="M700 1646H1100M1140 1646H1330" stroke="#38d4f5" strokeWidth="6" vectorEffect="non-scaling-stroke" />
+        <path d="M700 1646H1100M1140 1646H1330" stroke="#22d3ee" strokeWidth="6" vectorEffect="non-scaling-stroke" />
         <path d="M1010 1646H1100" stroke="#a78bfa" strokeWidth="6" vectorEffect="non-scaling-stroke" />
       </g>
 
@@ -71,6 +72,7 @@ type Phase = "ready" | "sending" | "sent" | "error";
 export default function ContactTerminal() {
   const [phase, setPhase] = useState<Phase>("ready");
   const [note, setNote] = useState("");
+  const [copied, setCopied] = useState(false);
   const web3FormsAccessKey =
     import.meta.env.VITE_WEB3FORMS_ACCESS_KEY ?? "24314d46-1f1a-40c1-9ae5-dbec82ef2fba";
 
@@ -121,18 +123,32 @@ export default function ContactTerminal() {
 
         <div className="t-to">
           <span className="t-label">To:</span>
-          <div className="t-field t-field--static"><ContactRound size="1.9em" /> <span>{email}</span></div>
+          <button
+            type="button"
+            className="t-field t-field--static t-copy"
+            aria-label="Copy email address"
+            onClick={async () => {
+              setCopied(await copyText(email));
+              window.setTimeout(() => setCopied(false), 2000);
+            }}
+          >
+            <ContactRound size="1.9em" /> <span>{maskEmail(email)}</span>
+            <small className={`t-copy-hint ${copied ? "is-on" : ""}`}>{copied ? "COPIED" : "CLICK TO COPY"}</small>
+          </button>
         </div>
 
-        <div className="t-from">
-          <label htmlFor="email" className="t-label">From:</label>
-          <input id="email" type="email" name="email" className="t-field" autoComplete="email" placeholder="Your email address" required />
+        <div className="t-from-heading">
+          <span className="t-label">From:</span>
+          <span className="t-from-divider" aria-hidden="true" />
         </div>
         <div className="t-name">
           <label htmlFor="name" className="t-label">Your name:</label>
           <input id="name" type="text" name="name" className="t-field" autoComplete="name" placeholder="Your name" required />
         </div>
-
+        <div className="t-from">
+          <label htmlFor="email" className="t-label">Your email:</label>
+          <input id="email" type="email" name="email" className="t-field" autoComplete="email" placeholder="Your email address" required />
+        </div>
         <div className="t-msg">
           <label htmlFor="message" className="t-label">Message:</label>
           <textarea id="message" name="message" className="t-field t-field--area" placeholder="Type transmission message here..." required />
@@ -142,7 +158,7 @@ export default function ContactTerminal() {
           <button
             type="submit"
             disabled={phase === "sending"}
-            className="inline-flex items-center gap-2 rounded-md bg-gradient-to-r from-sky-400 to-cyan-300 px-5 py-2.5 font-semibold text-slate-900 shadow-[0_0_24px_-4px_rgba(34,211,238,.9)] transition hover:brightness-110 disabled:opacity-60"
+            className="btn-primary inline-flex items-center gap-2 rounded-md px-5 py-2.5 font-semibold disabled:opacity-60"
           >
             {phase === "sending" ? "Sending..." : "Send Transmission"}
           </button>

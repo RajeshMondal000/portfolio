@@ -8,21 +8,21 @@ import "./about-preview.css";
 
 const focusAreas: {
   number: string; title: string; tag: string; description: string;
-  tone: Tone; icon: typeof Brain; text: string; bar: string; width: string;
+  tone: Tone; icon: typeof Brain; text: string; tags: string[];
 }[] = [
     {
-      number: "01", title: "Artificial Intelligence", tag: "NEURAL SCANNER", tone: "orange", icon: Brain,
-      text: "text-orange-300", bar: "bg-orange-400", width: "w-4/5",
+      number: "01", title: "Artificial Intelligence", tag: "NEURAL SCANNER", tone: "cyan", icon: Brain,
+      text: "text-cyan-300", tags: ["PyTorch", "LLMs", "Computer Vision"],
       description: "Building intelligent systems with machine learning, deep learning, computer vision and generative AI to solve practical problems.",
     },
     {
-      number: "02", title: "Full Stack Development", tag: "DEPLOYMENT ARRAY", tone: "cyan", icon: Code2,
-      text: "text-cyan-300", bar: "bg-cyan-300", width: "w-3/4",
+      number: "02", title: "Full Stack Development", tag: "DEPLOYMENT ARRAY", tone: "violet", icon: Code2,
+      text: "text-violet-300", tags: ["React", "FastAPI", "Docker"],
       description: "Creating complete applications, from responsive interfaces to APIs, databases and cloud deployment.",
     },
     {
-      number: "03", title: "Research", tag: "COGNITIVE CORE", tone: "blue", icon: FlaskConical,
-      text: "text-sky-300", bar: "bg-sky-400", width: "w-[70%]",
+      number: "03", title: "Research", tag: "COGNITIVE CORE", tone: "cyan", icon: FlaskConical,
+      text: "text-cyan-300", tags: ["Spatio-Temporal Graphs", "Deep Learning", "Experimentation"],
       description: "Exploring how connected systems change over time, with a focus on spatio-temporal graph learning and careful experimentation.",
     },
   ];
@@ -127,9 +127,11 @@ export default function AboutPreview({ step = 0, moved = false, shown = false, s
                             </span>
                           </div>
                           <p className="mt-1 text-sm leading-5 text-slate-300">{a.description}</p>
-                          <div className="mt-2 h-1 w-full rounded bg-white/10">
-                            <div className={`h-1 rounded ${a.bar} ${a.width}`} />
-                          </div>
+                          <ul className="about-preview__tags">
+                            {a.tags.map((tag) => (
+                              <li key={tag} className={a.tone === "violet" ? "is-violet" : ""}>{tag}</li>
+                            ))}
+                          </ul>
                         </div>
                       </HudFrame>
                     </div>
