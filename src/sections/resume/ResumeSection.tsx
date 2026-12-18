@@ -105,6 +105,9 @@ export default function ResumeSection() {
       if (isTransitioning) {
         if (toId === "archive" && fromId !== "archive") {
           stop();
+          // Start the rings spinning now, during the warp, so they never look frozen on arrival.
+          isLive = true;
+          setLive(true);
           playOnArrival =
             !everAnimated ||
             fromId === HOME_ENVIRONMENT ||
