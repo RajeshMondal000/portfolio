@@ -195,7 +195,7 @@
 /* ---- Phones: the name slides left, the buttons slide in from the right ---- */
 @media (max-width: 767px) {
   .nav-bar { overflow-x: clip; }
-  .nav-logo { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, color 0.3s; }
+  .nav-logo { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.95s, color 0.3s; }
   .nav-logo--away { transform: translateX(-130%); transition-delay: 0s; }
   .nav-toggle { position: relative; z-index: 2; width: 3.2rem; }
 
@@ -205,7 +205,7 @@
   .nav-menu.is-open { pointer-events: auto; }
   .nav-menu > li {
     flex: 1 1 0; min-width: 0; transform: translateX(120vw); visibility: hidden;
-    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) calc((4 - var(--i)) * 0.05s), visibility 0s 0.9s;
+    transition: transform 0.55s cubic-bezier(0.64, 0, 0.78, 0) calc((4 - var(--i)) * 0.08s), visibility 0s 0.95s;
   }
   .nav-menu.is-open > li {
     transform: none; visibility: visible;
@@ -219,3 +219,15 @@
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
   .nav-menu > li, .nav-logo { transition: none; }
 }
+
+/* ---- Menu icon: three console bars that fold into a right-pointing arrow ---- */
+.nav-toggle {
+  background: none !important; border: 0 !important; box-shadow: none !important; min-height: 0 !important;
+  padding: 0.2rem !important; filter: drop-shadow(0 0 5px rgb(94 200 242 / 0.75)) !important;
+}
+.nm-icon { display: block; width: 100%; height: 2.4rem; overflow: visible; }
+.nm-bar { transform-box: fill-box; transform-origin: 100% 50%; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.is-open .nm-bar--top { transform: translate(0, 12.5px) rotate(45deg) scale(0.55); }
+.is-open .nm-bar--bot { transform: translate(0, -12.5px) rotate(-45deg) scale(0.55); }
+.is-open .nm-bar--mid { transform: scaleX(0.92); }
+@media (prefers-reduced-motion: reduce) { .nm-bar { transition: none; } }

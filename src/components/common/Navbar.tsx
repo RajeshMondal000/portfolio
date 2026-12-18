@@ -97,13 +97,32 @@ export default function Navbar() {
 
           <button
             type="button"
-            className="nav-toggle rounded p-2 text-[var(--foreground)] hover:bg-[var(--surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--secondary)] md:hidden"
+            className={`nav-toggle ${isMenuOpen ? "is-open" : ""} rounded p-2 text-[var(--foreground)] hover:bg-[var(--surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--secondary)] md:hidden`}
             aria-expanded={isMenuOpen}
             aria-controls="primary-navigation"
             onClick={() => setIsMenuOpen((open) => !open)}
           >
             <span className="sr-only">{isMenuOpen ? "Close" : "Open"} navigation menu</span>
-            <span aria-hidden="true">{isMenuOpen ? "×" : "☰"}</span>
+            <svg className="nm-icon" viewBox="0 0 48 40" aria-hidden="true">
+              <defs>
+                <linearGradient id="nm-fill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#7fd8ff" stopOpacity=".75" />
+                  <stop offset="1" stopColor="#2a8fc0" stopOpacity=".45" />
+                </linearGradient>
+              </defs>
+              <g className="nm-bar nm-bar--top">
+                <path d="M9 4H44L38 11H3Z" fill="url(#nm-fill)" stroke="#8be3ff" strokeWidth="1" />
+                <path d="M13 6.6H30M33 6.6H37" stroke="#e6faff" strokeWidth="1.2" opacity=".8" />
+              </g>
+              <g className="nm-bar nm-bar--mid">
+                <path d="M9 16.5H44L38 23.5H3Z" fill="url(#nm-fill)" stroke="#8be3ff" strokeWidth="1" />
+                <path d="M13 19.1H30M33 19.1H37" stroke="#e6faff" strokeWidth="1.2" opacity=".8" />
+              </g>
+              <g className="nm-bar nm-bar--bot">
+                <path d="M9 29H44L38 36H3Z" fill="url(#nm-fill)" stroke="#8be3ff" strokeWidth="1" />
+                <path d="M13 31.6H30M33 31.6H37" stroke="#e6faff" strokeWidth="1.2" opacity=".8" />
+              </g>
+            </svg>
           </button>
 
           <ul
