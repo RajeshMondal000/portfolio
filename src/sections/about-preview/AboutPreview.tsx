@@ -108,7 +108,7 @@ export default function AboutPreview({ step = 0, moved = false, shown = false, s
                 className={`about-preview__card-list ${stacked && !cardsInView ? "is-paused" : ""}`}
               >
                 {focusAreas.map((a, i) => (
-                  <div key={a.number} className="about-preview__card-wrap" data-card-index={i + 1}>
+                  <div key={a.number} className="about-preview__card-wrap" data-card-index={i + 1} data-num={a.number}>
                     <div
                       className={`ap-card ap-card--${cardPhase}`}
                       style={{ "--ap-i": i } as React.CSSProperties}

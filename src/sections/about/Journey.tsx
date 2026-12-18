@@ -48,6 +48,7 @@ function Card({ stop }: { stop: Stop }) {
   return (
     <div className="tlv-card">
       <h3 className="tlv-title">{stop.title}</h3>
+      <div className="tlv-extra"><div>
       <p className="mt-2 text-sm font-medium text-cyan-300 sm:text-base">{stop.place}</p>
       {(stop.period || stop.location) && (
         <p className="tlv-meta">
@@ -63,6 +64,7 @@ function Card({ stop }: { stop: Stop }) {
           </li>
         ))}
       </ul>
+      </div></div>
     </div>
   );
 }
@@ -72,28 +74,18 @@ function Card({ stop }: { stop: Stop }) {
  * description slides in on its right. `running` pauses the auto-advance while hidden.
  */
 export default function Journey({ running = true }: { running?: boolean }) {
-  // dir: 1 = moving forward (new card enters from the right), -1 = backward (from the left)
-  const [view, setView] = useState<{ active: number; prev: number | null; dir: 1 | -1 }>({ active: 0, prev: null, dir: 1 });
+  const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
-  const { active, prev, dir } = view;
   // A timeline that slides away under the mouse never gets "pointerleave".
   if (!running && paused) setPaused(false);
 
-  const go = (i: number, forced?: 1 | -1) =>
-    setView((v) => (i === v.active ? v : { active: i, prev: v.active, dir: forced ?? (i > v.active ? 1 : -1) }));
+  const go = (i: number) => setActive(i);
 
   useEffect(() => {
     if (!running || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setTimeout(() => go((active + 1) % STOPS.length, 1), AUTO_ADVANCE_MS);
+    const id = window.setTimeout(() => setActive((a) => (a + 1) % STOPS.length), AUTO_ADVANCE_MS);
     return () => window.clearTimeout(id);
   }, [active, paused, running]);
-
-  // Drop the outgoing card once its slide has finished.
-  useEffect(() => {
-    if (prev === null) return;
-    const id = window.setTimeout(() => setView((v) => ({ ...v, prev: null })), 650);
-    return () => window.clearTimeout(id);
-  }, [active, prev]);
 
   return (
     <div className="tlv" onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)} onPointerLeave={() => setPaused(false)}>
@@ -127,15 +119,19 @@ export default function Journey({ running = true }: { running?: boolean }) {
         </div>
       </div>
 
+      {/* Carousel: the chosen year sits in the middle, its neighbours wait blurred above and below. */}
       <div className="tlv-detail">
-        {prev !== null && (
-          <div key={`out-${prev}`} className={`tl-slide absolute inset-x-0 top-0 ${dir > 0 ? "out-left" : "out-right"}`}>
-            <Card stop={STOPS[prev]} />
+        {STOPS.map((stop, i) => (
+          <div
+            key={stop.year}
+            className={`tl-item ${i === active ? "is-current" : ""}`}
+            style={{ "--o": i - active } as React.CSSProperties}
+            aria-hidden={i !== active}
+            onClick={() => go(i)}
+          >
+            <Card stop={stop} />
           </div>
-        )}
-        <div key={`in-${active}`} className={`tl-slide ${prev !== null ? (dir > 0 ? "in-right" : "in-left") : ""}`}>
-          <Card stop={STOPS[active]} />
-        </div>
+        ))}
       </div>
     </div>
   );

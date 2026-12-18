@@ -367,3 +367,29 @@
     transform: none;
   }
 }
+
+/* ---- Card colour and depth: each card gets its own accent ---- */
+.about-preview__card-wrap { --acc: 34 211 238; }
+.about-preview__card-wrap[data-card-index="2"] { --acc: 167 139 250; }
+.about-preview__card-wrap[data-card-index="3"] { --acc: 251 191 36; }
+.about-preview .about-preview__card {
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgb(var(--acc) / 0.22), transparent 55%),
+    linear-gradient(100deg, rgb(var(--acc) / 0.16), rgb(7 16 29 / 0.9) 45%) !important;
+  border-color: rgb(var(--acc) / 0.7) !important;
+  box-shadow: 0 0 28px -8px rgb(var(--acc) / 0.65), inset 4px 0 0 rgb(var(--acc)) !important;
+  padding-left: clamp(1.1rem, 1.4vw, 1.6rem) !important;
+}
+/* big outlined number behind the text */
+.about-preview__card-wrap::after {
+  content: attr(data-num); position: absolute; right: 1.2rem; bottom: -0.2rem; z-index: 3; pointer-events: none;
+  font: 800 4.5rem/1 Oxanium, sans-serif; color: transparent; -webkit-text-stroke: 1px rgb(var(--acc) / 0.28);
+}
+.about-preview__card-wrap .about-preview__card > div:first-child {
+  background: linear-gradient(145deg, rgb(var(--acc) / 0.45), rgb(var(--acc) / 0.1)) !important;
+  border-color: rgb(var(--acc) / 0.8) !important; box-shadow: 0 0 16px rgb(var(--acc) / 0.55); color: #fff !important;
+}
+.about-preview__card-wrap .about-preview__card h4 { color: rgb(var(--acc)); text-shadow: 0 0 12px rgb(var(--acc) / 0.5); }
+.about-preview__card-wrap .about-preview__tags li {
+  border-color: rgb(var(--acc) / 0.6) !important; background: rgb(var(--acc) / 0.14) !important; color: #fff !important;
+}
