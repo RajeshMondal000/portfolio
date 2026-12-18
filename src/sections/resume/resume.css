@@ -270,7 +270,7 @@
 
 .giant-pill.pill-red,
 .giant-pill.pill-blue {
-    --glow: #39ff14;
+    --glow: #fb923c;
     left: 15.4%;
     background: var(--frame) center / 100% 100% no-repeat !important;
     border: 0 !important;
@@ -278,12 +278,12 @@
     box-shadow: none !important;
     text-transform: uppercase;
     letter-spacing: .04em;
-    filter: hue-rotate(-70deg) drop-shadow(0 0 8px color-mix(in srgb, var(--glow) 75%, transparent)) !important;
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--glow) 75%, transparent)) !important;
 }
 
 .giant-pill.pill-red:hover,
 .giant-pill.pill-blue:hover {
-    filter: hue-rotate(-70deg) brightness(1.2) drop-shadow(0 0 13px var(--glow)) !important;
+    filter: brightness(1.2) drop-shadow(0 0 13px var(--glow)) !important;
 }
 
 .giant-pill.pill-blue {
@@ -346,10 +346,6 @@
     z-index: 1;
     display: block;
     margin-left: auto;
-    padding: .5rem 1.2rem;
-    border: 1px solid rgb(125 230 255 / .6);
-    border-radius: 999px;
-    background: #0b1030;
     cursor: pointer;
 }
 

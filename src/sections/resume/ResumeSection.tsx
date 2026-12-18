@@ -280,7 +280,7 @@ export default function ResumeSection() {
             aria-modal="true"
             aria-label="Resume"
           >
-            <button type="button" autoFocus onClick={() => setReading(false)}>
+            <button type="button" className="hud-btn" autoFocus onClick={() => setReading(false)}>
               Close
             </button>
             <ResumeViewer />

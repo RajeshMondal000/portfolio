@@ -152,6 +152,9 @@ export default function SkillRings({ visible, active = true }: { visible: boolea
 
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0) return;
+      // Clicks on the resume preview and the Download / View pills must stay normal clicks.
+      // (Capturing the pointer for ring dragging would redirect their click to the box.)
+      if ((e.target as Element | null)?.closest(".giant-card, .giant-pill")) return;
       const o = origin();
       if (Math.hypot(e.clientX - o.x, e.clientY - o.y) > outerRadius()) return;
       dragging = true;
