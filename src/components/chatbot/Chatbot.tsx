@@ -6,17 +6,42 @@ const ChatWindow = lazy(loadChatWindow);
 import { suggestedQuestions } from "./constants";
 import { useChat } from "./useChat";
 
+/** How long each question shows, and how long only the icon stays before they return. */
+const SUGGESTION_STEP_MS = 3_500;
+const SUGGESTION_PAUSE_MS = 30_000;
+
 export default function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [suggestionIndex, setSuggestionIndex] = useState(0);
   const { messages, isLoading, submitMessage } = useChat();
 
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setSuggestionIndex((index) => (index + 1) % suggestedQuestions.length);
-    }, 3_500);
+  const [suggestionsOn, setSuggestionsOn] = useState(true);
 
-    return () => window.clearInterval(timer);
+  // Questions run through the list once (same pace as before), disappear, and come back later.
+  useEffect(() => {
+    let timer = 0;
+    const cycle = () => {
+      let i = 0;
+      timer = window.setInterval(() => {
+        i += 1;
+        if (i < suggestedQuestions.length) {
+          setSuggestionIndex(i);
+          return;
+        }
+        window.clearInterval(timer);
+        setSuggestionsOn(false);
+        timer = window.setTimeout(() => {
+          setSuggestionIndex(0);
+          setSuggestionsOn(true);
+          cycle();
+        }, SUGGESTION_PAUSE_MS);
+      }, SUGGESTION_STEP_MS);
+    };
+    cycle();
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   const toggle = () => setIsOpen((open) => !open);
@@ -40,6 +65,7 @@ export default function Chatbot() {
       )}
 
       <div className="flex items-center justify-end gap-3">
+        {suggestionsOn && !isOpen && (
         <button
           key={suggestionIndex}
           type="button"
@@ -51,6 +77,7 @@ export default function Chatbot() {
         >
           {suggestedQuestions[suggestionIndex]}
         </button>
+        )}
         <button
           type="button"
           onClick={toggle}
