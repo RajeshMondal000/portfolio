@@ -7,7 +7,9 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import type { Message } from "./useChat";
+import ChatFrame from "./ChatFrame";
 import { useResizable } from "./useResizable";
+import "./chat.css";
 
 interface ChatWindowProps {
   messages: Message[];
@@ -46,19 +48,21 @@ export default function ChatWindow({
 
   return (
     <section
-      className="relative mb-4 flex max-h-[calc(100dvh-7rem)] min-h-80 max-w-[calc(100vw-1.5rem)] min-w-72 flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl backdrop-blur-md"
+      className="relative isolate mb-4 flex max-h-[calc(100dvh-7rem)] min-h-80 max-w-[calc(100vw-1.5rem)] min-w-72 flex-col px-3 pt-5 pb-5"
       style={{
         width: `${chatSize.width}px`,
         height: `${chatSize.height}px`,
       }}
       aria-label="Portfolio assistant"
     >
+      <ChatFrame />
+
       {/* Resize handle */}
 
       <button
         type="button"
         onPointerDown={startResizing}
-        className="absolute bottom-0 left-0 z-10 h-8 w-8 cursor-sw-resize touch-none text-[var(--muted)]"
+        className="absolute bottom-1 left-2 z-10 h-6 w-6 cursor-sw-resize touch-none text-[var(--muted)]"
         aria-label="Resize chat window from the lower-left corner"
         title="Drag to resize"
       >
@@ -69,8 +73,8 @@ export default function ChatWindow({
 
       <header className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
         <div>
-          <h2 className="font-semibold">
-            Ask Rajesh&apos;s assistant
+          <h2 className="font-[Oxanium] font-bold tracking-[0.18em] text-cyan-300 uppercase">
+            ASSISTNT-0007
           </h2>
 
           <p className="text-xs text-[var(--muted)]">
@@ -81,7 +85,7 @@ export default function ChatWindow({
         <button
           type="button"
           onClick={onClose}
-          className="rounded p-1"
+          className="p-1"
           aria-label="Close chatbot"
         >
           <X size={20} />
@@ -224,7 +228,7 @@ export default function ChatWindow({
 
           <button
             type="submit"
-            className="rounded-lg bg-[var(--primary)] p-2 text-white disabled:cursor-not-allowed disabled:opacity-60"
+            className="chat-send rounded-lg bg-[var(--primary)] p-2 text-white disabled:cursor-not-allowed disabled:opacity-60"
             disabled={isLoading || !input.trim()}
             aria-label="Send message"
           >

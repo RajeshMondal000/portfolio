@@ -186,6 +186,7 @@
 
 .giant-card {
     position: absolute;
+    z-index: 3;
     left: 44.1%;
     top: 46%;
     width: 11.8%;
@@ -203,6 +204,7 @@
 .giant-card>button {
     display: block;
     width: 100%;
+    pointer-events: auto;
     padding: 0;
     cursor: zoom-in;
     border: 0;

@@ -24,7 +24,9 @@ export default function ResumeSection() {
   const [tall, setTall] = useState(false);
   const [reading, setReading] = useState(false);
   // True only while this section is actually animating; the skill rings sleep otherwise.
-  const [live, setLive] = useState(false);
+  const [live, setLive] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -43,8 +45,8 @@ export default function ResumeSection() {
     let visits = 0;
     let time = reduce ? 9 : 0;
     let isLive = false;
-    // Reduced motion has no frame loop, but the rings still answer drags.
-    if (reduce) setLive(true);
+    // Reduced motion has no frame loop; initialize the rings as active so they
+    // still answer drags without scheduling a state update from this effect.
     // Desktop replay rules: animate on the first visit, when coming straight from Home,
     // or when the previous animation started at least REPLAY_AFTER_MS ago. Otherwise the
     // finished giant is simply shown.

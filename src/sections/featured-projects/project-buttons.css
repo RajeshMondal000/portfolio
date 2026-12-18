@@ -1,0 +1,169 @@
+/* ==========================================================================
+   Interlocking console buttons (Details / Live Website / GitHub).
+   Each button ends in a chevron point that sits inside the notch of the next one.
+   --d is the depth of the point/notch, --h the button height (keep the 16px
+   half-height in sync with --d: the slope of point and notch must match).
+   ========================================================================== */
+html body .project-panel-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0;
+  padding-right: 0.4rem;
+}
+
+html body .project-panel-actions a.pb.pb {
+  --d: 12px;
+  --h: 32px;
+  --c: #22d3ee;
+  --edge: var(--c);
+  position: relative;
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--h);
+  min-height: var(--h) !important;
+  padding: 0 calc(var(--d) + 0.9rem) 0 calc(var(--d) + 0.7rem) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none !important;
+  white-space: nowrap;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c) 65%, transparent)) !important;
+  transition: filter 0.2s !important;
+}
+
+html body .project-panel-actions a.pb--orange {
+  --c: #fb923c;
+}
+
+html body .project-panel-actions a.pb--purple {
+  --c: #a78bfa;
+}
+
+html body .project-panel-actions a.pb:hover {
+  z-index: 2;
+  filter: brightness(1.3) drop-shadow(0 0 11px var(--c)) !important;
+  transform: none !important;
+}
+
+html body .project-panel-actions a.pb:active {
+  filter: brightness(0.85) drop-shadow(0 0 3px var(--c)) !important;
+  transform: none !important;
+}
+
+/* Overlap so each point sits in the next notch, leaving a thin gap */
+html body .project-panel-actions a.pb--mid,
+html body .project-panel-actions a.pb--last {
+  margin-left: calc(3px - var(--d));
+}
+
+/* edge layer */
+.pb::before,
+.pb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pb::before {
+  z-index: -2;
+  background: var(--edge);
+  clip-path: var(--out);
+}
+
+/* fill layer with the little console details */
+.pb::after {
+  z-index: -1;
+  clip-path: var(--in);
+  background:
+    linear-gradient(var(--c), var(--c)) 50% 1px / 34% 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) 50% calc(100% - 1px) / 34% 2px no-repeat,
+    repeating-linear-gradient(90deg, var(--c) 0 3px, transparent 3px 6px) calc(100% - var(--d) - 10px) 6px / 24px 3px no-repeat,
+    repeating-linear-gradient(115deg, var(--c) 0 2px, transparent 2px 5px) calc(var(--d) + 8px) calc(100% - 8px) / 22px 4px no-repeat,
+    linear-gradient(180deg, color-mix(in srgb, var(--c) 30%, rgb(4 12 28 / 0.8)), color-mix(in srgb, var(--c) 9%, rgb(4 12 28 / 0.9)));
+  box-shadow: inset 0 0 14px color-mix(in srgb, var(--c) 38%, transparent);
+}
+
+/* chevrons inside the point */
+.pb-chev {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  width: 9px;
+  height: 14px;
+  transform: translateY(-50%);
+  background: var(--c);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 14'%3E%3Cpath d='M1 1L5 7L1 13M6 1L10 7L6 13' fill='none' stroke='black' stroke-width='1.7'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 14'%3E%3Cpath d='M1 1L5 7L1 13M6 1L10 7L6 13' fill='none' stroke='black' stroke-width='1.7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ---- shapes: outer edge (--out) and 1.5px-inset fill (--in) ---- */
+.pb--first {
+  --out: polygon(10px 0, calc(100% - var(--d)) 0, 100% 50%, calc(100% - var(--d)) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  --in: polygon(10.6px 1.5px, calc(100% - var(--d) - 0.8px) 1.5px, calc(100% - 1.9px) 50%, calc(100% - var(--d) - 0.8px) calc(100% - 1.5px), 10.6px calc(100% - 1.5px), 1.5px calc(100% - 10.6px), 1.5px 10.6px);
+}
+
+.pb--mid {
+  --out: polygon(0 0, calc(100% - var(--d)) 0, 100% 50%, calc(100% - var(--d)) 100%, 0 100%, var(--d) 50%);
+  --in: polygon(3px 1.5px, calc(100% - var(--d) - 0.8px) 1.5px, calc(100% - 1.9px) 50%, calc(100% - var(--d) - 0.8px) calc(100% - 1.5px), 3px calc(100% - 1.5px), calc(var(--d) + 1.9px) 50%);
+}
+
+.pb--last {
+  --out: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, var(--d) 50%);
+  --in: polygon(3px 1.5px, calc(100% - 10.6px) 1.5px, calc(100% - 1.5px) 10.6px, calc(100% - 1.5px) calc(100% - 10.6px), calc(100% - 10.6px) calc(100% - 1.5px), 3px calc(100% - 1.5px), calc(var(--d) + 1.9px) 50%);
+}
+
+.pb--solo {
+  --out: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  --in: polygon(10.6px 1.5px, calc(100% - 10.6px) 1.5px, calc(100% - 1.5px) 10.6px, calc(100% - 1.5px) calc(100% - 10.6px), calc(100% - 10.6px) calc(100% - 1.5px), 10.6px calc(100% - 1.5px), 1.5px calc(100% - 10.6px), 1.5px 10.6px);
+}
+
+html body .project-panel-actions a.pb.pb.pb--first {
+  padding-left: 0.9rem !important;
+}
+
+html body .project-panel-actions a.pb.pb.pb--last {
+  padding-right: 0.9rem !important;
+}
+
+html body .project-panel-actions a.pb.pb.pb--solo {
+  padding: 0 1rem !important;
+}
+
+/* ---- phones: all three in one line ---- */
+@media (max-width: 900px) {
+  html body .project-scanner-stage--mobile .fcm-body .project-panel-actions {
+    gap: 0;
+    padding: 0.3rem 0 0;
+    justify-content: center;
+  }
+
+  html body .project-scanner-stage--mobile .fcm-body .project-panel-actions a.pb.pb {
+    --d: 10px;
+    flex: 1 1 auto;
+    gap: 0;
+    padding: 0 calc(var(--d) + 0.35rem) 0 calc(var(--d) + 0.25rem) !important;
+    font-size: min(0.62rem, 2.7vw);
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+
+  html body .project-scanner-stage--mobile .fcm-body .project-panel-actions a.pb.pb.pb--first {
+    padding-left: 0.6rem !important;
+  }
+
+  html body .project-scanner-stage--mobile .fcm-body .project-panel-actions a.pb.pb.pb--last {
+    padding-right: 0.6rem !important;
+  }
+}
