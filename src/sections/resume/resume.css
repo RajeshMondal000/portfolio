@@ -30,6 +30,20 @@
     --ro: 19cqw;
     --ri: 13.2cqw;
     --chip: 3.8cqw;
+
+    /* ===== NEBULA GIANT TUNING (edit these) =====
+       --giant-opacity     0 = invisible, 1 = fully solid       (lower = sinks into the nebula)
+       --giant-brightness  1 = original, <1 dims the glow/eyes
+       --giant-saturate    1 = original colours
+       --giant-blur        softness; 0px = crisp, 1-3px = distant
+       --giant-scale       <1 shrinks it slightly (reads as further back)
+       --giant-shift-y     push down (positive) / up (negative)  */
+    --giant-opacity: 1;
+    --giant-brightness: .90;
+    --giant-saturate: .9;
+    --giant-blur: .4px;
+    --giant-scale: 1;
+    --giant-shift-y: 0%;
 }
 
 .giant-box canvas {
@@ -47,6 +61,15 @@
     pointer-events: none;
     -webkit-mask-image: linear-gradient(#000 76%, transparent 90%);
     mask-image: linear-gradient(#000 76%, transparent 90%);
+
+    /* Pushes the giant back into the nebula. Applied to this wrapper (not the <img>)
+       because ResumeSection.tsx animates the img's own opacity/filter during the reveal. */
+    opacity: var(--giant-opacity);
+    filter: blur(var(--giant-blur)) brightness(var(--giant-brightness)) saturate(var(--giant-saturate));
+    transform: translateY(var(--giant-shift-y)) scale(var(--giant-scale));
+    transform-origin: 50% 40%;
+    /* Optional: let the dark parts of the art melt into the gas. Uncomment to try. */
+    /* mix-blend-mode: screen; */
 }
 
 .giant-art img {
