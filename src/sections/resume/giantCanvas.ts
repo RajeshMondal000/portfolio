@@ -151,7 +151,12 @@ const ease = (time: number, from: number, to: number) => {
 };
 
 export function createGiant(canvas: HTMLCanvasElement, variant: Variant) {
-  const gl = canvas.getContext("webgl", { premultipliedAlpha: true });
+  const gl = canvas.getContext("webgl", {
+    premultipliedAlpha: true,
+    antialias: false,
+    depth: false,
+    stencil: false,
+  });
   if (!gl) return null;
   const program = gl.createProgram()!;
   for (const [type, source] of [

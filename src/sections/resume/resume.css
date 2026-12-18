@@ -77,6 +77,8 @@
     border-radius: 50%;
     box-shadow: 0 0 22px rgb(34 211 238 / .12), inset 0 0 22px rgb(34 211 238 / .08);
     transform: rotate(var(--ra, 0deg));
+    /* own compositor layer: spinning never repaints the glow shadows */
+    will-change: transform;
 }
 
 .skill-ring-outer {
@@ -122,6 +124,7 @@
     background: rgb(8 18 44 / .88);
     box-shadow: 0 0 16px rgb(34 211 238 / .28);
     transform: rotate(calc((var(--a) + var(--ra, 0deg)) * -1));
+    will-change: transform;
     transition: box-shadow 0.2s, border-color 0.2s, scale 0.2s;
 }
 

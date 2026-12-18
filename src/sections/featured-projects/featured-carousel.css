@@ -572,8 +572,7 @@
 @media (max-width: 900px) {
   .project-scanner-stage--mobile {
     padding: 0.25rem 0 4rem;
-    /* Pull the stage into the section's side padding so cards use the full width */
-    margin-inline: -0.75rem;
+    margin-inline: 0;
   }
 
   /* Gap between the PROJECTS heading and the card */
@@ -681,7 +680,9 @@
   }
 
   .fcm-list .fcm-card {
-    flex: none;
+    box-sizing: border-box;
+    width: 100%;
+    flex: 0 0 100%;
   }
 }
 

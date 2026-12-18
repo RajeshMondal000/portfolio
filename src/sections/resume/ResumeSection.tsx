@@ -12,6 +12,9 @@ import SkillRings from "./SkillRings";
 import ResumeViewer from "./ResumeViewer";
 import "./resume.css";
 
+/** Once the painted giant covers the gas, the nebula only redraws this often (ms). */
+const SETTLED_FRAME_MS = 100;
+
 export default function ResumeSection() {
   const stageRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -20,6 +23,8 @@ export default function ResumeSection() {
   const [shown, setShown] = useState(false);
   const [tall, setTall] = useState(false);
   const [reading, setReading] = useState(false);
+  // True only while this section is actually animating; the skill rings sleep otherwise.
+  const [live, setLive] = useState(false);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -37,6 +42,9 @@ export default function ResumeSection() {
     let start = 0;
     let visits = 0;
     let time = reduce ? 9 : 0;
+    let isLive = false;
+    // Reduced motion has no frame loop, but the rings still answer drags.
+    if (reduce) setLive(true);
     // Desktop replay rules: animate on the first visit, when coming straight from Home,
     // or when the previous animation started at least REPLAY_AFTER_MS ago. Otherwise the
     // finished giant is simply shown.
@@ -65,8 +73,12 @@ export default function ResumeSection() {
       setShown(!draw || time > 3.4);
     };
     const tick = (now: number) => {
-      // Once the painted giant covers the gas, the nebula only needs a gentle ~15 fps drift.
-      if (time > 5.2 && now - lastDraw < 66) {
+      if (!isLive) {
+        isLive = true;
+        setLive(true);
+      }
+      // Once the painted giant covers the gas, the nebula only needs a slow drift.
+      if (time > 5.2 && now - lastDraw < SETTLED_FRAME_MS) {
         frame = requestAnimationFrame(tick);
         return;
       }
@@ -81,6 +93,10 @@ export default function ResumeSection() {
     const stop = () => {
       cancelAnimationFrame(frame);
       frame = 0;
+      if (isLive && !reduce) {
+        isLive = false;
+        setLive(false);
+      }
     };
 
     const onWarp = (event: Event) => {
@@ -182,6 +198,16 @@ export default function ResumeSection() {
     };
   }, []);
 
+  // Decode the big images ahead of the reveal so it never waits on them.
+  useEffect(() => {
+    const portrait = window.innerWidth < window.innerHeight;
+    for (const src of [page, portrait ? artTall : art]) {
+      const img = new Image();
+      img.src = src;
+      void img.decode?.().catch(() => {});
+    }
+  }, []);
+
   useEffect(() => {
     if (!reading) return;
     const close = (e: KeyboardEvent) => e.key === "Escape" && setReading(false);
@@ -203,7 +229,7 @@ export default function ResumeSection() {
           className="giant-box"
           data-mode={tall ? "tall" : "wide"}
         >
-          <SkillRings visible={shown} />
+          <SkillRings visible={shown} active={live} />
           <canvas ref={canvasRef} aria-hidden="true" />
           <div className="giant-art">
             <img

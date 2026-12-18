@@ -45,7 +45,7 @@ function Ring({ items, className }: { items: [string, IconType][]; className: st
  * drag either way to spin (the other ring turns the opposite way), release to fling,
  * hover for a name, click a logo to stop or resume.
  */
-export default function SkillRings({ visible }: { visible: boolean }) {
+export default function SkillRings({ visible, active = true }: { visible: boolean; active?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
   const [stopped, setStopped] = useState(false);
@@ -53,6 +53,13 @@ export default function SkillRings({ visible }: { visible: boolean }) {
   useEffect(() => {
     stoppedRef.current = stopped;
   }, [stopped]);
+  // The spin loop only runs while the Resume section is live (see ResumeSection).
+  const activeRef = useRef(active);
+  const wakeRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    activeRef.current = active;
+    if (active) wakeRef.current();
+  }, [active]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -126,6 +133,10 @@ export default function SkillRings({ visible }: { visible: boolean }) {
     };
 
     const frame = (now: number) => {
+      if (!activeRef.current) {
+        raf = 0;
+        return;
+      }
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       if (!dragging) {
@@ -191,7 +202,12 @@ export default function SkillRings({ visible }: { visible: boolean }) {
     box.addEventListener("pointerup", onUp);
     box.addEventListener("pointercancel", onUp);
     box.addEventListener("pointerleave", onLeave);
-    raf = requestAnimationFrame(frame);
+    wakeRef.current = () => {
+      if (raf) return;
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    };
+    if (activeRef.current) wakeRef.current();
     return () => {
       cancelAnimationFrame(raf);
       box.removeEventListener("pointerdown", onDown);
