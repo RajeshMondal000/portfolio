@@ -133,7 +133,8 @@ export default function ContactTerminal() {
             }}
           >
             <ContactRound size="1.9em" /> <span>{maskEmail(email)}</span>
-            <small className={`t-copy-hint ${copied ? "is-on" : ""}`}>{copied ? "COPIED" : "CLICK TO COPY"}</small>
+            <small className="t-copy-hint">CLICK TO COPY</small>
+            {copied && <em className="t-toast" role="status">Copied!</em>}
           </button>
         </div>
 

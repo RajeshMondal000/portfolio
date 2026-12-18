@@ -357,3 +357,24 @@
     animation: none;
   }
 }
+/* "Copied!" is a small pop-up above the button, so nothing in the form changes size */
+.t-copy { position: relative; }
+.t-toast {
+  position: absolute; right: 0.75rem; bottom: calc(100% + 0.4rem); z-index: 5;
+  padding: 0.25rem 0.7rem; border: 1px solid #67e8f9; border-radius: 999px;
+  background: rgb(4 12 30 / 0.95); color: #67e8f9; font: 700 0.75rem/1 monospace; font-style: normal;
+  pointer-events: none; animation: t-toast 2s ease both;
+}
+@keyframes t-toast {
+  0% { opacity: 0; translate: 0 6px; }
+  12%, 80% { opacity: 1; translate: 0 0; }
+  100% { opacity: 0; translate: 0 -4px; }
+}
+
+/* Phones: the form must never be wider than its panel */
+@media (max-width: 1023px) {
+  .t-head, .t-to, .t-from-heading, .t-field, .t-copy { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .t-to { flex-wrap: nowrap; }
+  .t-copy > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .t-copy-hint { display: none; }
+}

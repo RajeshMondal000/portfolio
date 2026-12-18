@@ -459,11 +459,16 @@ h6 {
 
 /* Phones: typed title and a glowing divider for every section */
 @media (max-width: 767px) {
+  :root {
+    --mobile-section-gap: 2rem;
+    --mobile-divider-title-gap: 1rem;
+  }
+
   .section-title--inline {
     display: block;
     min-height: 2.2rem;
     margin: 0;
-    padding: 1.25rem 1rem 0;
+    padding: var(--mobile-divider-title-gap) 1rem 0;
     font: 700 1.5rem Oxanium, sans-serif;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -483,7 +488,7 @@ h6 {
 
   .warp-mobile .mobile-scene+.mobile-scene {
     position: relative;
-    margin-top: 2rem;
+    margin-top: 0;
     border-top: 1px solid rgba(103, 232, 249, 0.35);
   }
 
@@ -614,50 +619,156 @@ button[aria-label*="sound" i] {
    Button hierarchy: .btn-primary = solid cyan, .btn-secondary = purple outline.
    Orange is kept only for "Let's work together" and the active nav item.
    ========================================================================== */
-:root { --c-cyan: #22d3ee; --c-purple: #a78bfa; --c-orange: #fb923c; }
+:root {
+  --c-cyan: #22d3ee;
+  --c-purple: #a78bfa;
+  --c-orange: #fb923c;
+}
 
 /* Both button levels use the same translucent cockpit frame as every other button;
    only the hue differs (cyan primary, purple secondary). */
-body a.btn-primary.btn-primary, body button.btn-primary.btn-primary { --glow: #22d3ee !important; }
-body a.btn-secondary.btn-secondary, body button.btn-secondary.btn-secondary {
-  --frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%2770%2055%202440%20535%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%23a78bfa%27%20stop-opacity%3D%27.34%27/%3E%3Cstop%20offset%3D%27.55%27%20stop-color%3D%27%23a78bfa%27%20stop-opacity%3D%27.1%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23a78bfa%27%20stop-opacity%3D%27.26%27/%3E%3C/linearGradient%3E%3Cpath%20d%3D%27M325%2070H855Q870%2070%20885%2082L930%20122H1645L1695%2080Q1710%2068%201730%2068H2450Q2492%2070%202492%20110V195L2280%20555Q2265%20575%202240%20575H1730L1645%20515H920L870%20575H120Q82%20575%2082%20535V455Q82%20435%2095%20420L295%2085Q305%2070%20325%2070Z%27%20fill%3D%27url%28%23g%29%27%20stroke%3D%27%23a78bfa%27%20stroke-width%3D%271.3%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M118%20335L275%20140M2455%20310L2325%20505M935%20570H1640%27%20fill%3D%27none%27%20stroke%3D%27%23a78bfa%27%20stroke-width%3D%272.5%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M375%20128H620L590%20162H345ZM655%20128h28l-30%2034h-28ZM2000%20482H2240L2215%20520H1965ZM1905%20482h28l-30%2038h-28ZM215%20482h26l-20%2035h-26zM267%20482h26l-20%2035h-26zM319%20482h26l-20%2035h-26zM371%20482h26l-20%2035h-26zM423%20482h26l-20%2035h-26zM475%20482h26l-20%2035h-26zM527%20482h26l-20%2035h-26zM2040%20137h34v32h-34zM2100%20137h34v32h-34zM2160%20137h34v32h-34zM2220%20137h34v32h-34zM2280%20137h34v32h-34zM2340%20137h34v32h-34z%27%20fill%3D%27%23a78bfa%27%20fill-opacity%3D%27.7%27/%3E%3C/svg%3E") !important; --glow: #a78bfa !important;
+body a.btn-primary.btn-primary,
+body button.btn-primary.btn-primary {
+  --glow: #22d3ee !important;
 }
-button[aria-label*="sound" i] { --glow: #22d3ee !important; }
+
+body a.btn-secondary.btn-secondary,
+body button.btn-secondary.btn-secondary {
+  --frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%2770%2055%202440%20535%27%20preserveAspectRatio%3D%27none%27%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%23a78bfa%27%20stop-opacity%3D%27.34%27/%3E%3Cstop%20offset%3D%27.55%27%20stop-color%3D%27%23a78bfa%27%20stop-opacity%3D%27.1%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23a78bfa%27%20stop-opacity%3D%27.26%27/%3E%3C/linearGradient%3E%3Cpath%20d%3D%27M325%2070H855Q870%2070%20885%2082L930%20122H1645L1695%2080Q1710%2068%201730%2068H2450Q2492%2070%202492%20110V195L2280%20555Q2265%20575%202240%20575H1730L1645%20515H920L870%20575H120Q82%20575%2082%20535V455Q82%20435%2095%20420L295%2085Q305%2070%20325%2070Z%27%20fill%3D%27url%28%23g%29%27%20stroke%3D%27%23a78bfa%27%20stroke-width%3D%271.3%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M118%20335L275%20140M2455%20310L2325%20505M935%20570H1640%27%20fill%3D%27none%27%20stroke%3D%27%23a78bfa%27%20stroke-width%3D%272.5%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3Cpath%20d%3D%27M375%20128H620L590%20162H345ZM655%20128h28l-30%2034h-28ZM2000%20482H2240L2215%20520H1965ZM1905%20482h28l-30%2038h-28ZM215%20482h26l-20%2035h-26zM267%20482h26l-20%2035h-26zM319%20482h26l-20%2035h-26zM371%20482h26l-20%2035h-26zM423%20482h26l-20%2035h-26zM475%20482h26l-20%2035h-26zM527%20482h26l-20%2035h-26zM2040%20137h34v32h-34zM2100%20137h34v32h-34zM2160%20137h34v32h-34zM2220%20137h34v32h-34zM2280%20137h34v32h-34zM2340%20137h34v32h-34z%27%20fill%3D%27%23a78bfa%27%20fill-opacity%3D%27.7%27/%3E%3C/svg%3E") !important;
+  --glow: #a78bfa !important;
+}
+
+button[aria-label*="sound" i] {
+  --glow: #22d3ee !important;
+}
 
 /* "+N more" chip in the tech lists */
-body .project-tech-list button.project-tech-more, body button.project-tech-more {
-  background: none !important; border: 1px dashed rgb(34 211 238 / .65) !important; border-radius: 999px !important;
-  min-height: 0 !important; padding: .1rem .65rem !important; filter: none !important; text-transform: none !important;
-  letter-spacing: 0 !important; color: #a5f3fc !important; font-size: .75rem; cursor: pointer;
+body .project-tech-list button.project-tech-more,
+body button.project-tech-more {
+  background: none !important;
+  border: 1px dashed rgb(34 211 238 / .65) !important;
+  border-radius: 999px !important;
+  min-height: 0 !important;
+  padding: .1rem .65rem !important;
+  filter: none !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: #a5f3fc !important;
+  font-size: .75rem;
+  cursor: pointer;
 }
-body button.project-tech-more:hover { background: rgb(34 211 238 / .15) !important; }
+
+body button.project-tech-more:hover {
+  background: rgb(34 211 238 / .15) !important;
+}
 
 /* click-to-copy email field */
 body main .t-field.t-copy {
-  background: rgb(9 26 46 / .75) !important; border: 1.5px solid rgb(150 205 235 / .55) !important; border-radius: 12px !important;
-  min-height: 0 !important; filter: none !important; text-transform: none !important; letter-spacing: 0 !important; color: #fff !important; cursor: pointer; text-align: left;
+  background: rgb(9 26 46 / .75) !important;
+  border: 1.5px solid rgb(150 205 235 / .55) !important;
+  border-radius: 12px !important;
+  min-height: 0 !important;
+  filter: none !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: #fff !important;
+  cursor: pointer;
+  text-align: left;
 }
-.t-copy-hint { margin-left: auto; padding-left: .6rem; font: 600 .6em/1 "IBM Plex Mono", monospace; letter-spacing: .06em; color: #67e8f9; white-space: nowrap; opacity: .75; }
-.t-copy-hint.is-on { color: #a5f3fc; opacity: 1; }
-@media (max-width: 640px) { .t-copy-hint:not(.is-on) { display: none; } }
+
+.t-copy-hint {
+  margin-left: auto;
+  padding-left: .6rem;
+  font: 600 .6em/1 "IBM Plex Mono", monospace;
+  letter-spacing: .06em;
+  color: #67e8f9;
+  white-space: nowrap;
+  opacity: .75;
+}
+
+.t-copy-hint.is-on {
+  color: #a5f3fc;
+  opacity: 1;
+}
+
+@media (max-width: 640px) {
+  .t-copy-hint:not(.is-on) {
+    display: none;
+  }
+}
 
 /* focus-card tags (replace the meaningless progress bars) */
-.about-preview__tags { display: flex; flex-wrap: wrap; gap: .35rem; margin: .55rem 0 0; padding: 0; list-style: none; }
-.about-preview__tags li { padding: .15rem .6rem; border: 1px solid rgb(34 211 238 / .55); border-radius: 999px; background: rgb(34 211 238 / .1); color: #cffafe; font: 600 .72rem/1.2 "IBM Plex Mono", monospace; }
-.about-preview__tags li.is-violet { border-color: rgb(167 139 250 / .6); background: rgb(167 139 250 / .12); color: #ede9fe; }
+.about-preview__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin: .55rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-preview__tags li {
+  padding: .15rem .6rem;
+  border: 1px solid rgb(34 211 238 / .55);
+  border-radius: 999px;
+  background: rgb(34 211 238 / .1);
+  color: #cffafe;
+  font: 600 .72rem/1.2 "IBM Plex Mono", monospace;
+}
+
+.about-preview__tags li.is-violet {
+  border-color: rgb(167 139 250 / .6);
+  background: rgb(167 139 250 / .12);
+  color: #ede9fe;
+}
 
 /* timeline: exact dates + location tag */
-.tlv-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .55rem 0 0; font: 600 .82rem/1 "IBM Plex Mono", monospace; color: #ddd6fe; }
-.tlv-loc { padding: .22rem .6rem; border: 1px solid rgb(167 139 250 / .6); border-radius: 999px; background: rgb(167 139 250 / .12); }
-.tlv-loc::before { content: "◉ "; color: #a78bfa; }
+.tlv-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: .55rem 0 0;
+  font: 600 .82rem/1 "IBM Plex Mono", monospace;
+  color: #ddd6fe;
+}
+
+.tlv-loc {
+  padding: .22rem .6rem;
+  border: 1px solid rgb(167 139 250 / .6);
+  border-radius: 999px;
+  background: rgb(167 139 250 / .12);
+}
+
+.tlv-loc::before {
+  content: "◉ ";
+  color: #a78bfa;
+}
 
 /* Phones: 64px top padding instead of ~120px; scenes only as tall as their content */
 @media (max-width: 767px) {
-  .mobile-scene { min-height: 0; }
-  .mobile-scene:empty { min-height: var(--scene-h, 100svh); }
-  .mobile-scene:has(#resume) { min-height: var(--scene-h, 100svh); }
-  .mobile-scene > .warp-scene-content { justify-content: flex-start; padding-block: 0 1rem; }
-  .mobile-scene .warp-scene-content > section, .mobile-scene .warp-scene-content > div > section {
-    padding-top: 64px !important; padding-bottom: 2rem !important; min-height: 0;
+  .mobile-scene {
+    min-height: 0;
   }
+
+  .mobile-scene:empty {
+    min-height: var(--scene-h, 100svh);
+  }
+
+  .mobile-scene:has(#resume) {
+    min-height: var(--scene-h, 100svh);
+  }
+
+  .mobile-scene>.warp-scene-content {
+    justify-content: flex-start;
+    padding-block: 0 1rem;
+  }
+
+  .mobile-scene .warp-scene-content>section,
+  .mobile-scene .warp-scene-content>div>section {
+    padding-top: var(--mobile-section-gap) !important;
+    padding-bottom: var(--mobile-section-gap) !important;
+    min-height: 0;
+  }
+
 }
