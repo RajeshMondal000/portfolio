@@ -90,14 +90,14 @@ export default function Navbar() {
     >
       <Container>
         <div className="absolute bottom-0 left-0 h-px w-full bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent" />
-        <nav className="flex h-14 items-center justify-between" aria-label="Main Navigation">
-          <Link to="/" onClick={() => select("Home")} className="nav-logo text-xl font-bold text-cyan-300 transition-colors duration-300">
+        <nav className="nav-bar relative flex h-14 items-center justify-between" aria-label="Main Navigation">
+          <Link to="/" onClick={() => select("Home")} className={`nav-logo text-xl font-bold text-cyan-300 ${isMenuOpen ? "nav-logo--away" : ""}`}>
             {profile.hero.name}
           </Link>
 
           <button
             type="button"
-            className="rounded p-2 text-[var(--foreground)] hover:bg-[var(--surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--secondary)] md:hidden"
+            className="nav-toggle rounded p-2 text-[var(--foreground)] hover:bg-[var(--surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--secondary)] md:hidden"
             aria-expanded={isMenuOpen}
             aria-controls="primary-navigation"
             onClick={() => setIsMenuOpen((open) => !open)}
@@ -109,10 +109,10 @@ export default function Navbar() {
           <ul
             ref={listRef}
             id="primary-navigation"
-            className={`${isMenuOpen ? "flex" : "hidden"} absolute left-0 right-0 top-14 flex-col gap-1 border-b border-[var(--border)] bg-[var(--background)] px-4 py-3 md:static md:flex md:h-full md:flex-row md:items-center md:gap-3 md:border-0 md:bg-transparent md:p-0`}
+            className={`nav-menu ${isMenuOpen ? "is-open" : ""} md:static md:flex md:h-full md:flex-row md:items-center md:gap-3`}
           >
-            {navigation.map((link) => (
-              <li key={link.name} className="flex items-center">
+            {navigation.map((link, index) => (
+              <li key={link.name} className="flex items-center" style={{ "--i": index } as React.CSSProperties}>
                 <NavItem link={link} active={isActive(link)} docked={docked} onSelect={() => select(link.name)} />
               </li>
             ))}

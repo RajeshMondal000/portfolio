@@ -191,3 +191,31 @@
     animation: none !important;
   }
 }
+
+/* ---- Phones: the name slides left, the buttons slide in from the right ---- */
+@media (max-width: 767px) {
+  .nav-bar { overflow-x: clip; }
+  .nav-logo { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, color 0.3s; }
+  .nav-logo--away { transform: translateX(-130%); transition-delay: 0s; }
+  .nav-toggle { position: relative; z-index: 2; width: 3.2rem; }
+
+  .nav-menu {
+    position: absolute; inset: 0 3.6rem 0 0; display: flex; align-items: center; gap: 0.2rem; pointer-events: none;
+  }
+  .nav-menu.is-open { pointer-events: auto; }
+  .nav-menu > li {
+    flex: 1 1 0; min-width: 0; transform: translateX(120vw); visibility: hidden;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) calc((4 - var(--i)) * 0.05s), visibility 0s 0.9s;
+  }
+  .nav-menu.is-open > li {
+    transform: none; visibility: visible;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(0.12s + var(--i) * 0.08s), visibility 0s;
+  }
+  .nav-menu > li > a {
+    width: 100%; justify-content: center; text-align: center;
+    min-height: 2.1rem !important; padding: 0 0.1rem !important; font-size: 0.56rem !important; letter-spacing: 0 !important;
+  }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .nav-menu > li, .nav-logo { transition: none; }
+}
