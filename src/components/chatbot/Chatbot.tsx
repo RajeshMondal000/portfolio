@@ -9,6 +9,8 @@ import { useChat } from "./useChat";
 /** How long each question shows, and how long only the icon stays before they return. */
 const SUGGESTION_STEP_MS = 3_500;
 const SUGGESTION_PAUSE_MS = 30_000;
+/** How long the suggestions stay hidden after the user closes them with the cross. */
+const SUGGESTION_DISMISS_MS = 90_000;
 
 export default function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
@@ -16,6 +18,8 @@ export default function Chatbot() {
   const { messages, isLoading, submitMessage } = useChat();
 
   const [suggestionsOn, setSuggestionsOn] = useState(true);
+  // Bumped each time the cross is clicked; restarts the cycle after SUGGESTION_DISMISS_MS.
+  const [dismissCount, setDismissCount] = useState(0);
 
   // Questions run through the list once (same pace as before), disappear, and come back later.
   useEffect(() => {
@@ -37,12 +41,25 @@ export default function Chatbot() {
         }, SUGGESTION_PAUSE_MS);
       }, SUGGESTION_STEP_MS);
     };
-    cycle();
+    if (dismissCount === 0) {
+      cycle();
+    } else {
+      timer = window.setTimeout(() => {
+        setSuggestionIndex(0);
+        setSuggestionsOn(true);
+        cycle();
+      }, SUGGESTION_DISMISS_MS);
+    }
     return () => {
       window.clearInterval(timer);
       window.clearTimeout(timer);
     };
-  }, []);
+  }, [dismissCount]);
+
+  const dismissSuggestions = () => {
+    setSuggestionsOn(false);
+    setDismissCount((n) => n + 1);
+  };
 
   const toggle = () => setIsOpen((open) => !open);
 
@@ -66,17 +83,29 @@ export default function Chatbot() {
 
       <div className="flex items-center justify-end gap-3">
         {suggestionsOn && !isOpen && (
-        <button
-          key={suggestionIndex}
-          type="button"
-          onClick={sendSuggestion}
-          onPointerEnter={() => void loadChatWindow()}
-          disabled={isLoading}
-          className="chat-suggestion-in fixed right-20 bottom-6 max-w-56 truncate rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--secondary)] shadow-lg hover:border-[var(--secondary)] disabled:cursor-not-allowed disabled:opacity-60 sm:block"
-          title={suggestedQuestions[suggestionIndex]}
-        >
-          {suggestedQuestions[suggestionIndex]}
-        </button>
+          <div
+            key={suggestionIndex}
+            className="chat-suggestion-in fixed right-20 bottom-6 flex max-w-64 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] py-2 pr-3 pl-2 shadow-lg hover:border-[var(--secondary)]"
+          >
+            <button
+              type="button"
+              onClick={dismissSuggestions}
+              aria-label="Hide suggestions for 1.5 minutes"
+              className="chat-suggestion-close flex h-5 w-5 shrink-0 items-center justify-center bg-transparent p-0 text-base leading-none text-[var(--secondary)] opacity-70 hover:opacity-100"
+            >
+              ×
+            </button>
+            <button
+              type="button"
+              onClick={sendSuggestion}
+              onPointerEnter={() => void loadChatWindow()}
+              disabled={isLoading}
+              className="chat-suggestion-text min-w-0 truncate bg-transparent p-0 text-sm text-[var(--secondary)] disabled:cursor-not-allowed disabled:opacity-60"
+              title={suggestedQuestions[suggestionIndex]}
+            >
+              {suggestedQuestions[suggestionIndex]}
+            </button>
+          </div>
         )}
         <button
           type="button"
