@@ -771,4 +771,10 @@ body main .t-field.t-copy {
     min-height: 0;
   }
 
+  /* Featured Projects removes the shared Section padding, so restore the same
+     title-to-content gap explicitly for its mobile card list. */
+  #featured-projects {
+    padding-top: var(--mobile-section-gap) !important;
+  }
+
 }

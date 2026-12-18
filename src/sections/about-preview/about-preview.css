@@ -380,11 +380,6 @@
   box-shadow: 0 0 28px -8px rgb(var(--acc) / 0.65), inset 4px 0 0 rgb(var(--acc)) !important;
   padding-left: clamp(1.1rem, 1.4vw, 1.6rem) !important;
 }
-/* big outlined number behind the text */
-.about-preview__card-wrap::after {
-  content: attr(data-num); position: absolute; right: 1.2rem; bottom: -0.2rem; z-index: 3; pointer-events: none;
-  font: 800 4.5rem/1 Oxanium, sans-serif; color: transparent; -webkit-text-stroke: 1px rgb(var(--acc) / 0.28);
-}
 .about-preview__card-wrap .about-preview__card > div:first-child {
   background: linear-gradient(145deg, rgb(var(--acc) / 0.45), rgb(var(--acc) / 0.1)) !important;
   border-color: rgb(var(--acc) / 0.8) !important; box-shadow: 0 0 16px rgb(var(--acc) / 0.55); color: #fff !important;

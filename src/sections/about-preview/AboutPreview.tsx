@@ -108,7 +108,7 @@ export default function AboutPreview({ step = 0, moved = false, shown = false, s
                 className={`about-preview__card-list ${stacked && !cardsInView ? "is-paused" : ""}`}
               >
                 {focusAreas.map((a, i) => (
-                  <div key={a.number} className="about-preview__card-wrap" data-card-index={i + 1} data-num={a.number}>
+                  <div key={a.number} className="about-preview__card-wrap" data-card-index={i + 1}>
                     <div
                       className={`ap-card ap-card--${cardPhase}`}
                       style={{ "--ap-i": i } as React.CSSProperties}
@@ -120,7 +120,7 @@ export default function AboutPreview({ step = 0, moved = false, shown = false, s
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
                             <h4 className="font-mono text-sm font-bold tracking-wide text-white uppercase">
-                              {a.number} // {a.title}
+                              {a.title}
                             </h4>
                             <span className={`hidden rounded border border-white/15 px-2 py-0.5 font-mono text-[10px] whitespace-nowrap sm:block ${a.text}`}>
                               [ {a.tag} ]

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import "./journey.css";
 
@@ -80,6 +80,88 @@ export default function Journey({ running = true }: { running?: boolean }) {
   if (!running && paused) setPaused(false);
 
   const go = (i: number) => setActive(i);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const activeRef = useRef(0);
+  useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
+
+  // Mouse wheel and finger swipes scroll the years while the pointer is over the timeline.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const last = STOPS.length - 1;
+    const canMove = (dir: number) => activeRef.current + dir >= 0 && activeRef.current + dir <= last;
+    const move = (dir: number) => setActive((a) => Math.max(0, Math.min(last, a + dir)));
+
+    let sum = 0;
+    let lastWheel = 0;
+    let lastStep = 0;
+    let swallowing = false;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || Math.abs(e.deltaY) < 0.5) return;
+      const now = performance.now();
+      if (now - lastWheel > 220) {
+        sum = 0;
+        swallowing = false;
+      }
+      lastWheel = now;
+      const dir = e.deltaY > 0 ? 1 : -1;
+      // at either end a fresh gesture goes on to the page; the tail of ours is kept here
+      if (!swallowing && !canMove(dir)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      swallowing = true;
+      sum += e.deltaMode === WheelEvent.DOM_DELTA_LINE ? e.deltaY * 16 : e.deltaY;
+      if (Math.abs(sum) >= 40 && now - lastStep > 450 && canMove(Math.sign(sum))) {
+        move(Math.sign(sum));
+        lastStep = now;
+        sum = 0;
+      }
+    };
+
+    let touchY: number | null = null;
+    let travelled = 0;
+    const STEP_PX = 48;
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") return;
+      touchY = e.clientY;
+      travelled = 0;
+      root.setPointerCapture(e.pointerId);
+    };
+    const onMove = (e: PointerEvent) => {
+      if (touchY === null) return;
+      travelled += touchY - e.clientY;
+      touchY = e.clientY;
+      while (Math.abs(travelled) >= STEP_PX) {
+        const dir = Math.sign(travelled);
+        if (canMove(dir)) move(dir);
+        travelled -= dir * STEP_PX;
+      }
+    };
+    const onUp = () => {
+      touchY = null;
+    };
+    // page scrolling and scene swipes must not see touches that start here
+    const keep = (e: Event) => e.stopPropagation();
+
+    root.addEventListener("wheel", onWheel, { passive: false });
+    root.addEventListener("pointerdown", onDown);
+    root.addEventListener("pointermove", onMove);
+    root.addEventListener("pointerup", onUp);
+    root.addEventListener("pointercancel", onUp);
+    root.addEventListener("touchstart", keep);
+    root.addEventListener("touchend", keep);
+    return () => {
+      root.removeEventListener("wheel", onWheel);
+      root.removeEventListener("pointerdown", onDown);
+      root.removeEventListener("pointermove", onMove);
+      root.removeEventListener("pointerup", onUp);
+      root.removeEventListener("pointercancel", onUp);
+      root.removeEventListener("touchstart", keep);
+      root.removeEventListener("touchend", keep);
+    };
+  }, []);
 
   useEffect(() => {
     if (!running || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -88,7 +170,7 @@ export default function Journey({ running = true }: { running?: boolean }) {
   }, [active, paused, running]);
 
   return (
-    <div className="tlv" onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)} onPointerLeave={() => setPaused(false)}>
+    <div ref={rootRef} className="tlv" onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)} onPointerLeave={() => setPaused(false)}>
       <div className="tlv-scale" style={{ "--tl-active": active } as React.CSSProperties}>
         <div className="tlv-ticks" />
         <div className="tlv-line" />

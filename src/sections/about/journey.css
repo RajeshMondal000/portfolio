@@ -332,3 +332,6 @@
   .tlv-detail { --slot: 9rem; height: 24rem; }
   .tl-item:not(.is-current) .tlv-title { font-size: 0.95rem; }
 }
+
+/* the timeline owns touch gestures: no page scroll starts on it */
+.tlv { touch-action: none; }
