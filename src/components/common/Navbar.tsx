@@ -111,16 +111,16 @@ export default function Navbar() {
                 </linearGradient>
               </defs>
               <g className="nm-bar nm-bar--top">
-                <path d="M9 4H44L38 11H3Z" fill="url(#nm-fill)" stroke="#8be3ff" strokeWidth="1" />
-                <path d="M13 6.6H30M33 6.6H37" stroke="#e6faff" strokeWidth="1.2" opacity=".8" />
+                <path d="M20 4H44L37 11H13Z" fill="url(#nm-fill)" stroke="#8be3ff" strokeWidth="1" strokeLinejoin="round" />
+                <path d="M21 7.5H32M34.5 7.5H38" stroke="#e6faff" strokeWidth="1.2" opacity=".8" />
               </g>
               <g className="nm-bar nm-bar--mid">
-                <path d="M9 16.5H44L38 23.5H3Z" fill="url(#nm-fill)" stroke="#8be3ff" strokeWidth="1" />
-                <path d="M13 19.1H30M33 19.1H37" stroke="#e6faff" strokeWidth="1.2" opacity=".8" />
+                <path d="M3 20L7.5 15.5H29.6L34.1 20L29.6 24.5H7.5Z" fill="url(#nm-fill)" stroke="#8be3ff" strokeWidth="1" strokeLinejoin="round" />
+                <path d="M8 20H21M24 20H27" stroke="#e6faff" strokeWidth="1.2" opacity=".8" />
               </g>
               <g className="nm-bar nm-bar--bot">
-                <path d="M9 29H44L38 36H3Z" fill="url(#nm-fill)" stroke="#8be3ff" strokeWidth="1" />
-                <path d="M13 31.6H30M33 31.6H37" stroke="#e6faff" strokeWidth="1.2" opacity=".8" />
+                <path d="M20 36H44L37 29H13Z" fill="url(#nm-fill)" stroke="#8be3ff" strokeWidth="1" strokeLinejoin="round" />
+                <path d="M21 32.5H32M34.5 32.5H38" stroke="#e6faff" strokeWidth="1.2" opacity=".8" />
               </g>
             </svg>
           </button>

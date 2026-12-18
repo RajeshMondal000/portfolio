@@ -227,8 +227,9 @@
   }
 
   .nav-menu>li {
-    flex: 1 1 0;
-    min-width: 0;
+    /* Width follows the label: short names (Home) get less, long ones (Projects) more */
+    flex: 1 1 auto;
+    min-width: max-content;
     transform: translateX(120vw);
     visibility: hidden;
     transition: transform 0.55s cubic-bezier(0.64, 0, 0.78, 0) calc((4 - var(--i)) * 0.08s), visibility 0s 0.95s;
@@ -245,8 +246,8 @@
     justify-content: center;
     text-align: center;
     min-height: 2rem !important;
-    padding: 0 0.1rem !important;
-    font-size: 0.6rem !important;
+    white-space: nowrap;
+    font-size: min(0.64rem, 2.5vw) !important;
     letter-spacing: 0 !important;
   }
 }
@@ -276,26 +277,38 @@
   overflow: visible;
 }
 
+/* Arrow geometry: top/bottom bars have a 45deg right end and pivot on their
+   right tip, which lands exactly on the mid bar's tip (44,20) when open. */
 .nm-bar {
-  transform-box: fill-box;
-  transform-origin: 100% 50%;
+  transform-box: view-box;
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.nm-bar--top {
+  transform-origin: 44px 4px;
+}
+
+.nm-bar--bot {
+  transform-origin: 44px 36px;
+}
+
 .is-open .nm-bar--top {
-  transform: translate(0, 12.5px) rotate(45deg) scale(0.55);
+  transform: translate(0, 16px) rotate(45deg);
 }
 
 .is-open .nm-bar--bot {
-  transform: translate(0, -12.5px) rotate(-45deg) scale(0.55);
-}
-
-.is-open .nm-bar--mid {
-  transform: scaleX(0.92);
+  transform: translate(0, -16px) rotate(-45deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .nm-bar {
     transition: none;
+  }
+}
+
+/* Phones: beat the cockpit-button padding in index.css so labels fill the frame */
+@media (max-width: 767px) {
+  header nav .nav-menu>li>a.nav-btn {
+    padding-inline: min(0.45rem, 1.4vw) !important;
   }
 }
