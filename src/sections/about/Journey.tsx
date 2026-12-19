@@ -43,6 +43,8 @@ type Stop = (typeof STOPS)[number];
 
 /** Seconds each year stays selected before the timeline moves on by itself. */
 const AUTO_ADVANCE_MS = 5000;
+const WHEEL_QUIET_MS = 220;
+const WHEEL_THRESHOLD = 46;
 
 function Card({ stop }: { stop: Stop }) {
   return (
@@ -94,6 +96,27 @@ export default function Journey({ running = true }: { running?: boolean }) {
     const canMove = (dir: number) => activeRef.current + dir >= 0 && activeRef.current + dir <= last;
     const move = (dir: number) => setActive((a) => Math.max(0, Math.min(last, a + dir)));
 
+    // Keep wheel/trackpad input on the timeline while there are years in that direction.
+    // At either end, let it bubble to the scene navigator so the user can continue on.
+    let wheelSum = 0;
+    let lastWheel = 0;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || Math.abs(e.deltaY) < 0.5) return;
+      const dir = e.deltaY > 0 ? 1 : -1;
+      if (!canMove(dir)) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+      const now = performance.now();
+      if (now - lastWheel > WHEEL_QUIET_MS) wheelSum = 0;
+      lastWheel = now;
+      wheelSum += e.deltaMode === WheelEvent.DOM_DELTA_LINE ? e.deltaY * 16 : e.deltaY;
+      if (Math.abs(wheelSum) < WHEEL_THRESHOLD) return;
+      const stepDir = Math.sign(wheelSum);
+      wheelSum = 0;
+      if (canMove(stepDir)) move(stepDir);
+    };
+
     // Touch: a vertical swipe steps through the years while there is a year to go to in that
     // direction. At the first/last year the swipe is left alone, so the page scrolls normally.
     const STEP_PX = 48;
@@ -138,11 +161,13 @@ export default function Journey({ running = true }: { running?: boolean }) {
       mode = "page";
     };
 
+    root.addEventListener("wheel", onWheel, { passive: false });
     root.addEventListener("touchstart", onTouchStart, { passive: true });
     root.addEventListener("touchmove", onTouchMove, { passive: false });
     root.addEventListener("touchend", onTouchEnd);
     root.addEventListener("touchcancel", onTouchEnd);
     return () => {
+      root.removeEventListener("wheel", onWheel);
       root.removeEventListener("touchstart", onTouchStart);
       root.removeEventListener("touchmove", onTouchMove);
       root.removeEventListener("touchend", onTouchEnd);

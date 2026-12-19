@@ -13,6 +13,8 @@ const SWITCH_MS = 1800;
 const WHEEL_QUIET_MS = 220;
 const WHEEL_THRESHOLD = 46;
 const TOUCH_THRESHOLD = 68;
+/** Desktop: the cards start flying in once the warp is this far along (0 - 1; 1 = after it ends). */
+const ARRIVAL_AT = 0.6;
 
 /** step 0 = focus cards, step 1 = timeline. `moved` = switched since arriving. */
 type View = { step: 0 | 1; moved: boolean };
@@ -137,17 +139,31 @@ export default function AboutScene() {
       }
     };
 
+    let arrived = false;
+    const arrive = (fromId: string) => {
+      arrived = true;
+      const fromBelow = fromId === NEXT_ENVIRONMENT;
+      apply({ step: fromBelow ? 1 : 0, moved: false });
+      // coming back from the next scene lands on the last year so that scrolling up walks back through them
+      window.dispatchEvent(new CustomEvent("about-timeline-move", { detail: { to: fromBelow ? "last" : "first" } }));
+      setShown(true);
+      schedule();
+    };
     const onWarp = (event: Event) => {
-      const { fromId, toId, isTransitioning } = (event as CustomEvent).detail;
-      if (isTransitioning) return;
+      const { fromId, toId, isTransitioning, progress } = (event as CustomEvent).detail;
+      if (isTransitioning) {
+        // Start the arrival animation while the warp is still finishing, not after it.
+        if (toId === ENVIRONMENT && fromId !== ENVIRONMENT && !arrived && progress >= ARRIVAL_AT) arrive(fromId);
+        return;
+      }
       if (toId !== ENVIRONMENT) {
+        arrived = false;
         window.clearTimeout(autoTimer);
         setShown(false);
         return;
       }
-      apply({ step: fromId === NEXT_ENVIRONMENT ? 1 : 0, moved: false });
-      setShown(true);
-      schedule();
+      if (!arrived) arrive(fromId);
+      arrived = false; // the warp is over; the next arrival starts fresh
     };
     const onShowTimeline = () => go(1);
 
