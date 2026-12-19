@@ -94,78 +94,79 @@ export default function Journey({ running = true }: { running?: boolean }) {
     const canMove = (dir: number) => activeRef.current + dir >= 0 && activeRef.current + dir <= last;
     const move = (dir: number) => setActive((a) => Math.max(0, Math.min(last, a + dir)));
 
-    let sum = 0;
-    let lastWheel = 0;
-    let lastStep = 0;
-    let swallowing = false;
-    const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || Math.abs(e.deltaY) < 0.5) return;
-      const now = performance.now();
-      if (now - lastWheel > 220) {
-        sum = 0;
-        swallowing = false;
-      }
-      lastWheel = now;
-      const dir = e.deltaY > 0 ? 1 : -1;
-      // at either end a fresh gesture goes on to the page; the tail of ours is kept here
-      if (!swallowing && !canMove(dir)) return;
-      e.preventDefault();
-      e.stopPropagation();
-      swallowing = true;
-      sum += e.deltaMode === WheelEvent.DOM_DELTA_LINE ? e.deltaY * 16 : e.deltaY;
-      if (Math.abs(sum) >= 40 && now - lastStep > 450 && canMove(Math.sign(sum))) {
-        move(Math.sign(sum));
-        lastStep = now;
-        sum = 0;
-      }
-    };
-
-    let touchY: number | null = null;
-    let travelled = 0;
+    // Touch: a vertical swipe steps through the years while there is a year to go to in that
+    // direction. At the first/last year the swipe is left alone, so the page scrolls normally.
     const STEP_PX = 48;
-    const onDown = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") return;
-      touchY = e.clientY;
+    let startX = 0;
+    let startY = 0;
+    let lastY = 0;
+    let travelled = 0;
+    let mode: "undecided" | "timeline" | "page" = "page";
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) {
+        mode = "page";
+        return;
+      }
+      startX = e.touches[0].clientX;
+      startY = lastY = e.touches[0].clientY;
       travelled = 0;
-      root.setPointerCapture(e.pointerId);
+      mode = "undecided";
     };
-    const onMove = (e: PointerEvent) => {
-      if (touchY === null) return;
-      travelled += touchY - e.clientY;
-      touchY = e.clientY;
+    const onTouchMove = (e: TouchEvent) => {
+      if (mode === "page") return;
+      const t = e.touches[0];
+      if (mode === "undecided") {
+        const dx = startX - t.clientX;
+        const dy = startY - t.clientY;
+        if (Math.hypot(dx, dy) < 8) return;
+        const dir = dy > 0 ? 1 : -1;
+        mode = Math.abs(dy) > Math.abs(dx) && canMove(dir) ? "timeline" : "page";
+        if (mode === "page") return;
+      }
+      if (e.cancelable) e.preventDefault(); // we own this gesture: no page scroll
+      travelled += lastY - t.clientY;
+      lastY = t.clientY;
       while (Math.abs(travelled) >= STEP_PX) {
         const dir = Math.sign(travelled);
         if (canMove(dir)) move(dir);
         travelled -= dir * STEP_PX;
       }
     };
-    const onUp = () => {
-      touchY = null;
+    // scene swipes (tablets) must not see a gesture that was used for the years
+    const onTouchEnd = (e: TouchEvent) => {
+      if (mode === "timeline") e.stopPropagation();
+      mode = "page";
     };
-    // page scrolling and scene swipes must not see touches that start here
-    const keep = (e: Event) => e.stopPropagation();
 
-    root.addEventListener("wheel", onWheel, { passive: false });
-    root.addEventListener("pointerdown", onDown);
-    root.addEventListener("pointermove", onMove);
-    root.addEventListener("pointerup", onUp);
-    root.addEventListener("pointercancel", onUp);
-    root.addEventListener("touchstart", keep);
-    root.addEventListener("touchend", keep);
+    root.addEventListener("touchstart", onTouchStart, { passive: true });
+    root.addEventListener("touchmove", onTouchMove, { passive: false });
+    root.addEventListener("touchend", onTouchEnd);
+    root.addEventListener("touchcancel", onTouchEnd);
     return () => {
-      root.removeEventListener("wheel", onWheel);
-      root.removeEventListener("pointerdown", onDown);
-      root.removeEventListener("pointermove", onMove);
-      root.removeEventListener("pointerup", onUp);
-      root.removeEventListener("pointercancel", onUp);
-      root.removeEventListener("touchstart", keep);
-      root.removeEventListener("touchend", keep);
+      root.removeEventListener("touchstart", onTouchStart);
+      root.removeEventListener("touchmove", onTouchMove);
+      root.removeEventListener("touchend", onTouchEnd);
+      root.removeEventListener("touchcancel", onTouchEnd);
     };
   }, []);
 
+  // The About scene turns wheel / keys into year steps and needs to know where the timeline is.
   useEffect(() => {
-    if (!running || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setTimeout(() => setActive((a) => (a + 1) % STOPS.length), AUTO_ADVANCE_MS);
+    window.dispatchEvent(new CustomEvent("about-timeline-state", { detail: { index: active, count: STOPS.length } }));
+  }, [active]);
+  useEffect(() => {
+    const onMove = (e: Event) => {
+      const { dir, to } = (e as CustomEvent).detail as { dir?: number; to?: "first" | "last" };
+      const last = STOPS.length - 1;
+      setActive((a) => (to === "first" ? 0 : to === "last" ? last : Math.max(0, Math.min(last, a + (dir ?? 0)))));
+    };
+    window.addEventListener("about-timeline-move", onMove);
+    return () => window.removeEventListener("about-timeline-move", onMove);
+  }, []);
+
+  useEffect(() => {
+    if (!running || paused || active >= STOPS.length - 1 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setTimeout(() => setActive((a) => Math.min(a + 1, STOPS.length - 1)), AUTO_ADVANCE_MS);
     return () => window.clearTimeout(id);
   }, [active, paused, running]);
 

@@ -334,4 +334,4 @@
 }
 
 /* the timeline owns touch gestures: no page scroll starts on it */
-.tlv { touch-action: none; }
+.tlv { touch-action: pan-y; }
