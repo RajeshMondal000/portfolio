@@ -1,4 +1,4 @@
-import { BrainCircuit, Cpu, Download, FlaskConical } from "lucide-react";
+import { BrainCircuit, Cpu, FlaskConical } from "lucide-react";
 import { useEffect, useState } from "react";
 import { m, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
@@ -314,7 +314,7 @@ export default function HeroLeft() {
           {profile.buttons.projects.text}
         </Link>
         <a href={profile.assets.resume} download="Rajesh-Mondal-Resume.pdf" className="hud-btn btn-secondary">
-          {profile.buttons.resume.text} <Download size={18} />
+          {profile.buttons.resume.text}
         </a>
       </m.div>
     </div>

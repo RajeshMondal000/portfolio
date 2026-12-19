@@ -172,7 +172,7 @@ export default function ResumeSection() {
           if (frame) return;
           const cooling = performance.now() - leftAt < COOLDOWN_MS;
           showFinal = false;
-        if (cooling && time > 3.4) return;
+          if (cooling && time > 3.4) return;
           if (cooling && elapsedMs > 0) {
             frame = requestAnimationFrame((now) => {
               start = now - elapsedMs;
@@ -209,7 +209,7 @@ export default function ResumeSection() {
     for (const src of [page, portrait ? artTall : art]) {
       const img = new Image();
       img.src = src;
-      void img.decode?.().catch(() => {});
+      void img.decode?.().catch(() => { });
     }
   }, []);
 
