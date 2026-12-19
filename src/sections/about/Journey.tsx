@@ -233,7 +233,7 @@ export default function Journey({ running = true }: { running?: boolean }) {
           <div
             key={stop.year}
             className={`tl-item ${i === active ? "is-current" : ""}`}
-            style={{ "--o": i - active } as React.CSSProperties}
+            style={{ "--o": i - active, "--s": Math.sign(i - active) } as React.CSSProperties}
             aria-hidden={i !== active}
             onClick={() => go(i)}
           >
