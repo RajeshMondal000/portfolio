@@ -17,8 +17,6 @@ export interface Contact {
 }
 
 export interface Assets {
-  profileImage: string;
-
   resume: string;
 }
 

@@ -41,7 +41,7 @@
     --giant-opacity: 1;
     --giant-brightness: .90;
     --giant-saturate: .9;
-    --giant-blur: .4px;
+    --giant-blur: 0px;
     --giant-scale: 1;
     --giant-shift-y: 0%;
 }
