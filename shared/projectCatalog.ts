@@ -186,7 +186,7 @@ export const projectCatalog: ProjectCatalogEntry[] = [
         title: "Z-Image Turbo LoRA Fine-Tuning Pipeline",
         category: "Model Fine-Tuning",
         description:
-            "A LoRA fine-tuning workflow for adapting the Z-Image Turbo image model using a custom paired image-caption dataset.",
+            "A Kaggle-ready LoRA fine-tuning workflow that adapts Z-Image Turbo to custom visual styles using paired image-caption data, resumable checkpoints, and validation sampling.",
         github: "https://github.com/RajeshMondal000/lora-training-zimage-turbo",
         links: [
             {
@@ -204,9 +204,10 @@ export const projectCatalog: ProjectCatalogEntry[] = [
         featured: true,
         status: "Completed",
         highlights: [
-            "Paired image-caption dataset preparation",
-            "Training workflow configured for Kaggle Tesla T4 GPUs",
-            "Checkpoint management and validation sampling",
+            "Custom image-caption dataset with trigger-word conditioning",
+            "LoRA training configured for Kaggle Tesla T4 GPUs",
+            "Checkpoint saving and training recovery",
+            "Validation samples and reusable adapter export",
         ],
     },
 
@@ -217,7 +218,7 @@ export const projectCatalog: ProjectCatalogEntry[] = [
         title: "FFmpeg Video Processor",
         category: "Backend Engineering",
         description:
-            "A browser-based video utility for trimming clips and compressing media with configurable output settings.",
+            "A Flask and FFmpeg video editing utility for timeline-based trimming, multi-cut previews, compression, format conversion, merging, and batch processing from the browser.",
         github: "https://github.com/RajeshMondal000/video-trimmer-compressor",
         technologies: [
             "Python",
@@ -228,9 +229,10 @@ export const projectCatalog: ProjectCatalogEntry[] = [
         featured: true,
         status: "Completed",
         highlights: [
-            "Time-based video trimming",
-            "Configurable compression and output settings",
-            "Asynchronous processing feedback",
+            "Timeline trimming with multiple cut ranges and retained-segment preview",
+            "CRF-based compression and codec or container conversion",
+            "Merge clips with shared or per-file export settings",
+            "Batch processing with concurrency controls",
         ],
     },
 
