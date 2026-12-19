@@ -36,8 +36,11 @@ export function useZoomMotion<T extends HTMLElement = HTMLDivElement, B extends 
   const origin = useRef<HTMLElement | null>(null);
   const originFn = useRef(getOrigin);
   const closedFn = useRef(onClosed);
-  originFn.current = getOrigin;
-  closedFn.current = onClosed;
+
+  useLayoutEffect(() => {
+    originFn.current = getOrigin;
+    closedFn.current = onClosed;
+  }, [getOrigin, onClosed]);
 
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -135,7 +138,6 @@ export function useZoomMotion<T extends HTMLElement = HTMLDivElement, B extends 
       );
     }
     shrink.finished.then(() => closedFn.current(), () => closedFn.current());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [poses]);
 
   return { boxRef, backdropRef, requestClose };
