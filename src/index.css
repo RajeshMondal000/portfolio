@@ -571,16 +571,14 @@ button[aria-label*="sound" i] {
 }
 
 .lightbox-image {
+  /* same proportions as the carousel card (cardWidth x cardHeight), so the frame is never stretched */
+  width: min(94vw, calc(76vh * 1.6875));
+  aspect-ratio: 540 / 320;
+  padding: 0;
   cursor: zoom-out;
-  animation: zoom-in 0.25s ease-out;
 }
 
-.lightbox-image img {
-  max-width: 92vw;
-  max-height: 76vh;
-  border: 1px solid #67e8f9;
-  border-radius: 12px;
-}
+
 
 .lightbox-actions {
   display: flex;

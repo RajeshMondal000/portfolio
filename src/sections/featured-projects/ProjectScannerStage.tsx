@@ -7,6 +7,7 @@ import type { Project } from "../../types";
 import { FEATURED_CONFIG } from "./featuredCarousel.config.ts";
 import MobileCardFrame from "./MobileCardFrame";
 import MobileImageViewer from "./MobileImageViewer";
+import { useZoomMotion } from "../../components/common/useZoomMotion";
 import PanelContent from "./ProjectPanelContent";
 import ProjectFrame from "./ProjectFrame";
 import "./featured-carousel.css";
@@ -41,17 +42,24 @@ function cardPose(offset: number) {
 }
 
 /** Enlarged screenshot. Click the image (or backdrop, or Esc) to shrink it. */
-function Lightbox({ project, onClose }: { project: Project; onClose: () => void }) {
+function Lightbox({ project, index, onClose }: { project: Project; index: number; onClose: () => void }) {
+  const { boxRef, backdropRef, requestClose } = useZoomMotion<HTMLButtonElement>(
+    () => document.querySelector(`[data-zoom-front="${project.slug}"]`),
+    onClose,
+    { radius: 0 },
+  );
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && requestClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [requestClose]);
 
   return createPortal(
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label={project.title} onClick={onClose}>
-      <button type="button" className="lightbox-image" aria-label="Close enlarged image" autoFocus>
-        <img src={project.image} alt={project.title} />
+    <div ref={backdropRef} className="lightbox" role="dialog" aria-modal="true" aria-label={project.title} onClick={requestClose}>
+      <button ref={boxRef} type="button" className="lightbox-image" aria-label="Close enlarged image" autoFocus>
+        {/* Same holder frame as the carousel card, so the enlarged view keeps its border design */}
+        <ProjectFrame project={project} index={index} />
       </button>
       <div className="lightbox-actions" onClick={(e) => e.stopPropagation()}>
         {project.demo && (
@@ -162,6 +170,7 @@ function ProjectScreen({
   return (
     <button
       type="button"
+      data-zoom-front={isSelected ? project.slug : undefined}
       className={`fc-card ${Math.abs(offset) < 0.35 ? "is-center-focus" : ""} ${isScanning ? "is-scanning" : ""}`}
       style={{
         width: carousel.cardWidth * scale,
@@ -232,7 +241,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
 
   const [zoomed, setZoomed] = useState<Project | null>(null);
   const closeZoom = useCallback(() => setZoomed(null), []);
-  const lightbox = zoomed && <Lightbox project={zoomed} onClose={closeZoom} />;
+  const lightbox = zoomed && <Lightbox project={zoomed} index={Math.max(0, projects.findIndex((p) => p.slug === zoomed.slug))} onClose={closeZoom} />;
 
   const startScan = useCallback(
     (realIndex: number) => {
@@ -474,6 +483,7 @@ export default function ProjectScannerStage({ projects }: { projects: Project[] 
                 role="button"
                 tabIndex={0}
                 className="fcm-image"
+                data-zoom-front={project.slug}
                 aria-label={`Enlarge ${project.title}`}
                 onClick={() => setZoomed(project)}
                 onKeyDown={(event) => {

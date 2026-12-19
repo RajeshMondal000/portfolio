@@ -10,6 +10,7 @@ import page from "../../assets/images/resume/resume-preview.webp";
 import { artReveal, createGiant, nebulaScale, TALL, WIDE } from "./giantCanvas";
 import SkillRings from "./SkillRings";
 import ResumeViewer from "./ResumeViewer";
+import { useZoomMotion } from "../../components/common/useZoomMotion";
 import "./resume.css";
 
 /** Once the painted giant covers the gas, the nebula only redraws this often (ms). */
@@ -213,13 +214,6 @@ export default function ResumeSection() {
     }
   }, []);
 
-  useEffect(() => {
-    if (!reading) return;
-    const close = (e: KeyboardEvent) => e.key === "Escape" && setReading(false);
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, [reading]);
-
   return (
     <section
       id={SECTION_IDS.resume}
@@ -272,21 +266,32 @@ export default function ResumeSection() {
         </div>
       </div>
 
-      {reading &&
-        createPortal(
-          <div
-            className="resume-reader"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Resume"
-          >
-            <button type="button" className="hud-btn" autoFocus onClick={() => setReading(false)}>
-              Close
-            </button>
-            <ResumeViewer />
-          </div>,
-          document.body,
-        )}
+      {reading && <ResumeReader onClosed={() => setReading(false)} />}
     </section>
+  );
+}
+
+/** Full-screen resume: grows out of the preview card, shrinks back into it on close. */
+function ResumeReader({ onClosed }: { onClosed: () => void }) {
+  const { boxRef, backdropRef, requestClose } = useZoomMotion(
+    () => document.querySelector(".resume-preview-button"),
+    onClosed,
+    { align: "grow" },
+  );
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && requestClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [requestClose]);
+
+  return createPortal(
+    <div ref={backdropRef} className="resume-reader" role="dialog" aria-modal="true" aria-label="Resume">
+      <button type="button" className="hud-btn" autoFocus onClick={requestClose}>
+        Close
+      </button>
+      <ResumeViewer pageRef={boxRef} />
+    </div>,
+    document.body,
   );
 }
