@@ -1,3 +1,4 @@
+import { SECTION_IDS } from "../constants/sections";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, Globe } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
@@ -172,11 +173,11 @@ export default function ProjectDetailsPage() {
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-8">
 
             <Link
-              to="/projects"
+              to={`/#${SECTION_IDS.featuredProjects}`}
               className="inline-flex items-center gap-2 text-sm font-medium text-[var(--secondary)] hover:underline"
             >
               <ArrowLeft size={16} aria-hidden="true" />
-              Back to all projects
+              Back to featured projects
             </Link>
 
             {project.demo && (

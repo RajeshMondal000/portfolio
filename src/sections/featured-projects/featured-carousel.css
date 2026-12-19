@@ -382,7 +382,7 @@
 /* ==========================================================================
    Phones: combined project cards on a native horizontal swipe, above the ship
    ========================================================================== */
-@media (max-width: 900px) {
+@media all {
   .project-scanner-stage--mobile {
     height: auto;
     padding: 0.5rem 0 4.5rem;
@@ -569,7 +569,7 @@
 }
 
 /* ---- Phones: one card at a time, compact ---------------------------------- */
-@media (max-width: 900px) {
+@media all {
   .project-scanner-stage--mobile {
     padding: 0.25rem 0 4rem;
     margin-inline: 0;
@@ -772,3 +772,8 @@
 .pan-try:active {
   filter: brightness(1.2);
 }
+
+/* all-projects grid: a card per cell, no phone-stage spacing */
+.fcm-grid.project-scanner-stage--mobile { height: auto; padding: 0; margin: 0; }
+.fcm-grid .fcm-card { flex: none; padding-bottom: 1.65rem; }
+.fcm-grid .fcm-image { cursor: pointer; }
