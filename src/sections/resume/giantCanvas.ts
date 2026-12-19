@@ -25,8 +25,9 @@ export const WIDE: Variant = {
   H: 572,
   Y0: 45,
   outline: OUTLINE,
-  eyes: [661, 204],
-  faceScale: 1,
+  // eye centre and spacing measured from giant.webp, so the gas eyes sit exactly on the painted ones
+  eyes: [662.5, 206.2],
+  faceScale: 0.98,
   hands: [
     [1117, 491],
     [205, 491],
@@ -43,8 +44,9 @@ export const TALL: Variant = {
   H: 1280,
   Y0: 0,
   outline: OUTLINE_PORTRAIT,
-  eyes: [358, 284],
-  faceScale: 1.5,
+  // measured from giant-portrait.webp
+  eyes: [359.4, 284.7],
+  faceScale: 1.47,
   hands: [
     [272, 761],
     [445, 761],
@@ -83,7 +85,7 @@ void main(){
 const fragment = (c: Variant) => `
 precision highp float;
 uniform vec2 size;
-uniform float time, condense, lift, raise, eyes, flare, art;
+uniform float time, condense, lift, raise, eyes, flare, art, appear, settle;
 
 float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
@@ -93,6 +95,7 @@ float fbm3(vec2 p){ float v=0., a=.5; for(int i=0;i<3;i++){ v+=a*noise(p); p=mat
 uniform sampler2D sdfTex;
 float bodyShape(vec2 p){ return (texture2D(sdfTex,(p-vec2(0.,${c.Y0}.))/vec2(${c.W}.,${c.H}.)).r-.5)*240.; }
 float spot(vec2 p, vec2 c, vec2 r){ vec2 d=(p-c)/r; return exp(-dot(d,d)); }
+float almond(vec2 q, float open){ float x=min(abs(q.x)/14.5,1.); vec2 d=vec2(q.x/14.5, q.y/((5.*open+.3)*(1.-.5*x))); return exp(-dot(d,d)); }
 
 void main(){
   vec2 p=vec2(gl_FragCoord.x, size.y-gl_FragCoord.y)/size*vec2(${c.W}.,${c.H}.)+vec2(0,${c.Y0}.);
@@ -103,7 +106,7 @@ void main(){
   vec2 bp=wp;
   ${c.pose}
   bp.y-=(1.-lift)*26.*(1.-smoothstep(${c.headFade[0].toFixed(1)},${c.headFade[1].toFixed(1)},wp.y));
-  vec2 h=wp-vec2(${c.eyes[0].toFixed(1)},${c.eyes[1].toFixed(1)}); h.y-=(1.-lift)*26.+sin(time*1.1)*2.;
+  vec2 h=wp-vec2(${c.eyes[0].toFixed(1)},${c.eyes[1].toFixed(1)}); h.y-=(1.-lift)*26.+sin(time*1.1)*2.*(1.-settle);
   h=h/${c.faceScale.toFixed(2)}+vec2(657.,163.);
   float d=bodyShape(bp);
   if(d>110.){ gl_FragColor=vec4(0); return; }
@@ -133,22 +136,39 @@ void main(){
 
   // Kept translucent so the real sky shows through the body.
   float alpha=clamp(fill*(.32+.34*smoothstep(.25,.7,gas)+.16*rim)+halo*.2, 0., .74);
-  alpha*=mix(.35,1.,condense)*smoothstep(${c.bottomFade[0].toFixed(1)},${c.bottomFade[1].toFixed(1)},p.y)*mix(1.,.45,art);
+  alpha*=mix(.35,1.,condense)*smoothstep(${c.bottomFade[0].toFixed(1)},${c.bottomFade[1].toFixed(1)},p.y)*mix(1.,.45,art)*appear;
   vec3 rgb=col*alpha;
 
-  float l=spot(h,vec2(630,163),vec2(15,5.*eyes+.3)), r=spot(h,vec2(684,163),vec2(15,5.*eyes+.3));
-  float glow=spot(h,vec2(630,163),vec2(34,18)*flare)+spot(h,vec2(684,163),vec2(34,18)*flare);
-  vec3 light=(1.-.5*art)*eyes*(vec3(.6,.85,.95)*(l+r)*.9+vec3(.12,.45,.7)*glow*.4);
+  // Almond-shaped eye with a white core and a tight halo, matching the painted eyes.
+  float open=eyes;
+  float body=almond(h-vec2(630,163),open)+almond(h-vec2(684,163),open);
+  float core=spot(h,vec2(630,163),vec2(9.,3.*open+.2))+spot(h,vec2(684,163),vec2(9.,3.*open+.2));
+  float glow=spot(h,vec2(630,163),vec2(26,13)*flare)+spot(h,vec2(684,163),vec2(26,13)*flare);
+  // Not dimmed while the painted giant fades in: it covers these as it arrives, so the eyes cross-dissolve at full strength.
+  vec3 light=eyes*(vec3(.52,.80,.95)*body*.85+vec3(.95,.98,1.)*core*.75+vec3(.12,.45,.70)*glow*.26);
   float hands=spot(wp,vec2(${c.hands[0][0]},${c.hands[0][1]}),vec2(${c.handSize[0]},${c.handSize[1]}))+spot(wp,vec2(${c.hands[1][0]},${c.hands[1][1]}),vec2(${c.handSize[0]},${c.handSize[1]}));
   light+=vec3(.15,.38,.55)*hands*smoothstep(.6,1.,raise)*(.4+.5*wisps)*fill;
   rgb+=light; alpha=clamp(alpha+max(light.g,light.b),0.,1.);
   gl_FragColor=vec4(rgb,alpha);
 }`;
 
-const ease = (time: number, from: number, to: number) => {
+export const ease = (time: number, from: number, to: number) => {
   const t = Math.min(1, Math.max(0, (time - from) / (to - from)));
   return t * t * (3 - 2 * t);
 };
+
+// Gentler start and finish than smoothstep: used for the long cross-dissolve to the painted giant.
+const easeSoft = (time: number, from: number, to: number) => {
+  const t = Math.min(1, Math.max(0, (time - from) / (to - from)));
+  return t * t * t * (t * (t * 6 - 15) + 10);
+};
+
+/** The painted giant fades in over this window (seconds since the awakening began). */
+export const REVEAL: [number, number] = [3, 5];
+/** The resume card and buttons appear once the painted giant is nearly fully in, so their own effects never overlap the fade. */
+export const CARD_TIME = 4.5;
+/** After this the whole animation has finished and the gas only needs a slow drift. */
+export const SETTLED_AT = 6.4;
 
 export function createGiant(canvas: HTMLCanvasElement, variant: Variant) {
   const gl = canvas.getContext("webgl", {
@@ -252,6 +272,18 @@ export function createGiant(canvas: HTMLCanvasElement, variant: Variant) {
     else gl.uniform1f(at, values[0]);
   };
 
+  // Warm-up: the GPU compiles the shader on its first real draw, which used to land in the
+  // middle of the animation and make it stutter. Do a throwaway 1x1 draw now, while nothing is on screen.
+  try {
+    gl.bindTexture(gl.TEXTURE_2D, sdfTexture);
+    gl.viewport(0, 0, 1, 1);
+    set("size", 1, 1);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); // waits for the compile to finish
+  } catch {
+    /* the warm-up is only an optimisation */
+  }
+
   /** `time` is in seconds since the awakening began. */
   const draw = (time: number) => {
     gl.useProgram(program);
@@ -263,12 +295,16 @@ export function createGiant(canvas: HTMLCanvasElement, variant: Variant) {
     const blink = time > 5 && time % 4.7 < 0.16 ? 0.1 : 1;
     set("size", canvas.width, canvas.height);
     set("time", time);
+    set("appear", ease(time, 0, 1.6));
     set("condense", ease(time, 0, 2.8));
     set("lift", ease(time, 1.6, 2.9));
     set("raise", ease(time, 2.4, 3.9));
-    set("eyes", ease(time, 2.4, 2.8) * blink);
-    set("art", ease(time, 3, 4.6));
-    set("flare", 1 + 1.8 * ease(time, 2.4, 2.8) * (1 - ease(time, 2.8, 3.7)));
+    // The eyes ignite slowly and are fully settled (same size and glow as the painted ones) before the painted giant starts to appear.
+    set("eyes", ease(time, 2.2, 3.4) * blink);
+    set("settle", ease(time, 2.6, 3.4));
+    // Dim the gas only once the painted giant is mostly in, so the cross-dissolve never dips.
+    set("art", ease(time, 3.6, 5.6));
+    set("flare", 1 + 0.9 * ease(time, 2.2, 3) * (1 - ease(time, 3, 3.8)));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   draw.dispose = () => {
@@ -287,4 +323,4 @@ export function nebulaScale(cssWidth: number, cssHeight: number) {
 }
 
 /** 0 while the gas is still forming, 1 once the painted giant has fully emerged. */
-export const artReveal = (time: number) => ease(time, 3, 4.8);
+export const artReveal = (time: number) => easeSoft(time, REVEAL[0], REVEAL[1]);

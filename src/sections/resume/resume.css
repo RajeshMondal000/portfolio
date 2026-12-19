@@ -76,6 +76,8 @@
     display: block;
     width: 100%;
     height: auto;
+    /* own GPU layer: the fade/brighten is applied on the GPU, with no repaint of this big picture per frame */
+    will-change: opacity, filter;
 }
 
 /* technology rings, behind the giant */

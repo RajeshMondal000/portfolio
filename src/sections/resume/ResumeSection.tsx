@@ -7,7 +7,7 @@ import { resume } from "../../data/resume";
 import art from "../../assets/images/resume/giant.webp";
 import artTall from "../../assets/images/resume/giant-portrait.webp";
 import page from "../../assets/images/resume/resume-preview.webp";
-import { artReveal, createGiant, nebulaScale, TALL, WIDE } from "./giantCanvas";
+import { artReveal, CARD_TIME, createGiant, ease, nebulaScale, SETTLED_AT, TALL, WIDE } from "./giantCanvas";
 import SkillRings from "./SkillRings";
 import ResumeViewer from "./ResumeViewer";
 import { useZoomMotion } from "../../components/common/useZoomMotion";
@@ -15,6 +15,12 @@ import "./resume.css";
 
 /** Once the painted giant covers the gas, the nebula only redraws this often (ms). */
 const SETTLED_FRAME_MS = 100;
+/**
+ * The animation clock never advances by more than this per frame. If a frame is slow (shader
+ * compile, the warp finishing, a busy main thread) the animation pauses for that moment instead of
+ * skipping ahead, which is what made the start look jerky.
+ */
+const MAX_FRAME_MS = 40;
 
 export default function ResumeSection() {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -42,7 +48,8 @@ export default function ResumeSection() {
       "(prefers-reduced-motion: reduce)",
     ).matches;
     let frame = 0;
-    let start = 0;
+    let last = 0; // timestamp of the previous frame
+    let clock = 0; // seconds of animation played so far, advanced in capped steps
     let visits = 0;
     let time = reduce ? 9 : 0;
     let isLive = false;
@@ -65,31 +72,39 @@ export default function ResumeSection() {
         const v = artReveal(time);
         if (v !== lastReveal) {
           lastReveal = v;
-          artRef.current.style.opacity = String(v);
-          // The blur is costly on phones, so only the wide view gets it, and only while it fades in.
+          const k = 1 - v;
+          // Never exactly 0: a fully transparent image is not drawn at all, so the browser would only
+          // upload this big picture at the instant the fade starts, which is a visible hitch.
+          artRef.current.style.opacity = String(Math.max(v, 0.005));
+          // The blur is costly on phones, so only the wide view gets it. Phones still get the
+          // brightening, so the painted giant condenses out of the glow there too.
           artRef.current.style.filter =
-            v >= 1 || current === TALL
+            v >= 1
               ? "none"
-              : `blur(${((1 - v) * 10).toFixed(1)}px) brightness(${(1 + (1 - v) * 0.9).toFixed(2)})`;
+              : current === TALL
+                ? `brightness(${(1 + k * 0.6).toFixed(3)})`
+                : `blur(${(k * 10).toFixed(2)}px) brightness(${(1 + k * 0.9).toFixed(3)})`;
         }
       }
-      setShown(!draw || time > 3.4);
+      setShown(!draw || time > CARD_TIME);
     };
     const tick = (now: number) => {
       if (!isLive) {
         isLive = true;
         setLive(true);
       }
+      // Advance the clock in capped steps (also on frames skipped below, so the drift stays on time).
+      clock += last ? Math.min(now - last, MAX_FRAME_MS) / 1000 : 0;
+      last = now;
       // Once the painted giant covers the gas, the nebula only needs a slow drift.
-      if (time > 5.2 && now - lastDraw < SETTLED_FRAME_MS) {
+      if (time > SETTLED_AT && now - lastDraw < SETTLED_FRAME_MS) {
         frame = requestAnimationFrame(tick);
         return;
       }
       lastDraw = now;
-      if (!start) start = now;
-      // Full length the first time, quicker on return visits.
-      const t = (now - start) / 1000;
-      time = showFinal ? 6 + t : visits > 1 ? (t < 2.5 ? t * 1.8 : t + 2) : t;
+      // Full length the first time, quicker on return visits. The speed-up eases in and out
+      // (no sudden change of pace half-way), and ends exactly 2 s ahead of the first-visit timeline.
+      time = showFinal ? 6 + clock : visits > 1 ? clock + 2 * ease(clock, 0, 2.5) : clock;
       render();
       frame = requestAnimationFrame(tick);
     };
@@ -128,7 +143,8 @@ export default function ResumeSection() {
           lastAnimatedAt = performance.now();
           showFinal = false;
         }
-        start = 0;
+        clock = 0;
+        last = 0;
         frame = requestAnimationFrame(tick);
       }
     };
@@ -165,7 +181,6 @@ export default function ResumeSection() {
     // animation (a finished giant stays as it was; an unfinished one resumes).
     const COOLDOWN_MS = 10000;
     let leftAt = -Infinity;
-    let elapsedMs = 0;
     const viewObserver = new IntersectionObserver(
       ([entry]) => {
         if (!phone.matches || reduce) return;
@@ -173,20 +188,16 @@ export default function ResumeSection() {
           if (frame) return;
           const cooling = performance.now() - leftAt < COOLDOWN_MS;
           showFinal = false;
-          if (cooling && time > 3.4) return;
-          if (cooling && elapsedMs > 0) {
-            frame = requestAnimationFrame((now) => {
-              start = now - elapsedMs;
-              tick(now);
-            });
+          if (cooling && time > CARD_TIME) return;
+          last = 0; // the first frame back does not count the time spent away
+          if (cooling && clock > 0) {
+            frame = requestAnimationFrame(tick); // carry on from where it stopped
           } else {
             visits += 1;
-            start = 0;
-            elapsedMs = 0;
+            clock = 0;
             frame = requestAnimationFrame(tick);
           }
         } else if (frame) {
-          elapsedMs = start ? performance.now() - start : 0;
           leftAt = performance.now();
           stop();
         } else {
@@ -214,6 +225,11 @@ export default function ResumeSection() {
     }
   }, []);
 
+  // Decode the picture that is actually on screen, so it is ready before the fade starts.
+  useEffect(() => {
+    void artRef.current?.decode?.().catch(() => {});
+  }, [tall]);
+
   return (
     <section
       id={SECTION_IDS.resume}
@@ -236,7 +252,7 @@ export default function ResumeSection() {
               src={tall ? artTall : art}
               alt=""
               aria-hidden="true"
-              style={{ opacity: 0 }}
+              style={{ opacity: 0.005 }}
             />
           </div>
           <div className={`giant-card ${shown ? "is-shown" : ""}`}>
