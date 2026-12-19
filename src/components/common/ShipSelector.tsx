@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { m, useReducedMotion } from "framer-motion";
-import ship from "../../assets/images/navbar/spaceship.webp";
+import ship from "../../assets/images/navbar/Spaceship.webp";
 
 /** Flies under the active nav button, then fires a laser at it. */
 export default function ShipSelector({ x, onDock }: { x: number; onDock: (docked: boolean) => void }) {
