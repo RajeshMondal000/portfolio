@@ -48,20 +48,26 @@ function Lightbox({ project, index, onClose }: { project: Project; index: number
     onClose,
     { radius: 0 },
   );
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && requestClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+  // "Try for yourself" disappears the moment closing starts, not after the image has flown back.
+  const [leaving, setLeaving] = useState(false);
+  const close = useCallback(() => {
+    setLeaving(true);
+    requestClose();
   }, [requestClose]);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [close]);
+
   return createPortal(
-    <div ref={backdropRef} className="lightbox" role="dialog" aria-modal="true" aria-label={project.title} onClick={requestClose}>
+    <div ref={backdropRef} className="lightbox" role="dialog" aria-modal="true" aria-label={project.title} onClick={close}>
       <button ref={boxRef} type="button" className="lightbox-image" aria-label="Close enlarged image" autoFocus>
         {/* Same holder frame as the carousel card, so the enlarged view keeps its border design */}
         <ProjectFrame project={project} index={index} />
       </button>
-      <div className="lightbox-actions" onClick={(e) => e.stopPropagation()}>
+      <div className={`lightbox-actions ${leaving ? "is-leaving" : ""}`} onClick={(e) => e.stopPropagation()}>
         {project.demo && (
           <a href={project.demo} target="_blank" rel="noopener noreferrer">
             Try for yourself

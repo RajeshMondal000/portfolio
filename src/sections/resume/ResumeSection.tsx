@@ -286,7 +286,15 @@ function ResumeReader({ onClosed }: { onClosed: () => void }) {
   }, [requestClose]);
 
   return createPortal(
-    <div ref={backdropRef} className="resume-reader" role="dialog" aria-modal="true" aria-label="Resume">
+    <div
+      ref={backdropRef}
+      className="resume-reader"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Resume"
+      // a click on the empty background closes it; the page, its links and the buttons are left alone
+      onClick={(e) => !(e.target as HTMLElement).closest("a, button, img") && requestClose()}
+    >
       <button type="button" className="hud-btn" autoFocus onClick={requestClose}>
         Close
       </button>

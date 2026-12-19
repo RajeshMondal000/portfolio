@@ -42,7 +42,7 @@ export function useZoomMotion<T extends HTMLElement = HTMLDivElement, B extends 
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /** [thumbnail pose, resting pose]: the viewer squeezed into the thumbnail, and its normal state. */
-  const poses = useCallback((): [Keyframe, Keyframe] => {
+  const poses = useCallback((exit = false): [Keyframe, Keyframe] => {
     const box = boxRef.current;
     const from = (origin.current?.isConnected ? origin.current : (originFn.current() as HTMLElement | null))?.getBoundingClientRect();
     const to = box?.getBoundingClientRect();
@@ -50,10 +50,30 @@ export function useZoomMotion<T extends HTMLElement = HTMLDivElement, B extends 
       return [{ transform: "scale(0.85)", transformOrigin: "50% 50%" }, { transform: "none", transformOrigin: "50% 50%" }];
     }
     if (align === "grow") {
-      // Pure scale about the thumbnail's centre point: the viewer only grows, it never travels.
+      const s = from.width / to.width;
+      if (exit && Math.abs(1 - s) > 0.001) {
+        // Closing: scale about the one fixed point that lands the page's corner exactly on the thumbnail's
+        // corner, then calibrate by measuring where the page really lands and correcting any difference,
+        // so it ends precisely on the thumbnail (no "settle" when the thumbnail reappears).
+        const ox = (from.left - s * to.left) / (1 - s) - to.left;
+        const oy = (from.top - s * to.top) / (1 - s) - to.top;
+        const exitOrigin = `${ox}px ${oy}px`;
+        box.style.transformOrigin = exitOrigin;
+        box.style.transform = `scale(${s})`;
+        const landed = box.getBoundingClientRect();
+        box.style.transform = "";
+        box.style.transformOrigin = "";
+        const fix = landed.width ? from.width / landed.width : 1;
+        const exitStart = `translate(${from.left - landed.left}px, ${from.top - landed.top}px) scale(${s * fix})`;
+        return [
+          { transformOrigin: exitOrigin, transform: exitStart },
+          { transformOrigin: exitOrigin, transform: "none" },
+        ];
+      }
+      // Opening: pure scale about the thumbnail's centre point, so the page only grows and never travels.
       const origin = `${from.left + from.width / 2 - to.left}px ${from.top + from.height / 2 - to.top}px`;
       return [
-        { transformOrigin: origin, transform: `scale(${from.width / to.width})` },
+        { transformOrigin: origin, transform: `scale(${s})` },
         { transformOrigin: origin, transform: "none" },
       ];
     }
@@ -104,7 +124,7 @@ export function useZoomMotion<T extends HTMLElement = HTMLDivElement, B extends 
     }
     enter.current.forEach((animation) => animation.cancel()); // measure the final layout, not a half-way pose
     const options = { duration: DURATION * 0.85, easing: EASE, fill: "forwards" as const };
-    const [start, rest] = poses();
+    const [start, rest] = poses(true);
     const shrink = box.animate([rest, start], options);
     const backdrop = backdropRef.current;
     if (backdrop) {

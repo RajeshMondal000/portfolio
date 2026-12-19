@@ -565,14 +565,15 @@ button[aria-label*="sound" i] {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.5rem;
-  padding: 1rem;
+  gap: 0.9rem;
+  padding: 0.5rem;
   background: rgba(2, 6, 23, 0.9);
 }
 
 .lightbox-image {
   /* same proportions as the carousel card (cardWidth x cardHeight), so the frame is never stretched */
-  width: min(94vw, calc(76vh * 1.6875));
+  /* as large as the window allows: full width, or full height minus the button row */
+  width: min(98vw, calc((100dvh - 5.5rem) * 1.6875));
   aspect-ratio: 540 / 320;
   padding: 0;
   cursor: zoom-out;
@@ -586,6 +587,12 @@ button[aria-label*="sound" i] {
   justify-content: center;
   gap: 1rem;
   animation: caret-float 3s ease-in-out infinite;
+}
+
+.lightbox-actions.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease-out;
 }
 
 .lightbox-actions a {
