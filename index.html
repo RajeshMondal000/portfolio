@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="booting">
 
 <head>
   <meta charset="UTF-8" />
@@ -13,9 +13,98 @@
     content="Explore AI/ML, computer vision, and full-stack development projects by Rajesh Mondal.">
   <meta property="og:type" content="website">
   <title>Rajesh Mondal | AI/ML Engineer</title>
+  <style>
+    /* only while the loader is up: a background on <html> would stop the site's own body background reaching the screen */
+    html.booting { background: #020617; }
+    #boot {
+      position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 1.6rem; padding: 1.5rem; background:
+        radial-gradient(2px 2px at 12% 22%, #fff, transparent), radial-gradient(2px 2px at 78% 14%, #9be7ff, transparent),
+        radial-gradient(3px 3px at 34% 72%, #fff, transparent), radial-gradient(2px 2px at 88% 66%, #fff, transparent),
+        radial-gradient(2px 2px at 55% 40%, #c4b5fd, transparent), radial-gradient(3px 3px at 6% 88%, #9be7ff, transparent),
+        radial-gradient(70% 60% at 50% 45%, #0b1f3f 0%, #020617 70%);
+      color: #e8f9ff; font-family: ui-monospace, Menlo, Consolas, monospace;
+      transition: opacity 0.7s ease, transform 0.7s ease, visibility 0s 0.7s;
+    }
+    #boot.boot--done { opacity: 0; transform: scale(1.06); visibility: hidden; pointer-events: none; }
+    .boot-name {
+      position: relative; padding: 0.6rem 1.4rem; font: 700 clamp(1.3rem, 5vw, 2rem) system-ui, sans-serif; letter-spacing: 0.22em;
+      color: #67e8f9; text-shadow: 0 0 16px rgba(34, 211, 238, 0.6);
+    }
+    .boot-name::before, .boot-name::after {
+      content: ""; position: absolute; width: 14px; height: 14px; border: 0 solid #22d3ee;
+    }
+    .boot-name::before { left: 0; top: 0; border-width: 2px 0 0 2px; }
+    .boot-name::after { right: 0; bottom: 0; border-width: 0 2px 2px 0; }
+    .boot-bar { width: min(22rem, 80vw); height: auto; filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.6)); }
+    #boot-fill { transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.25s ease-out; }
+    .boot-line { display: flex; gap: 1rem; width: min(22rem, 80vw); justify-content: space-between; font-size: 0.72rem; letter-spacing: 0.14em; color: #7dd3fc; }
+    #boot-status::after { content: "_"; animation: boot-caret 1s steps(1) infinite; }
+    @keyframes boot-caret { 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { #boot { transition: opacity 0.3s; transform: none !important; } }
+  </style>
+  <noscript><style>#boot { display: none; }</style></noscript>
 </head>
 
 <body>
+  <div id="boot" role="status" aria-live="polite">
+    <div class="boot-name">RAJESH MONDAL</div>
+    <svg class="boot-bar" viewBox="0 0 300 16" aria-hidden="true">
+      <defs>
+        <clipPath id="boot-clip"><path d="M8 3H292L298 13H2Z" /></clipPath>
+        <linearGradient id="boot-grad" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee" /><stop offset="1" stop-color="#a78bfa" /></linearGradient>
+      </defs>
+      <path d="M8 3H292L298 13H2Z" fill="#0b1f3f" stroke="#22d3ee" stroke-width="1.2" />
+      <g clip-path="url(#boot-clip)"><rect id="boot-fill" x="2" y="3" width="296" height="10" fill="url(#boot-grad)" /></g>
+    </svg>
+    <div class="boot-line"><span id="boot-status">INITIALIZING NAVIGATION</span><span id="boot-pct">0%</span></div>
+  </div>
+  <script>
+    // Shows at once, tells the visitor the site is on its way, and leaves when the app has painted.
+    (function () {
+      var boot = document.getElementById("boot");
+      if (!boot) { document.documentElement.classList.remove("booting"); return; }
+      try {
+        if (sessionStorage.getItem("booted")) { boot.remove(); document.documentElement.classList.remove("booting"); return; }
+      } catch (e) {}
+      var fill = document.getElementById("boot-fill"), pct = document.getElementById("boot-pct"), status = document.getElementById("boot-status");
+      var steps = ["INITIALIZING NAVIGATION", "ESTABLISHING UPLINK", "CALIBRATING STAR MAP", "CHARGING WARP DRIVE"];
+      var start = Date.now(), value = 0, ready = { load: false, app: false, fonts: false }, finished = false;
+      function show(v) {
+        value = v;
+        fill.style.transform = "scaleX(" + v / 100 + ")";
+        pct.textContent = Math.round(v) + "%";
+        status.textContent = steps[Math.min(steps.length - 1, Math.floor(v / 26))];
+      }
+      function done() {
+        if (finished) return;
+        finished = true;
+        show(100);
+        status.textContent = "SYSTEMS ONLINE";
+        try { sessionStorage.setItem("booted", "1"); } catch (e) {}
+        setTimeout(function () {
+          boot.classList.add("boot--done");
+          document.documentElement.classList.remove("booting");
+          setTimeout(function () { boot.remove(); }, 800);
+        }, 350);
+      }
+      function check() {
+        if (ready.load && ready.app && ready.fonts) setTimeout(done, Math.max(0, 900 - (Date.now() - start)));
+      }
+      // eases toward 90% while things load; the last stretch comes from the real signals
+      var tick = setInterval(function () {
+        if (finished) return clearInterval(tick);
+        var done = (ready.load ? 1 : 0) + (ready.app ? 1 : 0) + (ready.fonts ? 1 : 0);
+        var target = 25 + done * 20;
+        if (value < target) show(Math.min(target, value + 1.5 + (target - value) * 0.08));
+        else if (value < 92) show(value + 0.08);
+      }, 60);
+      window.addEventListener("load", function () { ready.load = true; check(); });
+      window.addEventListener("app-mounted", function () { ready.app = true; check(); });
+      (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { ready.fonts = true; check(); });
+      setTimeout(done, 7000); // never keep anyone waiting longer than this
+    })();
+  </script>
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>

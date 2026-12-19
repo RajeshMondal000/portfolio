@@ -15,3 +15,6 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// Tells the loading screen the first frame has painted.
+requestAnimationFrame(() => requestAnimationFrame(() => window.dispatchEvent(new Event('app-mounted'))))
