@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+
+/** Id of the layer (in MainLayout) that holds the section titles, between the content and the near stars. */
+const LAYER_ID = "scene-layers";
+const noSubscribe = () => () => {};
+const getLayer = () => document.getElementById(LAYER_ID);
+const noLayer = () => null;
 
 const REPEAT_MS = 20_000;
 const LETTER_MS = 110;
@@ -14,6 +21,8 @@ window.addEventListener("cosmic-warp-progress", (event) => {
 export default function SectionTitle({ text, inline = false }: { text: string; inline?: boolean }) {
   const [count, setCount] = useState(0);
   const ref = useRef<HTMLHeadingElement>(null);
+  // The layer may not exist yet on the very first render; React picks it up right after mounting.
+  const layer = useSyncExternalStore(noSubscribe, getLayer, noLayer);
 
   useEffect(() => {
     let typing = 0;
@@ -69,9 +78,23 @@ export default function SectionTitle({ text, inline = false }: { text: string; i
     };
   }, [text, inline]);
 
-  return (
+  const title = (
     <h2 ref={ref} className={`section-title ${inline ? "section-title--inline" : ""}`} aria-label={text}>
       <span aria-hidden="true">{text.slice(0, count)}</span>
     </h2>
   );
+  if (inline) return title;
+  // Desktop: not in the fixed navbar (which is flat, in front of everything), but in the scene layer,
+  // which DepthLayer sways with the mouse exactly like the page content. The wrapper repeats the
+  // navbar's container so the title keeps lining up with the logo.
+  return layer
+    ? createPortal(
+        <div className="section-title-layer">
+          <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="relative mt-14">{title}</div>
+          </div>
+        </div>,
+        layer,
+      )
+    : null;
 }

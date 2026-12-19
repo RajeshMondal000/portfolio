@@ -72,7 +72,8 @@ function DepthLayerCanvas() {
         if (t - swayCheckedAt > 0.25 || sway !== lastSway) {
           if (t - swayCheckedAt > 0.25) {
             swayCheckedAt = t;
-            swayEls = Array.from(document.querySelectorAll<HTMLElement>(".warp-scene-content")).filter(
+            // The page content and the section title layer share one plane, so they sway together.
+            swayEls = Array.from(document.querySelectorAll<HTMLElement>(".warp-scene-content, .section-title-layer")).filter(
               (el) => (el.closest(".warp-scene") as HTMLElement | null)?.style.display !== "none",
             );
           }

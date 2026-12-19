@@ -178,7 +178,8 @@ export default function MainLayout() {
       }`}
     >
       <Background />
-      <div className="relative z-10 h-full">
+      {/* scene-layers: section titles are drawn here (above the page content, below the near stars) so they sit in the 3D scene */}
+      <div id="scene-layers" className="relative z-10 h-full">
         <a
           href="#main-content"
           onClick={(event) => {

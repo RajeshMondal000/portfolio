@@ -428,7 +428,23 @@ h6 {
   display: none;
 }
 
+/* Desktop: full-screen layer for the section title. It sits between the page content (z 10) and the
+   near stars (z 20), and DepthLayer applies the same mouse sway to it as to the content. */
+.section-title-layer {
+  display: none;
+}
+
 @media (min-width: 768px) {
+  .section-title-layer {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    pointer-events: none;
+    will-change: transform;
+    transition: opacity .4s ease;
+  }
+
   .section-title {
     display: block;
     position: absolute;
