@@ -187,15 +187,28 @@ export default function SkillRings({ visible, active = true }: { visible: boolea
       const o = origin();
       box.style.cursor = chip ? "pointer" : Math.hypot(e.clientX - o.x, e.clientY - o.y) < outerRadius() ? "grab" : "";
     };
+    let resumeTimer = 0;
     const onUp = (e: PointerEvent) => {
       if (!dragging) return;
       dragging = false;
       if (box.hasPointerCapture(e.pointerId)) box.releasePointerCapture(e.pointerId);
       box.style.cursor = "";
-      // a click (not a drag) on a logo stops or resumes the rings
-      if (travelled < 5 && downChip) {
-        setStopped((s) => !s);
+      // A cancelled gesture (e.g. the browser took over for scrolling) is never a tap.
+      if (e.type === "pointercancel") return;
+      // A tap on a logo stops/resumes the rings. While stopped, a tap anywhere on the rings resumes them.
+      if (travelled < 5 && (downChip || stoppedRef.current)) {
+        const next = !stoppedRef.current;
+        stoppedRef.current = next;
+        setStopped(next);
         speed = 0;
+        window.clearTimeout(resumeTimer);
+        // On touch screens there is no hover to cancel a pause, so it ends by itself.
+        if (next && e.pointerType === "touch") {
+          resumeTimer = window.setTimeout(() => {
+            stoppedRef.current = false;
+            setStopped(false);
+          }, 6000);
+        }
       }
     };
     const onLeave = () => setHover(null);
@@ -213,6 +226,7 @@ export default function SkillRings({ visible, active = true }: { visible: boolea
     if (activeRef.current) wakeRef.current();
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(resumeTimer);
       box.removeEventListener("pointerdown", onDown);
       box.removeEventListener("pointermove", onMove);
       box.removeEventListener("pointerup", onUp);
