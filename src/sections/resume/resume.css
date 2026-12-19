@@ -344,6 +344,11 @@
     cursor: zoom-out;
 }
 
+/* the navbar fades in/out with the resume; it returns the moment closing starts */
+header.fixed {
+    transition: color .15s, background-color .15s, border-color .15s, opacity .4s ease;
+}
+
 /* the navbar is hidden while the resume is open, so the page starts at the very top */
 body.resume-reading header {
     opacity: 0;

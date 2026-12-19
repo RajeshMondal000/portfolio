@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { Download, Eye } from "lucide-react";
@@ -279,8 +279,15 @@ function ResumeReader({ onClosed }: { onClosed: () => void }) {
     { align: "grow" },
   );
 
+  // Start closing: bring the navbar back right away, while the page is still shrinking
+  // (the backdrop fade in useZoomMotion runs from the same moment).
+  const startClose = useCallback(() => {
+    document.body.classList.remove("resume-reading");
+    requestClose();
+  }, [requestClose]);
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && requestClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && startClose();
     window.addEventListener("keydown", onKey);
     // hides the navbar while the resume is open (see resume.css)
     document.body.classList.add("resume-reading");
@@ -288,7 +295,7 @@ function ResumeReader({ onClosed }: { onClosed: () => void }) {
       window.removeEventListener("keydown", onKey);
       document.body.classList.remove("resume-reading");
     };
-  }, [requestClose]);
+  }, [startClose]);
 
   return createPortal(
     <div
@@ -298,7 +305,7 @@ function ResumeReader({ onClosed }: { onClosed: () => void }) {
       aria-modal="true"
       aria-label="Resume"
       // a click on the empty background closes it; the page, its links and the buttons are left alone
-      onClick={(e) => !(e.target as HTMLElement).closest("a, button, img") && requestClose()}
+      onClick={(e) => !(e.target as HTMLElement).closest("a, button, img") && startClose()}
     >
       <ResumeViewer pageRef={boxRef} />
     </div>,
