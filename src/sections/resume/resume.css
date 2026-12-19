@@ -359,6 +359,12 @@ body.resume-reading .section-title-layer {
     pointer-events: none;
 }
 
+/* closing started: the buttons under the page disappear immediately. visibility (not display) keeps the
+   layout, so the page's shrink-back animation still measures the same positions. */
+.resume-reader.is-closing .resume-actions {
+    visibility: hidden;
+}
+
 .resume-reader a,
 .resume-reader button {
     cursor: pointer;

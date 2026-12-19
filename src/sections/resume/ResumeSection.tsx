@@ -299,8 +299,11 @@ function ResumeReader({ onClosed }: { onClosed: () => void }) {
   // (the backdrop fade in useZoomMotion runs from the same moment).
   const startClose = useCallback(() => {
     document.body.classList.remove("resume-reading");
+    // The Download / Open buttons go at once (see .resume-reader.is-closing in resume.css),
+    // they do not wait for the page to shrink back.
+    backdropRef.current?.classList.add("is-closing");
     requestClose();
-  }, [requestClose]);
+  }, [requestClose, backdropRef]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && startClose();

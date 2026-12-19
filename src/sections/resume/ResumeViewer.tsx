@@ -19,7 +19,7 @@ export default function ResumeViewer({ pageRef }: { pageRef?: Ref<HTMLDivElement
         ))}
       </div>
 
-      <div className="flex flex-wrap justify-center gap-3 pt-6">
+      <div className="resume-actions flex flex-wrap justify-center gap-3 pt-6">
         <Button href={resume.pdf} download="Rajesh-Mondal-Resume.pdf">
           Download Resume
         </Button>
