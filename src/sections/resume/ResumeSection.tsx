@@ -282,7 +282,12 @@ function ResumeReader({ onClosed }: { onClosed: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && requestClose();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // hides the navbar while the resume is open (see resume.css)
+    document.body.classList.add("resume-reading");
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.classList.remove("resume-reading");
+    };
   }, [requestClose]);
 
   return createPortal(
@@ -295,9 +300,6 @@ function ResumeReader({ onClosed }: { onClosed: () => void }) {
       // a click on the empty background closes it; the page, its links and the buttons are left alone
       onClick={(e) => !(e.target as HTMLElement).closest("a, button, img") && requestClose()}
     >
-      <button type="button" className="hud-btn" autoFocus onClick={requestClose}>
-        Close
-      </button>
       <ResumeViewer pageRef={boxRef} />
     </div>,
     document.body,

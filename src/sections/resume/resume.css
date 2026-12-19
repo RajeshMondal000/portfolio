@@ -337,9 +337,18 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 1rem;
-    /* semi-transparent so the scene stays visible behind the page; raise the last number for darker */
-    background: rgb(5 3 17 / .5);
+    /* dim + blur the scene behind the page: raise the alpha for darker, the blur radius for softer */
+    background: rgb(5 3 17 / .62);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
     cursor: zoom-out;
+}
+
+/* the navbar is hidden while the resume is open, so the page starts at the very top */
+body.resume-reading header {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
 }
 
 .resume-reader a,

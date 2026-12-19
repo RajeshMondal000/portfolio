@@ -128,8 +128,11 @@ export function useZoomMotion<T extends HTMLElement = HTMLDivElement, B extends 
     const shrink = box.animate([rest, start], options);
     const backdrop = backdropRef.current;
     if (backdrop) {
-      const color = getComputedStyle(backdrop).backgroundColor;
-      backdrop.animate([{ backgroundColor: color }, { backgroundColor: "transparent" }], options);
+      const { backgroundColor: color, backdropFilter: blur } = getComputedStyle(backdrop);
+      backdrop.animate(
+        [{ backgroundColor: color, backdropFilter: blur }, { backgroundColor: "transparent", backdropFilter: "blur(0px)" }],
+        options,
+      );
     }
     shrink.finished.then(() => closedFn.current(), () => closedFn.current());
     // eslint-disable-next-line react-hooks/exhaustive-deps
