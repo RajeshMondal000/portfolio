@@ -201,7 +201,7 @@ export const projectCatalog: ProjectCatalogEntry[] = [
             "Hugging Face",
             "Kaggle",
         ],
-        featured: false,
+        featured: true,
         status: "Completed",
         highlights: [
             "Paired image-caption dataset preparation",
@@ -225,7 +225,7 @@ export const projectCatalog: ProjectCatalogEntry[] = [
             "FFmpeg",
             "JavaScript",
         ],
-        featured: false,
+        featured: true,
         status: "Completed",
         highlights: [
             "Time-based video trimming",
