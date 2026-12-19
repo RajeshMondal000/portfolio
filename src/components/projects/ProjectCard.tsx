@@ -18,7 +18,7 @@ export default function ProjectCard({ project, index = 0 }: ProjectCardProps) {
         <img src={project.image} alt={project.title + " preview"} loading="lazy" decoding="async" draggable={false} />
       </Link>
       <div className="fcm-body">
-        <PanelContent project={project} />
+        <PanelContent project={project} showAllTech />
       </div>
     </article>
   );

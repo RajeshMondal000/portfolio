@@ -777,3 +777,12 @@
 .fcm-grid.project-scanner-stage--mobile { height: auto; padding: 0; margin: 0; }
 .fcm-grid .fcm-card { flex: none; padding-bottom: 1.65rem; }
 .fcm-grid .fcm-image { cursor: pointer; }
+
+/* Three action buttons side by side inside a card: one line each, text sized to fit */
+.fcm-body .project-panel-actions { display: flex; flex-wrap: nowrap; gap: 0.35rem; }
+.fcm-body .project-panel-actions > * {
+  flex: 1 1 0; min-width: 0; justify-content: center; text-align: center; white-space: nowrap;
+  font-size: clamp(0.62rem, 0.8vw, 0.78rem) !important; letter-spacing: 0 !important;
+  padding: 0 0.3rem !important; min-height: 2.3rem !important;
+}
+@media (max-width: 480px) { .fcm-body .project-panel-actions > * { font-size: 0.66rem !important; } }

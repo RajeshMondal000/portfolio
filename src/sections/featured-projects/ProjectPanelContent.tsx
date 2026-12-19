@@ -9,12 +9,12 @@ import "./featured-scanner.css";
 import "./project-buttons.css";
 
 /** The text, capabilities, tech and buttons of one project: shared by the featured section and the all-projects page. */
-export default function PanelContent({ project }: { project: Project }) {
+export default function PanelContent({ project, showAllTech = false }: { project: Project; showAllTech?: boolean }) {
   const highlights = project.highlights?.slice(0, 4) ?? [];
-  const [techExpanded, setTechExpanded] = useState(false);
+  const [techExpanded, setTechExpanded] = useState(showAllTech);
   const allTechnologies = project.technologies ?? [];
   const technologies = techExpanded ? allTechnologies : allTechnologies.slice(0, 5);
-  const remainingTechnologyCount = Math.max(0, allTechnologies.length - 5);
+  const remainingTechnologyCount = showAllTech ? 0 : Math.max(0, allTechnologies.length - 5);
 
   return (
     <>
